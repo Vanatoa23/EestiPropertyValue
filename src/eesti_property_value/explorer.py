@@ -6,7 +6,8 @@ import pathlib
 import shutil
 
 from .benchmark import benchmark, tier
-from .contracts import BANDS, DISTRICTS, QUARTERS, DataError
+from .contracts import BANDS, DISTRICTS, QUARTERS
+from .snapshot import require_empty
 
 WEB = pathlib.Path(__file__).with_name("web")
 PAGE_FILES = ("index.html", "style.css", "logic.js", "app.js")
@@ -45,8 +46,7 @@ def page_data(panel):
 def build(panel, out_dir):
     """Write the page and its data to a new or empty directory and return the page path."""
     out_dir = pathlib.Path(out_dir)
-    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
-        raise DataError(f"The output location {out_dir} already exists and is not an empty directory.")
+    require_empty(out_dir)
     text = json.dumps(page_data(panel), separators=(",", ":"), allow_nan=False)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in PAGE_FILES:

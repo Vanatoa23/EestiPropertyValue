@@ -13,8 +13,6 @@ Canonical observations + quality report
 Results explorer (local static page) and command line
 ```
 
-The explorer is planned; the other modules exist.
-
 | Module | Responsibility | May depend on |
 |---|---|---|
 | `contracts` | Types, units, districts, bands, validation of one observation | nothing |
@@ -23,7 +21,7 @@ The explorer is planned; the other modules exist.
 | `benchmark` | Segment lookup, evidence tiers, illustration | `contracts` |
 | `quality` | Coverage and provenance report | `contracts`, `benchmark` |
 | `synthetic` | Invented data for tests and demonstrations | `contracts`, `source`, `snapshot` |
-| Explorer (planned) | Local static results page | `contracts`, `benchmark` |
+| `explorer`, `web/` | Local static results page; loads nothing from the network | `contracts`, `snapshot`, `benchmark` |
 
 ## Canonical aggregate observation
 

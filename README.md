@@ -35,7 +35,11 @@ python -m eesti_property_value synthetic --out out/demo             # invented d
 python -m eesti_property_value extract --out data/snapshot          # official data, three requests
 python -m eesti_property_value validate --snapshot data/snapshot    # verify hashes, report coverage
 python -m eesti_property_value benchmark --snapshot data/snapshot --district Mustamäe --area 48,5 --quarter 2025Q4
+python -m eesti_property_value explore --snapshot data/snapshot --out out/explorer
 ```
+
+The last command builds a page that works offline. Open `out/explorer/index.html` in a browser. Use `out/demo` as the
+snapshot to try it with invented data; the page then says so.
 
 The source corrects past data, so two extractions can differ. Keep the snapshot directory to reproduce a result.
 `data/` and `out/` are ignored by Git.

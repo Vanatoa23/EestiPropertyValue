@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from . import snapshot, source, synthetic
+from . import explorer, snapshot, source, synthetic
 from .benchmark import benchmark, find_district
 from .contracts import DataError, InputError, Quarter, parse_area
 from .quality import quality_report
@@ -71,6 +71,9 @@ def _parser():
     for name, text in (("extract", "download one snapshot from the official source"),
                        ("synthetic", "write an invented snapshot for testing")):
         commands.add_parser(name, help=text).add_argument("--out", required=True, metavar="DIR")
+    explore = commands.add_parser("explore", help="build the results page from a snapshot")
+    explore.add_argument("--snapshot", required=True, metavar="DIR")
+    explore.add_argument("--out", required=True, metavar="DIR")
     validate = commands.add_parser("validate", help="verify a snapshot and report its coverage")
     lookup = commands.add_parser("benchmark", help="show the published statistic for one group")
     for command in (validate, lookup):
@@ -87,6 +90,8 @@ def run(arguments):
     if arguments.command in ("extract", "synthetic"):
         writer = source.extract if arguments.command == "extract" else synthetic.write_synthetic
         print(f"Snapshot written to {writer(arguments.out)}")
+    elif arguments.command == "explore":
+        print(f"Open this file in a browser: {explorer.build(snapshot.load(arguments.snapshot), arguments.out).resolve()}")
     elif arguments.command == "validate":
         _show(quality_report(snapshot.load(arguments.snapshot)), arguments.json, _quality_text)
     else:

@@ -40,3 +40,5 @@ jobs:
           print(count, "tests")
           raise SystemExit(count < 40)
           PY
+      - name: Page logic tests
+        run: node --test tests/logic.test.js

@@ -38,7 +38,7 @@
   const sales = (count) => `${EPV.format(count)} ${count === 1 ? "sale" : "sales"}`;
   const price = (text, whole) => `${EPV.format(text, whole)}${NBSP}€/m²`;
 
-  const state = { district: 0, area: null, quarter: data ? data.quarters.length - 1 : 0 };
+  const state = { district: 0, area: null, quarter: 0 };
   const series = (band) => data.cells[state.district][band];
 
   function readAddress() {
@@ -212,7 +212,8 @@
     const cells = series(band);
     const count = cells.filter((cell) => cell.median !== null).length;
     $("history-text").textContent =
-      `${name}: ${count} of ${cells.length} quarters have a published median. Gaps are left open, never filled in.`;
+      `${name}: ${count} of ${cells.length} quarters have a published median.` +
+      (count < cells.length ? " Gaps are left open, never filled in." : "");
     $("table-caption").textContent = name;
     $("rows").replaceChildren(...cells.map((cell, index) => {
       const row = el("tr", {}, el("th", { scope: "row" }, quarterName(data.quarters[index])));
@@ -269,6 +270,7 @@
     $("district").append(...data.districts.map((item, index) => el("option", { value: index }, item.name)));
     $("quarter").append(...data.quarters.map((item, index) => el("option", { value: index }, quarterName(item))).reverse());
     showSource();
+    state.quarter = data.quarters.length - 1;
     readAddress();
     $("loading").hidden = true;
     $("app").hidden = false;
