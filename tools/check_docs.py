@@ -46,7 +46,7 @@ def problems(root):
             issues.append(f"{name}: use only [text](target) links")
         for target in LINK.findall(text):
             linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
-            if not target.startswith("https://") and linked not in tracked:
+            if not target.startswith("https://") and (set("#?%") & set(target) or linked not in tracked):
                 issues.append(f"{name}: broken link {target}")
     return issues
 
