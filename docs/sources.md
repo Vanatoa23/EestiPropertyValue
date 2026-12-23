@@ -34,6 +34,11 @@ Seen in a sample for Mustamäe, 2025 Q4, and a small sample for Nõmme and Pirit
 Size bands observed: `10-29,99`, `30-40,99`, `41-54,99`, `55-69,99`, `70-249,99`.
 Numeric values arrive as decimal strings in EUR and m².
 
+The guide says that price statistics include only purchase-sale transactions. It does not say separately that `arv` uses
+the same base, so this was checked: in every unmasked row of an extract taken on 24 December 2026 (1172 bands and 256
+totals), the published sum divided by the published mean price equals `arv` within rounding. The count and the prices
+therefore describe the same transactions.
+
 ### Rights decision
 
 | Use | Decision | Basis |
