@@ -13,15 +13,17 @@ Canonical observations + quality report
 Results explorer (local static page) and command line
 ```
 
-The modules below are planned; none exists yet.
+The explorer is planned; the other modules exist.
 
 | Module | Responsibility | May depend on |
 |---|---|---|
 | `contracts` | Types, units, districts, bands, validation of one observation | nothing |
-| `sources` | Extraction and the adapter for the official report | `contracts` |
-| `validation` | Panel coverage, duplicates, count reconciliation | `contracts` |
-| `benchmarks` | Segment lookup and evidence tiers | `contracts` |
-| `presentation` | Explorer build | `contracts`, `benchmarks` |
+| `source` | Request plan, extraction, strict adapter with count reconciliation | `contracts` |
+| `snapshot` | Writing, hash verification and loading of a snapshot | `contracts`, `source` |
+| `benchmark` | Segment lookup, evidence tiers, illustration | `contracts` |
+| `quality` | Coverage and provenance report | `contracts`, `benchmark` |
+| `synthetic` | Invented data for tests and demonstrations | `contracts`, `source`, `snapshot` |
+| Explorer (planned) | Local static results page | `contracts`, `benchmark` |
 
 ## Canonical aggregate observation
 

@@ -1,12 +1,18 @@
-"""Adapter for the official Estonian property statistics query."""
+"""Adapter for the official apartment transaction statistics of the Land and Spatial Development Board."""
 
 import json
 import re
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from .contracts import BANDS, DISTRICTS, QUARTERS, DataError, Observation
 
-ENDPOINT = "https://andmed.stat.ee/api/v1/et/statistika/Kinnisvara/Korteriomandid"
+ENDPOINT = "https://statistika.kataster.ee/api/tehingud/hinnad"
+PAUSE_SECONDS = 2
+TIMEOUT_SECONDS = 60
 
 _ROW_KEYS = frozenset({
     "arv", "geoKood", "hindHalve", "hindKeskm", "hindMaks", "hindMed", "hindMin",
@@ -15,13 +21,10 @@ _ROW_KEYS = frozenset({
     "yhikuHindMed", "yhikuHindMin",
 })
 
-_MONEY_KEYS = (
-    "hindHalve", "hindKeskm", "hindMaks", "hindMed", "hindMin",
-    "summa", "summaMaks", "summaMin",
-    "yhikuHindHalve", "yhikuHindKeskm", "yhikuHindMaks", "yhikuHindMed", "yhikuHindMin",
-)
+_VALUE_KEYS = _ROW_KEYS - {"arv", "geoKood", "nimi", "peidetud", "periood"}
 
-_VALUE_KEYS = _MONEY_KEYS + ("pindala", "pindalaKeskm")
+# Price per square metre in EUR. The similarly named hind* fields are whole-apartment prices.
+_MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 
 _MONEY_RE = re.compile(r"[0-9]+\.[0-9]{2}")
 
@@ -64,7 +67,7 @@ def _parse_rows(raw: bytes) -> list:
         data = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
     except DataError:
         raise
-    except (ValueError, TypeError, UnicodeDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise DataError(f"response is not valid JSON: {exc}") from exc
     if not isinstance(data, list):
         raise DataError("response is not a JSON list")
@@ -79,7 +82,7 @@ def _check_row(row) -> None:
         raise DataError(f"arv must be a JSON integer >= 0, got {arv!r}")
     if not isinstance(row["peidetud"], bool):
         raise DataError("peidetud must be a JSON boolean")
-    for key in _MONEY_KEYS:
+    for key in sorted(_VALUE_KEYS):
         value = row[key]
         if value is not None and (not isinstance(value, str) or _MONEY_RE.fullmatch(value) is None):
             raise DataError(f"{key} must be null or a two-decimal number string, got {value!r}")
@@ -99,6 +102,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         district = row["geoKood"]
         label = row["nimi"]
         period = row["periood"]
+        if not all(isinstance(value, str) for value in (district, label, period)):
+            raise DataError("geoKood, nimi and periood must be strings")
         if district not in DISTRICTS:
             raise DataError(f"unknown district code: {district!r}")
         if label != "KOKKU" and label not in band_by_label:
@@ -118,16 +123,16 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
             if any(row[key2] is not None for key2 in _VALUE_KEYS):
                 raise DataError("a masked row must not carry any value")
         if arv == 0:
-            for key2 in _MONEY_KEYS:
+            for key2 in _VALUE_KEYS:
                 value = row[key2]
                 if value is not None and value != "0.00":
                     raise DataError("an arv=0 row must have null or zero price values")
         elif not row["peidetud"]:
             if arv <= 4:
                 raise DataError(f"an unmasked row must not show 1-4 transactions, got {arv}")
-            if any(row[key2] is None for key2 in ("hindMed", "hindKeskm", "hindHalve")):
+            if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
-            if Decimal(row["hindMed"]) <= 0 or Decimal(row["hindKeskm"]) <= 0:
+            if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
                 raise DataError("median and mean must be positive")
 
     for district in districts:
@@ -159,6 +164,31 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                 else:
                     observations.append(Observation(
                         district, band, quarter, "available", row["arv"],
-                        Decimal(row["hindMed"]), Decimal(row["hindKeskm"]), Decimal(row["hindHalve"]),
+                        Decimal(row[_MEDIAN]), Decimal(row[_MEAN]), Decimal(row[_SD]),
                     ))
     return observations
+
+
+def _download(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "EestiPropertyValue/0.1", "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        return response.read()
+
+
+def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sleep=time.sleep):
+    """Run the request plan once, in order, and store a snapshot only if every response is valid."""
+    from .snapshot import require_empty, write
+
+    require_empty(out_dir)
+    started = now()
+    responses = []
+    for params in requests_plan():
+        if responses:
+            sleep(PAUSE_SECONDS)
+        try:
+            raw = fetch(f"{ENDPOINT}?{urllib.parse.urlencode(params, safe=',')}")
+        except OSError as exc:
+            raise DataError(f"The source could not be read: {exc}") from exc
+        parse_response(raw, params)
+        responses.append((params, raw))
+    return write(out_dir, responses, started, now(), synthetic=False)

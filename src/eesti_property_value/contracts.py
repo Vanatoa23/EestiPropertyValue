@@ -37,11 +37,11 @@ class Band:
 
 
 BANDS = (
-    Band("10-29,99", Decimal("10"), Decimal("29.99")),
-    Band("30-40,99", Decimal("30"), Decimal("40.99")),
-    Band("41-54,99", Decimal("41"), Decimal("54.99")),
-    Band("55-69,99", Decimal("55"), Decimal("69.99")),
-    Band("70-249,99", Decimal("70"), Decimal("249.99")),
+    Band("10-29,99", Decimal("10.00"), Decimal("29.99")),
+    Band("30-40,99", Decimal("30.00"), Decimal("40.99")),
+    Band("41-54,99", Decimal("41.00"), Decimal("54.99")),
+    Band("55-69,99", Decimal("55.00"), Decimal("69.99")),
+    Band("70-249,99", Decimal("70.00"), Decimal("249.99")),
 )
 
 
@@ -61,7 +61,7 @@ class Quarter:
         """Parse text like "2025Q4", "2025 Q4" or "2025q4"."""
         match = re.fullmatch(r"([0-9]{4})\s*[Qq]([1-4])", text.strip())
         if match is None:
-            raise InputError(f"not a quarter: {text!r}")
+            raise InputError(f"{text!r} is not a quarter. Use a form like 2025Q4.")
         return cls(int(match.group(1)), int(match.group(2)))
 
     def __str__(self) -> str:
@@ -127,10 +127,11 @@ class Observation:
 
 def band_for_area(area: Decimal) -> Band:
     """Return the band that contains the given area."""
-    for band in BANDS:
-        if band.lower <= area <= band.upper:
-            return band
-    raise InputError(f"area {area} is outside every band")
+    if area.is_finite():
+        for band in BANDS:
+            if band.lower <= area <= band.upper:
+                return band
+    raise InputError(f"No size band contains an area of {area} m².")
 
 
 _AREA_RE = re.compile(r"[0-9]+(?:[.,][0-9]{1,2})?")
@@ -140,8 +141,8 @@ def parse_area(text: str) -> Decimal:
     """Parse an area in square metres, accepting "48.5", "48,5" and padding."""
     cleaned = text.strip()
     if _AREA_RE.fullmatch(cleaned) is None:
-        raise InputError(f"not an area: {text!r}")
+        raise InputError(f"{text!r} is not a usable area. Use square metres with at most two decimals, for example 48,5.")
     value = Decimal(cleaned.replace(",", "."))
     if not Decimal("10.00") <= value <= Decimal("249.99"):
-        raise InputError(f"area {value} is outside 10.00-249.99")
+        raise InputError(f"The statistics cover areas from 10 to 249,99 m². {value} is outside that range.")
     return value
