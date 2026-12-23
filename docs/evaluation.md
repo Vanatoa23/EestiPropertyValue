@@ -34,12 +34,30 @@ historical forecasting performance.
 - Candidate B1: the median of the four latest eligible medians, described as smoothing.
 - Candidate B2: a small regularised or robust regression on lagged values and season.
 
+### Forecast setup
+
+- Target: the published median of one segment in quarter *t*. Horizon: one quarter.
+- Origin: the end of quarter *t* - 1. Only quarters up to *t* - 1 may be used, including earlier test quarters.
+- The origin moves forward one quarter at a time. Model form, parameters and interval widths are fixed after calibration
+  and are not refitted during the final test.
+- Eligible target: a segment with tier limited or descriptive (at least 20 transactions) in quarter *t*.
+- Eligible history: a published median for the same segment in at least one of the four quarters before *t*. B0 takes the
+  latest one. B1 needs all four; otherwise it abstains.
+- Baseline-eligible cell: eligible target and eligible history. Matched cells: baseline-eligible cells that the candidate
+  also predicts.
+- Adequately supported district: at least 20 matched cells in the final test, out of a possible 40.
+- Intervals: prediction plus or minus the 90th percentile of absolute errors in the calibration year, computed the same
+  way for baseline and candidate. The candidate's mean width must not exceed the baseline's.
+- Geographic stress test: reported separately for two conditions, with the target district's own history available and
+  without it. Without history B0 does not apply and a model must use only the other districts or abstain. This test does
+  not count towards the gates below.
+
 Metrics: MAE in EUR/m², median absolute percentage error, signed bias, errors by district and band, abstention rate,
 and interval coverage and width. Eligible segments have equal weight.
 
-A candidate replaces B0 only if, on matched cells, MAE falls by at least 10 %; no adequately supported district worsens
-by more than 10 %; at least 80 % of eligible cells are predicted; and a nominal 90 % interval covers at least 85 %, judged
-against a baseline interval calibrated the same way. Otherwise B0 stays and the result is published as inconclusive.
+A candidate replaces B0 only if, on matched cells of the final test, MAE falls by at least 10 %; no adequately supported district worsens
+by more than 10 %; at least 80 % of baseline-eligible cells are predicted; and a nominal 90 % interval covers at least 85 % and is
+no wider on average than the baseline interval. Otherwise B0 stays and the result is published as inconclusive.
 
 ## E3: individual valuation (blocked)
 

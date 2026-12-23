@@ -40,8 +40,8 @@ Numeric values arrive as decimal strings in EUR and m².
 | View and query | Allowed | Public page, no login |
 | Store a local copy | Allowed | The page offers a CSV download |
 | Automated retrieval | Restricted by us | Not stated. We send only requests of the shape and size the public page sends, one at a time, and stop if refused. The page's data endpoint is undocumented and may change |
-| Publish derived figures | Allowed with attribution | The terms page says: "When using and publishing data, please refer to or otherwise indicate the source of the data - Land and Spatial Development Board, transaction database." |
-| Redistribute extracted rows | **Not done** | Publication is anticipated by that sentence, but no licence is named. Users extract their own copy |
+| Publish derived figures | **Not done** until the publisher confirms the terms; a local display always carries the attribution | The terms page asks for attribution but grants no explicit permission: "When using and publishing data, please refer to or otherwise indicate the source of the data - Land and Spatial Development Board, transaction database." |
+| Redistribute extracted rows | **Not done** | No licence is named. Users extract their own copy |
 | Individual transactions | **Unavailable** | Access is restricted by law. Values are shown only for five or more transactions |
 | Work around masking | **Prohibited** | See [methodology](methodology.md#masked-values) |
 

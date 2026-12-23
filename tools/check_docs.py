@@ -15,7 +15,7 @@ FORBIDDEN = {
     "access token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
     "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"),
 }
-LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^\n]*?[\"')])?\s*\)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.M)
 
 
 def anchors(text):
@@ -45,7 +45,7 @@ def problems(root):
                 issues.append(f"{name}: contains a {label}")
         if path.suffix != ".md":
             continue
-        for target in LINK.findall(text):
+        for target in ("".join(match) for match in LINK.findall(text)):
             if re.match(r"[a-z]+:", target):
                 continue
             file_part, _, anchor = target.partition("#")
