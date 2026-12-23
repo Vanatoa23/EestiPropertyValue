@@ -1,4 +1,4 @@
-"""Check the documentation: required files, local links and anchors, and content that must not be published."""
+"""Check the documentation: required files, local links, and content that must not be published."""
 
 import pathlib
 import re
@@ -15,19 +15,10 @@ FORBIDDEN = {
     "access token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
     "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"),
 }
-# Only plain inline links without titles or spaces are allowed, so that every link can be checked.
-# Link syntax inside inline code is checked too; put examples in a fenced block.
-LINK = re.compile(r"\]\(([^()\s<>]+)\)")
-OTHER_LINK = re.compile(r"\]\((?![^()\s<>]+\))|\]\s*\[|^[\s>*+-]*\[[^\]]+\]:|<a\s", re.M | re.I)
-FENCE = re.compile(r"^```.*?^```$", re.M | re.S)
-
-
-def headings(text):
-    """Return the GitHub anchor of every # heading."""
-    found = []
-    for heading in re.findall(r"^#+ (.+)$", text, re.M):
-        found.append(re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-"))
-    return found
+# Deliberately strict: a link is [text](file) or [text](https://...). Nothing else that could form a link is allowed,
+# not even in code, so no Markdown parsing is needed.
+LINK = re.compile(r"\]\(([^()\s<>#\\]+)\)")
+OTHER_LINK = re.compile(r"\]\((?![^()\s<>#\\]+\))|\]\s*\[|\]:|\\\]|<a\b", re.I)
 
 
 def problems(root):
@@ -49,21 +40,11 @@ def problems(root):
                 issues.append(f"{name}: contains a {label}")
         if path.suffix != ".md":
             continue
-        prose = FENCE.sub("", text)
-        if OTHER_LINK.search(prose):
-            issues.append(f"{name}: use plain [text](target) links only")
-        found = headings(prose)
-        if len(found) != len(set(found)):
-            issues.append(f"{name}: duplicate heading")
-        for target in LINK.findall(prose):
-            if re.match(r"[a-z]+:", target):
-                continue
-            file_part, _, anchor = target.partition("#")
-            linked = (path.parent / file_part) if file_part else path
-            if not (linked.is_file() or (linked.is_dir() and not anchor)):
+        if OTHER_LINK.search(text):
+            issues.append(f"{name}: use only [text](file) or [text](https://...) links")
+        for target in LINK.findall(text):
+            if not target.startswith("https://") and not (path.parent / target).is_file():
                 issues.append(f"{name}: broken link {target}")
-            elif anchor and anchor not in headings(FENCE.sub("", linked.read_text(encoding="utf-8"))):
-                issues.append(f"{name}: missing anchor {target}")
     return issues
 
 
