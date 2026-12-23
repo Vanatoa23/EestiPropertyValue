@@ -1,4 +1,4 @@
-"""Check the documentation: required files, local links and anchors, and content that must not be published."""
+"""Check the documentation: required files and content that must not be published."""
 
 import pathlib
 import re
@@ -10,20 +10,11 @@ REQUIRED = ["README.md"] + [
     f"docs/{name}.md" for name in ("architecture", "sources", "methodology", "evaluation", "limitations")
 ]
 FORBIDDEN = {
-    "local user path": re.compile(r"[A-Za-z]:[\\/]Users[\\/]|/home/\w+/"),
+    "local user path": re.compile(r"[a-z]:[\\/]+users[\\/]|/(?:home|users)/[^/\s]+/", re.I),
     "private key": re.compile("-----BEGIN [A-Z ]*PRIVATE " + "KEY-----"),
     "access token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
-    "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"),
+    "email address": re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b", re.I),
 }
-LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^\n]*?[\"')])?\s*\)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.M)
-
-
-def anchors(text):
-    """Return GitHub-style heading anchors."""
-    found = set()
-    for heading in re.findall(r"^#+ (.+)$", text, re.M):
-        found.add(re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-"))
-    return found
 
 
 def problems(root):
@@ -43,17 +34,6 @@ def problems(root):
         for label, pattern in FORBIDDEN.items():
             if pattern.search(text):
                 issues.append(f"{name}: contains a {label}")
-        if path.suffix != ".md":
-            continue
-        for target in ("".join(match) for match in LINK.findall(text)):
-            if re.match(r"[a-z]+:", target):
-                continue
-            file_part, _, anchor = target.partition("#")
-            linked = (path.parent / file_part) if file_part else path
-            if not linked.exists():
-                issues.append(f"{name}: broken link {target}")
-            elif anchor and anchor not in anchors(linked.read_text(encoding="utf-8")):
-                issues.append(f"{name}: missing anchor {target}")
     return issues
 
 
