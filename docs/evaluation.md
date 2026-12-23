@@ -1,6 +1,8 @@
 # Evaluation protocol
 
-EPV-1.0. Written before any district panel was extracted. Changes need a new version, recorded before evaluation.
+EPV-1.0. The gates, periods, baselines and display tiers were fixed before any district panel was extracted. The details
+under "Forecast setup" were clarified during review, after the extraction; no forecast had been computed and no price was
+used to choose them. Later changes need a new version, recorded before evaluation.
 
 ## E1: descriptive benchmark (release gates)
 
