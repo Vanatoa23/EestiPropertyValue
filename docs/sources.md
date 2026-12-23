@@ -12,6 +12,7 @@ Checked on 24 December 2026 (Tallinn time). "Not stated" means we looked and fou
 | Terms and background | <https://www.maaruum.ee/en/land-cadastre-and-land-valuation/real-estate-transactions/real-estate-transaction-statistics> |
 | Report used | *Korteriomandite (eluruumide) tehingud*: apartment ownerships sold as dwellings, purchase-sale transactions only |
 | History | Apartment records from 19 July 2003 |
+| Publication | "The Land and Spatial Development Board performs an initial check and publishes monthly and quarterly overviews by the 20th day of the following month at the latest" (terms page) |
 | Refresh | Every two weeks. Past results can change after corrections, so the query date is part of the data |
 | Status | Informative, not an official extract |
 
@@ -43,7 +44,7 @@ Numeric values arrive as decimal strings in EUR and m².
 | Publish derived figures | **Not done** until the publisher confirms the terms; a local display always carries the attribution | The terms page asks for attribution but grants no explicit permission: "When using and publishing data, please refer to or otherwise indicate the source of the data - Land and Spatial Development Board, transaction database." |
 | Redistribute extracted rows | **Not done** | No licence is named. Users extract their own copy |
 | Individual transactions | **Unavailable** | Access is restricted by law. Values are shown only for five or more transactions |
-| Work around masking | **Prohibited** | See [methodology](methodology.md#masked-values) |
+| Work around masking | **Prohibited** | See "Masked values" in the [methodology](methodology.md) |
 
 ## Context source: dwelling price index
 

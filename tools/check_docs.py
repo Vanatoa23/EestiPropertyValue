@@ -1,6 +1,7 @@
-"""Check the documentation: required files, local links and anchors, and content that must not be published."""
+"""Check the documentation: required files, local links, and content that must not be published."""
 
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -15,15 +16,10 @@ FORBIDDEN = {
     "access token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
     "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"),
 }
-LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^\n]*?[\"')])?\s*\)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.M)
-
-
-def anchors(text):
-    """Return GitHub-style heading anchors."""
-    found = set()
-    for heading in re.findall(r"^#+ (.+)$", text, re.M):
-        found.add(re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-"))
-    return found
+# A link to a repository file must have the form [text](file) and name a tracked file, without an anchor.
+# Other forms that could hide such a link are refused, even in code. External addresses are not checked.
+LINK = re.compile(r"\]\(([^()\s<>\\]+)\)")
+OTHER_LINK = re.compile(r"\]\((?![^()\s<>\\]+\))|\]\s*\[|\]:|\\\]|<a\b", re.I)
 
 
 def problems(root):
@@ -31,7 +27,8 @@ def problems(root):
     listed = subprocess.run(
         ["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True
     ).stdout.decode("utf-8")
-    for name in filter(None, listed.split("\0")):
+    tracked = set(filter(None, listed.split("\0")))
+    for name in sorted(tracked):
         path = root / name
         if not path.is_file():
             continue
@@ -45,15 +42,12 @@ def problems(root):
                 issues.append(f"{name}: contains a {label}")
         if path.suffix != ".md":
             continue
-        for target in ("".join(match) for match in LINK.findall(text)):
-            if re.match(r"[a-z]+:", target):
-                continue
-            file_part, _, anchor = target.partition("#")
-            linked = (path.parent / file_part) if file_part else path
-            if not linked.exists():
+        if OTHER_LINK.search(text):
+            issues.append(f"{name}: use only [text](target) links")
+        for target in LINK.findall(text):
+            linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
+            if not target.startswith("https://") and (set("#?%") & set(target) or linked not in tracked):
                 issues.append(f"{name}: broken link {target}")
-            elif anchor and anchor not in anchors(linked.read_text(encoding="utf-8")):
-                issues.append(f"{name}: missing anchor {target}")
     return issues
 
 
