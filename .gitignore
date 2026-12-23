@@ -1,0 +1,14 @@
+# Local data: extracted source data is never committed
+/data/
+/out/
+# Python
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.egg-info/
+# Secrets and logs
+.env
+.env.*
+*.log
