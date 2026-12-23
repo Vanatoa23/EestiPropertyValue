@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>Tallinn apartment sale prices by district</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#result">Skip to result</a>
+<p id="synthetic" class="synthetic" hidden><strong>Synthetic data.</strong> These are invented numbers for testing, not real prices.</p>
+<header>
+  <h1>Tallinn apartment sale prices</h1>
+  <p>What groups of similar-sized apartments sold for, by district and quarter. Official statistics, not a valuation of any home.</p>
+</header>
+<main>
+  <noscript><p class="notice">This page needs JavaScript to show the statistics.</p></noscript>
+  <p id="loading" class="notice" role="status">Loading statistics…</p>
+  <div id="failure" class="notice failure" role="alert" hidden>
+    <h2>The statistics could not be loaded</h2>
+    <p id="failure-text"></p>
+  </div>
+  <div id="app" hidden>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="district">District</label>
+        <select id="district"></select>
+      </div>
+      <div class="field">
+        <label for="area">Apartment area, m²</label>
+        <input id="area" type="text" inputmode="decimal" autocomplete="off" aria-describedby="area-help area-error">
+        <p id="area-help" class="help">10 to 249,99</p>
+        <p id="area-error" class="error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="quarter">Quarter</label>
+        <select id="quarter"></select>
+      </div>
+    </form>
+
+    <section id="result" class="card" tabindex="-1" aria-labelledby="segment">
+      <h2 id="segment"></h2>
+      <div id="answer"></div>
+      <p id="announce" class="visually-hidden" role="status"></p>
+    </section>
+
+    <section id="history" class="card" aria-labelledby="history-title">
+      <h2 id="history-title">Price history</h2>
+      <p id="history-text" class="muted"></p>
+      <ul class="legend" aria-label="Markers">
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dot descriptive" cx="8" cy="8" r="4.5"/></svg>50 or more sales</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dot limited" cx="8" cy="8" r="4.5"/></svg>20 to 49</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dot sparse" d="M8 2.5 13.5 8 8 13.5 2.5 8Z"/></svg>5 to 19</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="none" d="M4 4 12 12M12 4 4 12"/></svg>No price shown</li>
+      </ul>
+      <div id="chart"></div>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Price history table">
+          <table>
+            <caption id="table-caption"></caption>
+            <thead><tr><th scope="col">Quarter</th><th scope="col">Sales</th><th scope="col">Median, €/m²</th><th scope="col">Mean, €/m²</th><th scope="col">Std. deviation, €/m²</th><th scope="col">Evidence</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="source-title">
+      <h2 id="source-title">Source and limits</h2>
+      <p id="stale" class="notice" hidden></p>
+      <dl id="provenance"></dl>
+      <h3>What the numbers mean</h3>
+      <ul>
+        <li>The <strong>median</strong> is the middle sale: half of the group sold for less per square metre, half for more.</li>
+        <li>The group covers every apartment in that district and size band sold in the quarter. Condition, floor, building age and exact location are not taken into account.</li>
+        <li>The mix of apartments sold changes from quarter to quarter, so a higher median does not prove that prices rose.</li>
+        <li>Sales between related parties may be included. Prices are not adjusted for inflation.</li>
+      </ul>
+      <h3>Why some prices are not shown</h3>
+      <p>The source hides prices for groups with fewer than five sales, and sometimes one more group to protect it. They stay hidden here. The labels “sparse” and “limited” describe the number of sales only; they are not a measure of accuracy.</p>
+    </section>
+  </div>
+</main>
+<script src="logic.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
