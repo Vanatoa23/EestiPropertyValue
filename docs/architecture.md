@@ -1,0 +1,57 @@
+# Architecture and data contract
+
+A local-first Python package that uses only the standard library. After one extraction everything runs offline.
+Tests and hosted checks never contact the source.
+
+```text
+Official query page
+      |  extract: a few sequential requests
+Raw snapshot + manifest (local only, never committed)
+      |  source adapter: strict, rejects anything unrecognised
+Canonical observations + quality report
+      |  benchmark: display rules, no modelling
+Results explorer (local static page) and command line
+```
+
+The modules below are planned; none exists yet.
+
+| Module | Responsibility | May depend on |
+|---|---|---|
+| `contracts` | Types, units, districts, bands, validation of one observation | nothing |
+| `sources` | Extraction and the adapter for the official report | `contracts` |
+| `validation` | Panel coverage, duplicates, count reconciliation | `contracts` |
+| `benchmarks` | Segment lookup and evidence tiers | `contracts` |
+| `presentation` | Explorer build | `contracts`, `benchmarks` |
+
+## Canonical aggregate observation
+
+One row per district, size band and calendar quarter. Aggregate statistics, individual sales and asking prices are
+different things; each would get its own schema, and none is ever converted into another.
+
+| Group | Fields |
+|---|---|
+| Geography | District code and name. Tallinn has eight districts |
+| Time | Quarter, first day, last day |
+| Property | Apartment ownership sold as a dwelling; size band as published, lower and upper bound in m² |
+| Population | Purchase-sale transactions; trimming 0 % at both ends |
+| Measures | Transaction count; median, mean and standard deviation in nominal EUR/m² |
+| Availability | `available`, `suppressed`, `no_transactions`, `missing` |
+| Provenance | Snapshot hash, extraction time in UTC, adapter version |
+
+Rules:
+
+1. Values are parsed and stored as exact decimals.
+2. `suppressed` keeps the published count and has no price. `no_transactions` is a published count of zero.
+   `missing` means the source returned no row for an expected cell. These are never merged or replaced by zero.
+3. The published total row is used once, to check that band counts add up. It is then discarded.
+4. An unknown field, band, district, period or a changed type stops the import. Nothing is guessed.
+
+## Snapshot manifest
+
+Records the source, the exact requests, extraction times in UTC, the SHA-256 of every raw response, trimming,
+periods, districts and the attribution text. Imports verify the hashes before reading anything.
+
+## Coordinates
+
+E1 uses district codes only. Later spatial work will compute in L-EST97 (EPSG:3301) after axis-order, round-trip and
+known-distance tests exist.
