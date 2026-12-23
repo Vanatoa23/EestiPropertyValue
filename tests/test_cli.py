@@ -1,0 +1,93 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+
+
+def cli(*args):
+    return subprocess.run(
+        [sys.executable, "-m", "eesti_property_value", *args],
+        capture_output=True, text=True, env=ENV, cwd=ROOT,
+    )
+
+
+class CliTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.snap = Path(cls.tmp.name) / "snap"
+        cls.synthetic = cli("synthetic", "--out", str(cls.snap))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def lookup(self, district="Haabersti", area="45", quarter="2025Q4", *extra):
+        return cli("benchmark", "--snapshot", str(self.snap), "--district", district,
+                   "--area", area, "--quarter", quarter, *extra)
+
+    def test_synthetic_exit_zero(self):
+        self.assertEqual(self.synthetic.returncode, 0)
+
+    def test_validate_exit_zero_and_banner(self):
+        result = cli("validate", "--snapshot", str(self.snap))
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines()[0], "SYNTHETIC DATA - not real prices")
+
+    def test_quality_counts(self):
+        report = json.loads(cli("validate", "--snapshot", str(self.snap), "--json").stdout)
+        self.assertEqual(sum(report["by_status"].values()), 1280)
+        self.assertEqual(sum(report["by_tier"].values()), 1280)
+        self.assertTrue(all(v["expected"] == 160 for v in report["by_district"].values()))
+        self.assertTrue(all(v["expected"] == 256 for v in report["by_band"].values()))
+        self.assertTrue(all(v["expected"] == 160 for v in report["by_year"].values()))
+
+    def test_benchmark_text(self):
+        result = self.lookup()
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines()[0], "SYNTHETIC DATA - not real prices")
+        self.assertIn("not a valuation", result.stdout)
+        self.assertIn("Illustrative calculation", result.stdout)
+
+    def test_benchmark_json(self):
+        result = self.lookup("Haabersti", "45", "2025Q4", "--json")
+        self.assertEqual(result.returncode, 0)
+        self.assertIsInstance(json.loads(result.stdout), dict)
+
+    def test_withheld_result(self):
+        result = self.lookup("Pirita", "45", "2018Q1")
+        self.assertEqual(result.returncode, 0)
+        self.assertNotIn("EUR", result.stdout)
+
+    def test_input_errors_exit_2(self):
+        for district, area, quarter in (("nowhere", "45", "2025Q4"), ("Haabersti", "5", "2025Q4"),
+                                         ("Haabersti", "abc", "2025Q4"), ("Haabersti", "45", "2026Q1")):
+            result = self.lookup(district, area, quarter)
+            self.assertEqual(result.returncode, 2, (district, area, quarter))
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual(len(result.stderr.strip().splitlines()), 1)
+
+    def test_data_errors_exit_3(self):
+        missing = cli("validate", "--snapshot", str(Path(self.tmp.name) / "nope"))
+        self.assertEqual(missing.returncode, 3)
+        self.assertNotIn("Traceback", missing.stderr)
+        self.assertEqual(len(missing.stderr.strip().splitlines()), 1)
+        tampered = Path(self.tmp.name) / "tampered"
+        shutil.copytree(self.snap, tampered)
+        target = tampered / "response-1.json"
+        target.write_bytes(target.read_bytes() + b" ")
+        result = cli("validate", "--snapshot", str(tampered))
+        self.assertEqual(result.returncode, 3)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(len(result.stderr.strip().splitlines()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
