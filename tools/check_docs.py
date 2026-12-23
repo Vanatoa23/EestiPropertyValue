@@ -49,8 +49,8 @@ def problems(root):
         if path.suffix != ".md":
             continue
         prose = CODE.sub("", text)
-        if OTHER_LINK.search(prose):
-            issues.append(f"{name}: use plain [text](target) links only")
+        if OTHER_LINK.search(prose) or "\\`" in text:
+            issues.append(f"{name}: use plain [text](target) links and no escaped backticks")
         found = headings(prose)
         if len(found) != len(set(found)):
             issues.append(f"{name}: duplicate heading")
@@ -59,7 +59,7 @@ def problems(root):
                 continue
             file_part, _, anchor = target.partition("#")
             linked = (path.parent / file_part) if file_part else path
-            if not linked.exists():
+            if not (linked.is_file() or (linked.is_dir() and not anchor)):
                 issues.append(f"{name}: broken link {target}")
             elif anchor and anchor not in headings(CODE.sub("", linked.read_text(encoding="utf-8"))):
                 issues.append(f"{name}: missing anchor {target}")

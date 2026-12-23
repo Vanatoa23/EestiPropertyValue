@@ -37,8 +37,8 @@ historical forecasting performance.
 ### Forecast setup
 
 - Target: the published median of one segment in quarter *t*. Horizon: one quarter.
-- Issue date: 45 days after quarter *t* - 1 ends, which is inside quarter *t*. The source publishes a quarter by the 20th
-  of the following month, so quarter *t* - 1 counts as available. Nothing from quarter *t* may be used, even though part
+- Issue date: 45 days after quarter *t* - 1 ends, which is inside quarter *t*. The source commits to publishing
+  by the 20th of the following month ([sources](sources.md)), so quarter *t* - 1 counts as available. Nothing from quarter *t* may be used, even though part
   of it has already happened. Earlier test quarters may be used.
 - Corrections made after the issue date cannot be removed, because older vintages are not available. Results carry the
   label "retrospective revised-data backtest" for this reason.
@@ -53,7 +53,7 @@ historical forecasting performance.
 - Adequately supported district: at least 20 matched cells in the final test, out of a possible 40.
 - Intervals: prediction plus or minus a half-width taken from the *n* absolute errors in the calibration year, pooled over
   all segments: the error at rank ceil(0.9 *n*) in ascending order, without interpolation. Baseline and candidate use the
-  same cells and the same rule. The candidate's mean width must not exceed the baseline's.
+  same cells and the same rule. For the geographic stress test the half-width comes from the other six districts only. The candidate's mean width must not exceed the baseline's.
 - Geographic stress test: reported separately for two conditions, with the target district's own history available and
   without it. Without history B0 does not apply and a model must use only the other districts or abstain. This test does
   not count towards the gates below.
