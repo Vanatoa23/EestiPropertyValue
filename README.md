@@ -25,6 +25,21 @@ Finding underpriced listings needs E3 **and** documented permission to access li
 - [Evaluation protocol](docs/evaluation.md)
 - [Limitations](docs/limitations.md)
 
+## Use it
+
+Needs Python 3.13 and nothing else. From the repository root:
+
+```bash
+export PYTHONPATH=src        # PowerShell: $env:PYTHONPATH = "src"
+python -m eesti_property_value synthetic --out out/demo             # invented data, offline
+python -m eesti_property_value extract --out data/snapshot          # official data, three requests
+python -m eesti_property_value validate --snapshot data/snapshot    # verify hashes, report coverage
+python -m eesti_property_value benchmark --snapshot data/snapshot --district Mustamäe --area 48,5 --quarter 2025Q4
+```
+
+The source corrects past data, so two extractions can differ. Keep the snapshot directory to reproduce a result.
+`data/` and `out/` are ignored by Git.
+
 ## Attribution
 
 Transaction statistics: Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database.
