@@ -1,0 +1,257 @@
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from eesti_property_value.contracts import BANDS, DISTRICTS, QUARTERS, DataError
+from eesti_property_value.source import ENDPOINT, PAUSE_SECONDS
+from eesti_property_value.snapshot import SEGMENT_COUNT, load, require_empty
+from eesti_property_value.synthetic import write_synthetic
+
+SEGMENTS = len(DISTRICTS) * len(BANDS) * len(QUARTERS)
+BAD_VALUES = {
+    "schema": "1",
+    "synthetic": 1,
+    "source": "https://example.invalid",
+    "attribution": "someone else",
+    "adapter_version": "2",
+    "extracted_from_utc": "2000-01-01",
+    "extracted_to_utc": 0,
+    "responses": {},
+}
+
+
+class SnapshotCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.base = write_synthetic(self.tmp / "base")
+        self.cases = 0
+
+    def case(self):
+        self.cases += 1
+        dest = self.tmp / f"case{self.cases}"
+        shutil.copytree(self.base, dest)
+        return dest
+
+    def manifest(self, directory):
+        return json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+
+    def save_manifest(self, directory, manifest):
+        (directory / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+class TestSynthetic(SnapshotCase):
+    def test_two_writes_are_byte_identical(self):
+        other = write_synthetic(self.tmp / "other")
+        names = sorted(p.name for p in self.base.iterdir())
+        self.assertEqual(names, sorted(p.name for p in other.iterdir()))
+        for name in names:
+            self.assertEqual((self.base / name).read_bytes(), (other / name).read_bytes(), name)
+
+    def test_loads_with_full_panel(self):
+        panel = load(self.base)
+        keys = {(o.district, o.band, o.quarter) for o in panel.observations}
+        self.assertEqual(SEGMENTS, 1280)
+        self.assertEqual(len(panel.observations), 1280)
+        self.assertEqual(len(keys), 1280)
+        statuses = {o.status for o in panel.observations}
+        self.assertEqual(statuses, {"available", "suppressed", "no_transactions", "missing"})
+        available = [o.count for o in panel.observations if o.status == "available"]
+        self.assertTrue(all(c >= 5 for c in available))
+        for lo, hi in ((5, 19), (20, 49), (50, 10**9)):
+            self.assertTrue(any(lo <= c <= hi for c in available), (lo, hi))
+        missing = [o for o in panel.observations if o.status == "missing"]
+        self.assertEqual(len(missing), len(BANDS))
+        self.assertTrue(all(o.district == "0596" and o.quarter.year == 2018 and o.quarter.number == 1
+                            for o in missing))
+
+
+class TestCorruption(SnapshotCase):
+    def test_changed_byte_in_response(self):
+        case = self.case()
+        path = case / "response-1.json"
+        raw = bytearray(path.read_bytes())
+        raw[-2] = ord("X") if raw[-2] != ord("X") else ord("Y")
+        path.write_bytes(bytes(raw))
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_missing_response_file(self):
+        case = self.case()
+        (case / "response-2.json").unlink()
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_missing_manifest(self):
+        case = self.case()
+        (case / "manifest.json").unlink()
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_invalid_manifest_json(self):
+        case = self.case()
+        (case / "manifest.json").write_bytes(b"{not json")
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_each_key_removed(self):
+        for key in BAD_VALUES:
+            with self.subTest(key=key):
+                case = self.case()
+                manifest = self.manifest(case)
+                del manifest[key]
+                self.save_manifest(case, manifest)
+                with self.assertRaises(DataError):
+                    load(case)
+
+    def test_each_key_wrong_value_or_type(self):
+        for key, bad in BAD_VALUES.items():
+            with self.subTest(key=key):
+                case = self.case()
+                manifest = self.manifest(case)
+                manifest[key] = bad
+                self.save_manifest(case, manifest)
+                with self.assertRaises(DataError):
+                    load(case)
+
+    def test_extra_key(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        manifest["extra"] = 1
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_reordered_responses(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        manifest["responses"][0], manifest["responses"][1] = manifest["responses"][1], manifest["responses"][0]
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_missing_response_entry(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        del manifest["responses"][2]
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_changed_params(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        manifest["responses"][0]["params"]["kuust"] = "99"
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_file_name_with_path(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        manifest["responses"][0]["file"] = "../response-1.json"
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+    def test_extraction_end_before_start(self):
+        case = self.case()
+        manifest = self.manifest(case)
+        manifest["extracted_to_utc"] = "1999-12-31T23:59:59Z"
+        self.save_manifest(case, manifest)
+        with self.assertRaises(DataError):
+            load(case)
+
+
+class TestOutputLocation(SnapshotCase):
+    def test_non_empty_directory_refused_and_untouched(self):
+        target = self.tmp / "full"
+        target.mkdir()
+        (target / "keep.txt").write_text("data", encoding="utf-8")
+        with self.assertRaises(DataError):
+            write_synthetic(target)
+        with self.assertRaises(DataError):
+            require_empty(target)
+        self.assertEqual([p.name for p in target.iterdir()], ["keep.txt"])
+
+    def test_file_refused(self):
+        target = self.tmp / "afile"
+        target.write_text("x", encoding="utf-8")
+        with self.assertRaises(DataError):
+            require_empty(target)
+        self.assertTrue(target.is_file())
+
+
+class TestExtract(SnapshotCase):
+    def raws(self):
+        return [(self.base / f"response-{i}.json").read_bytes() for i in (1, 2, 3)]
+
+    def run_extract(self, fetch):
+        from eesti_property_value.source import extract
+        urls, sleeps = [], []
+        times = iter([datetime(2024, 1, 1, tzinfo=timezone.utc),
+                      datetime(2024, 1, 1, 0, 0, 10, tzinfo=timezone.utc)])
+        out = self.tmp / "out"
+        result = extract(out, fetch=lambda url: (urls.append(url), fetch(url))[1],
+                         now=lambda: next(times), sleep=sleeps.append)
+        return result, urls, sleeps
+
+    def test_success(self):
+        raws = self.raws()
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            return raws[len(calls) - 1]
+
+        result, urls, sleeps = self.run_extract(fetch)
+        self.assertEqual(len(urls), 3)
+        self.assertTrue(all(u.startswith(ENDPOINT + "?") for u in urls))
+        self.assertEqual(sleeps, [PAUSE_SECONDS, PAUSE_SECONDS])
+        panel = load(result)
+        self.assertFalse(panel.manifest["synthetic"])
+        for entry in panel.manifest["responses"]:
+            raw = (result / entry["file"]).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"])
+        for i, raw in enumerate(raws, start=1):
+            self.assertEqual((result / f"response-{i}.json").read_bytes(), raw)
+
+    def test_oserror_on_second_request(self):
+        from eesti_property_value.source import extract
+        raws = self.raws()
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            if len(calls) == 2:
+                raise OSError("boom")
+            return raws[len(calls) - 1]
+
+        out = self.tmp / "out"
+        with self.assertRaises(DataError):
+            extract(out, fetch=fetch, sleep=lambda s: None)
+        self.assertEqual(len(calls), 2)
+        self.assertFalse(out.exists())
+
+    def test_invalid_third_response(self):
+        from eesti_property_value.source import extract
+        raws = self.raws()
+        calls = []
+
+        def fetch2(url):
+            calls.append(url)
+            return raws[len(calls) - 1] if len(calls) < 3 else b"not json"
+
+        out = self.tmp / "out"
+        with self.assertRaises(DataError):
+            extract(out, fetch=fetch2, sleep=lambda s: None)
+        self.assertEqual(len(calls), 3)
+        self.assertFalse(out.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
