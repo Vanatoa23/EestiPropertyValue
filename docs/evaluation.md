@@ -18,6 +18,9 @@ E1 contains no model, so it has no predictive accuracy to report.
 
 ## E2: forecasting the segment median (registered, not started)
 
+This section registers the design. It does not authorise a run: every remaining implementation choice must be frozen in a
+new protocol version before any E2 result is computed.
+
 | Partition | Period | Purpose |
 |---|---|---|
 | Development | 2018 Q1 to 2022 Q4 | Model development, rolling origin |
@@ -50,7 +53,8 @@ historical forecasting performance.
 - Baseline-eligible cell: eligible target and eligible history. Eligible targets without history are left out of the gates,
   and their number is always reported next to the results. Matched cells: baseline-eligible cells that the candidate
   also predicts.
-- Adequately supported district: at least 20 matched cells in the final test, out of a possible 40.
+- Adequately supported district: at least 20 baseline-eligible cells in the final test, out of a possible 40. This depends
+  only on the data, never on what a candidate chooses to predict.
 - Intervals: prediction plus or minus a half-width taken from the *n* absolute errors in the calibration year, pooled over
   all segments: the error at rank ceil(0.9 *n*) in ascending order, without interpolation. Baseline and candidate use the
   same cells and the same rule. For the geographic stress test the half-width comes from the other six districts only. The candidate's mean width must not exceed the baseline's.
@@ -62,7 +66,8 @@ Metrics: MAE in EUR/m², median absolute percentage error, signed bias, errors b
 and interval coverage and width. Eligible segments have equal weight.
 
 A candidate replaces B0 only if, on matched cells of the final test, MAE falls by at least 10 %; no adequately supported district worsens
-by more than 10 %; at least 80 % of baseline-eligible cells are predicted; and a nominal 90 % interval covers at least 85 % and is
+by more than 10 %; at least 80 % of baseline-eligible cells are predicted,
+overall and in every adequately supported district; and a nominal 90 % interval covers at least 85 % and is
 no wider on average than the baseline interval. Otherwise B0 stays and the result is published as inconclusive.
 
 ## E3: individual valuation (blocked)
