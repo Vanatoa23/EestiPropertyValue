@@ -40,9 +40,11 @@ historical forecasting performance.
 ### Forecast setup
 
 - Target: the published median of one segment in quarter *t*. Horizon: one quarter.
-- Issue date: 45 days after quarter *t* - 1 ends, which is inside quarter *t*. The source commits to publishing
-  by the 20th of the following month ([sources](sources.md)), so quarter *t* - 1 counts as available. Nothing from quarter *t* may be used, even though part
-  of it has already happened. Earlier test quarters may be used.
+- Issue date: 45 days after quarter *t* - 1 ends, which is inside quarter *t*. Nothing from quarter *t* may be used, even
+  though part of it has already happened. Earlier test quarters may be used.
+- Unverified assumption: quarter *t* - 1 is available on the issue date. The publisher's deadline, the 20th of the
+  following month ([sources](sources.md)), is stated for its market overviews, not for single cells of this report. Before
+  any E2 run, dated extracts must confirm when cells first appear, or the issue date must move.
 - Corrections made after the issue date cannot be removed, because older vintages are not available. Results carry the
   label "retrospective revised-data backtest" for this reason.
 - The issue date moves forward one quarter at a time. Model form, parameters and interval widths are fixed after calibration

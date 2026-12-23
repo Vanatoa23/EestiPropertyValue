@@ -12,7 +12,7 @@ Checked on 24 December 2026 (Tallinn time). "Not stated" means we looked and fou
 | Terms and background | <https://www.maaruum.ee/en/land-cadastre-and-land-valuation/real-estate-transactions/real-estate-transaction-statistics> |
 | Report used | *Korteriomandite (eluruumide) tehingud*: apartment ownerships sold as dwellings, purchase-sale transactions only |
 | History | Apartment records from 19 July 2003 |
-| Publication | "The Land and Spatial Development Board performs an initial check and publishes monthly and quarterly overviews by the 20th day of the following month at the latest" (terms page) |
+| Publication | "The Land and Spatial Development Board performs an initial check and publishes monthly and quarterly overviews by the 20th day of the following month at the latest" (terms page). This covers the overviews; no deadline is stated for the query report |
 | Refresh | Every two weeks. Past results can change after corrections, so the query date is part of the data |
 | Status | Informative, not an official extract |
 
