@@ -29,9 +29,9 @@ Bands are closed at both ends with two decimals, for example 41.00 to 54.99 m².
 | Masked, or fewer than 5 | No price |
 | 5 to 19 | Published statistic, marked **sparse** |
 | 20 to 49 | Published statistic, marked **limited** |
-| 50 or more | Published statistic, with count and limitations |
+| 50 or more | Published statistic, marked **descriptive** |
 
-These are display rules chosen before any price was examined. They are not confidence levels. The five-transaction limit
+The count and the limitations always accompany a statistic. These are display rules chosen before any price was examined. They are not confidence levels. The five-transaction limit
 is the source's disclosure rule, not a sign of reliability.
 
 ## Masked values
