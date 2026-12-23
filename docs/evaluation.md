@@ -37,17 +37,23 @@ historical forecasting performance.
 ### Forecast setup
 
 - Target: the published median of one segment in quarter *t*. Horizon: one quarter.
-- Origin: the end of quarter *t* - 1. Only quarters up to *t* - 1 may be used, including earlier test quarters.
-- The origin moves forward one quarter at a time. Model form, parameters and interval widths are fixed after calibration
+- Issue date: 45 days after quarter *t* - 1 ends, which is inside quarter *t*. The source publishes a quarter by the 20th
+  of the following month, so quarter *t* - 1 counts as available. Nothing from quarter *t* may be used, even though part
+  of it has already happened. Earlier test quarters may be used.
+- Corrections made after the issue date cannot be removed, because older vintages are not available. Results carry the
+  label "retrospective revised-data backtest" for this reason.
+- The issue date moves forward one quarter at a time. Model form, parameters and interval widths are fixed after calibration
   and are not refitted during the final test.
 - Eligible target: a segment with tier limited or descriptive (at least 20 transactions) in quarter *t*.
 - Eligible history: a published median for the same segment in at least one of the four quarters before *t*. B0 takes the
   latest one. B1 needs all four; otherwise it abstains.
-- Baseline-eligible cell: eligible target and eligible history. Matched cells: baseline-eligible cells that the candidate
+- Baseline-eligible cell: eligible target and eligible history. Eligible targets without history are left out of the gates,
+  and their number is always reported next to the results. Matched cells: baseline-eligible cells that the candidate
   also predicts.
 - Adequately supported district: at least 20 matched cells in the final test, out of a possible 40.
-- Intervals: prediction plus or minus the 90th percentile of absolute errors in the calibration year, computed the same
-  way for baseline and candidate. The candidate's mean width must not exceed the baseline's.
+- Intervals: prediction plus or minus a half-width taken from the *n* absolute errors in the calibration year, pooled over
+  all segments: the error at rank ceil(0.9 *n*) in ascending order, without interpolation. Baseline and candidate use the
+  same cells and the same rule. The candidate's mean width must not exceed the baseline's.
 - Geographic stress test: reported separately for two conditions, with the target district's own history available and
   without it. Without history B0 does not apply and a model must use only the other districts or abstain. This test does
   not count towards the gates below.

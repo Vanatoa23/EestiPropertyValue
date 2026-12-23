@@ -15,14 +15,17 @@ FORBIDDEN = {
     "access token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
     "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b"),
 }
-LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^\n]*?[\"')])?\s*\)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.M)
+# Only plain inline links without titles or spaces are allowed, so that every link can be checked.
+LINK = re.compile(r"\]\(([^()\s<>]+)\)")
+OTHER_LINK = re.compile(r"\]\((?![^()\s<>]+\))|\]\s*\[|^[\s>*+-]*\[[^\]]+\]:|<a\s", re.M | re.I)
+CODE = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$|`[^`\n]+`", re.M | re.S)
 
 
-def anchors(text):
-    """Return GitHub-style heading anchors."""
-    found = set()
+def headings(text):
+    """Return the GitHub anchor of every # heading."""
+    found = []
     for heading in re.findall(r"^#+ (.+)$", text, re.M):
-        found.add(re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-"))
+        found.append(re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-"))
     return found
 
 
@@ -45,14 +48,20 @@ def problems(root):
                 issues.append(f"{name}: contains a {label}")
         if path.suffix != ".md":
             continue
-        for target in ("".join(match) for match in LINK.findall(text)):
+        prose = CODE.sub("", text)
+        if OTHER_LINK.search(prose):
+            issues.append(f"{name}: use plain [text](target) links only")
+        found = headings(prose)
+        if len(found) != len(set(found)):
+            issues.append(f"{name}: duplicate heading")
+        for target in LINK.findall(prose):
             if re.match(r"[a-z]+:", target):
                 continue
             file_part, _, anchor = target.partition("#")
             linked = (path.parent / file_part) if file_part else path
             if not linked.exists():
                 issues.append(f"{name}: broken link {target}")
-            elif anchor and anchor not in anchors(linked.read_text(encoding="utf-8")):
+            elif anchor and anchor not in headings(CODE.sub("", linked.read_text(encoding="utf-8"))):
                 issues.append(f"{name}: missing anchor {target}")
     return issues
 
