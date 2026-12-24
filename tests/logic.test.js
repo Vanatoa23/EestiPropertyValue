@@ -69,6 +69,8 @@ test("only a complete data file is accepted", () => {
     "wrong tier": (data) => { data.cells[7][4][1].tier = "descriptive"; },
     "missing price": (data) => { data.cells[7][4][1].median = null; },
     "number instead of text": (data) => { data.cells[7][4][1].mean = 2100; },
+    "wrong quarter label": (data) => { data.quarters[31] = "2025Q3"; },
+    "gap between size bands": (data) => { data.bands = data.bands.map((band, index) => (index === 2 ? { ...band, lower: "51.00" } : band)); },
     "empty cell": (data) => { data.cells[7][4][1] = null; },
   };
   for (const [name, change] of Object.entries(damage)) {
@@ -79,6 +81,6 @@ test("only a complete data file is accepted", () => {
 });
 
 test("the largest amount the importer accepts can be shown", () => {
-  assert.equal(EPV.illustration("999999999999.99", 24999), "249990000000000");
-  assert.equal(EPV.illustration("1000000000.00", 1000), "10000000000");
+  assert.equal(EPV.illustration("999999.99", 24999), "249990000");
+  assert.equal(EPV.illustration("100000.00", 1000), "1000000");
 });

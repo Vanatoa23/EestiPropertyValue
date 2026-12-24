@@ -129,6 +129,8 @@
     const box = $("chart");
     const width = Math.max(box.clientWidth, 240);
     const plot = { left: 46, right: width - 10, top: 26, bottom: 210 };
+    const highest = Math.max(0, ...cells.map((cell) => Number(cell.median)));
+    if (highest >= 10000) plot.left = 72;
     const strip = { top: 262, bottom: 312 };
     const slot = (plot.right - plot.left) / cells.length;
     const x = (index) => plot.left + slot * (index + 0.5);
@@ -137,7 +139,6 @@
 
     root.append(svg("text", { x: 0, y: 12, class: "axis" }, "Median, €/m²"));
     if (priced.length) {
-      const highest = Math.max(...priced.map((cell) => Number(cell.median)));
       const step = EPV.niceStep(highest * 1.05, 4);
       const top = Math.ceil((highest * 1.05) / step) * step;
       const y = (value) => plot.bottom - (value / top) * (plot.bottom - plot.top);
@@ -279,7 +280,16 @@
     $("quarter").addEventListener("change", () => { state.quarter = Number($("quarter").value); update(); });
     $("area").addEventListener("input", update);
     $("form").addEventListener("submit", (event) => { event.preventDefault(); $("result").focus(); });
-    window.addEventListener("hashchange", () => { readAddress(); update(); });
+    window.addEventListener("hashchange", () => {
+      if (!location.hash.startsWith("#d=")) return;
+      readAddress();
+      update();
+    });
+    document.querySelector(".skip").addEventListener("click", (event) => { event.preventDefault(); $("result").focus(); });
+    document.addEventListener("keydown", (event) => {
+      const tip = document.querySelector(".tip");
+      if (event.key === "Escape" && tip) tip.hidden = true;
+    });
     let width = $("chart").clientWidth;
     new ResizeObserver(() => {
       if (state.area === null || $("chart").clientWidth === width) return;

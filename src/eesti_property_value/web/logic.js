@@ -2,7 +2,7 @@
 // Exact integer arithmetic only: areas in hundredths of m², prices in cents.
 const EPV = {
   toHundredths(text) {
-    const match = /^([0-9]{1,12})(?:[.,]([0-9]{1,2}))?$/.exec(text);
+    const match = /^([0-9]{1,6})(?:[.,]([0-9]{1,2}))?$/.exec(text);
     return match ? Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0")) : null;
   },
 
@@ -41,7 +41,7 @@ const EPV = {
   // Checks the whole data file, so that nothing is shown when any part of it is missing or malformed.
   isComplete(data) {
     const text = (value) => typeof value === "string" && value.length > 0;
-    const amount = (value) => typeof value === "string" && /^[0-9]{1,12}\.[0-9]{2}$/.test(value);
+    const amount = (value) => typeof value === "string" && /^[0-9]{1,6}\.[0-9]{2}$/.test(value);
     const list = (value, length, check) => Array.isArray(value) && value.length === length && value.every(check);
     const tierOf = (count) => (count >= 50 ? "descriptive" : count >= 20 ? "limited" : "sparse");
     const cell = (item) => {
@@ -56,7 +56,10 @@ const EPV = {
       !Number.isNaN(Date.parse(data.extracted)) &&
       list(data.districts, 8, (item) => item && text(item.code) && text(item.name)) &&
       list(data.bands, 5, (item) => item && amount(item.lower) && amount(item.upper)) &&
-      list(data.quarters, 32, (item) => typeof item === "string" && /^[0-9]{4}Q[1-4]$/.test(item)) &&
+      data.bands[0].lower === "10.00" && data.bands[4].upper === "249.99" &&
+      data.bands.every((item, index) => EPV.toHundredths(item.lower) < EPV.toHundredths(item.upper) &&
+        (index === 0 || EPV.toHundredths(item.lower) === EPV.toHundredths(data.bands[index - 1].upper) + 1)) &&
+      list(data.quarters, 32, (item, index) => item === `${2018 + Math.floor(index / 4)}Q${(index % 4) + 1}`) &&
       list(data.cells, 8, (bands) => list(bands, 5, (quarters) => list(quarters, 32, cell)));
   },
 
