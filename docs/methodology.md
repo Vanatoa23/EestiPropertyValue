@@ -42,5 +42,5 @@ and nothing is derived by subtraction.
 
 ## Illustration
 
-The explorer may multiply the median by an entered area. This is labelled an **illustrative calculation**: arithmetic on
-a group statistic, not an estimate for an apartment.
+The program multiplies the median by the entered area and rounds half up to a whole 1000 EUR. This is labelled an
+**illustrative calculation**: arithmetic on a group statistic, not an estimate for an apartment.

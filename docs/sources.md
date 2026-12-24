@@ -45,9 +45,9 @@ therefore describe the same transactions.
 |---|---|---|
 | View and query | Allowed | Public page, no login |
 | Store a local copy | Allowed | The page offers a CSV download |
-| Automated retrieval | Restricted by us | Not stated. We send only requests of the shape and size the public page sends, one at a time, and stop if refused. The page's data endpoint is undocumented and may change |
+| Automated retrieval | Allowed, with attribution; **not part of this version** | The publisher [announced](https://maaruum.ee/uudised/maa-ja-ruumiamet-avas-uue-kinnisvaratehingute-statistika-paringukeskkonna) a statistics API that "võimaldab automatiseeritud päringuid avaldatud tehingustatistikale" (allows automated queries of the published transaction statistics) and asks users to name the source. We found no technical documentation of the endpoint, so it may change |
 | Publish derived figures | **Not done** until the publisher confirms the terms; a local display always carries the attribution | The terms page asks for attribution but grants no explicit permission: "When using and publishing data, please refer to or otherwise indicate the source of the data - Land and Spatial Development Board, transaction database." |
-| Redistribute extracted rows | **Not done** | No licence is named. Users extract their own copy |
+| Redistribute extracted rows | **Not done** | No licence is named. This repository contains invented data only |
 | Individual transactions | **Unavailable** | Access is restricted by law. Values are shown only for five or more transactions |
 | Work around masking | **Prohibited** | See "Masked values" in the [methodology](methodology.md) |
 

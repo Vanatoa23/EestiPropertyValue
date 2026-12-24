@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# The manifest holds hashes of these exact bytes
+examples/synthetic/* -text

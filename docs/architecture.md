@@ -1,27 +1,28 @@
 # Architecture and data contract
 
-A local-first Python package that uses only the standard library. After one extraction everything runs offline.
-Tests and hosted checks never contact the source.
+A Python package that uses only the standard library. It reads one existing snapshot from disk and shows published
+statistics from it. It opens no network connection and creates, changes or deletes no file.
 
 ```text
-Official query page
-      |  extract: a few sequential requests
-Raw snapshot + manifest (local only, never committed)
-      |  source adapter: strict, rejects anything unrecognised
-Canonical observations + quality report
-      |  benchmark: display rules, no modelling
-Results explorer (local static page) and command line
+Snapshot directory: three raw responses + manifest
+      |  snapshot: manifest and SHA-256 checks
+      |  source: strict adapter, refuses anything unrecognised
+Canonical observations (1280 cells, held in memory)
+      |  benchmark: lookup and display rules, no modelling
+      |  quality: coverage report
+Command line: text or JSON
 ```
-
-The modules below are planned; none exists yet.
 
 | Module | Responsibility | May depend on |
 |---|---|---|
 | `contracts` | Types, units, districts, bands, validation of one observation | nothing |
-| `sources` | Extraction and the adapter for the official report | `contracts` |
-| `validation` | Panel coverage, duplicates, count reconciliation | `contracts` |
-| `benchmarks` | Segment lookup and evidence tiers | `contracts` |
-| `presentation` | Explorer build | `contracts`, `benchmarks` |
+| `source` | The fixed queries, strict adapter with count reconciliation | `contracts` |
+| `snapshot` | Manifest checks, hash verification, loading | `contracts`, `source` |
+| `benchmark` | Lookup of one group, evidence tiers, illustration | `contracts` |
+| `quality` | Coverage and provenance report | `contracts`, `benchmark` |
+| `__main__` | Commands `validate` and `benchmark`, text output, exit codes | all of the above |
+
+Not part of this version: creating a snapshot from the official source, and a results page.
 
 ## Canonical aggregate observation
 
@@ -36,20 +37,36 @@ different things; each would get its own schema, and none is ever converted into
 | Population | Purchase-sale transactions; trimming 0 % at both ends |
 | Measures | Transaction count; median, mean and standard deviation in nominal EUR/m² |
 | Availability | `available`, `suppressed`, `no_transactions`, `missing` |
-| Provenance | Snapshot hash, extraction time in UTC, adapter version |
+| Provenance | SHA-256 of the snapshot manifest, extraction time in UTC, attribution |
 
 Rules:
 
 1. Values are parsed and stored as exact decimals.
 2. `suppressed` keeps the published count and has no price. `no_transactions` is a published count of zero.
    `missing` means the source returned no row for an expected cell. These are never merged or replaced by zero.
-3. The published total row is used once, to check that band counts add up. It is then discarded.
+3. The published total row is used once, to check that band counts add up. It is then discarded. A total of zero sales
+   that carries a price contradicts itself and is refused, like any other row of zero sales with a price.
 4. An unknown field, band, district, period or a changed type stops the import. Nothing is guessed.
 
-## Snapshot manifest
+## Snapshot
 
-Records the source, the exact requests, extraction times in UTC, the SHA-256 of every raw response, trimming,
-periods, districts and the attribution text. Imports verify the hashes before reading anything.
+A directory with `manifest.json`, `response-1.json`, `response-2.json` and `response-3.json`. Other files are ignored.
+
+| Manifest key | Content |
+|---|---|
+| `schema`, `adapter_version` | The integer 1 and the text `1` |
+| `synthetic` | `true` for invented data. Every text result then starts with a warning |
+| `source`, `attribution` | Fixed texts naming the official source and its publisher |
+| `extracted_from_utc`, `extracted_to_utc` | When the data was taken, `YYYY-MM-DDTHH:MM:SSZ` |
+| `responses` | Three entries with `file`, `sha256` and `params`, the exact query: districts, quarters, no trimming |
+
+The three queries cover 2018 to 2020, 2021 to 2023, and 2024 to 2025. Each file is read once; its SHA-256 is checked
+before anything in it is used. A snapshot loads completely or not at all.
+
+Every result states `snapshot_sha256`, the SHA-256 of `manifest.json`. As the manifest holds the hashes of the
+responses, this one value identifies the whole snapshot. Quote it to make a figure reproducible.
+
+`examples/synthetic` is a snapshot with invented numbers made by the formula in `tests/synthetic.py`.
 
 ## Coordinates
 

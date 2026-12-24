@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "source": "https://statistika.kataster.ee/api/tehingud/hinnad",
+  "attribution": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+  "adapter_version": "1",
+  "extracted_from_utc": "2000-01-01T00:00:00Z",
+  "extracted_to_utc": "2000-01-01T00:00:00Z",
+  "responses": [
+    {
+      "file": "response-1.json",
+      "sha256": "ee91e382eb8419bf637a6c5876836b44ce57611030771c8aa16c55913154aebf",
+      "params": {
+        "statistikaLiik": "korteriomand",
+        "aastast": "2018",
+        "kuust": "1",
+        "aastani": "2020",
+        "kuuni": "12",
+        "perioodid": "201801-201803,201804-201806,201807-201809,201810-201812,201901-201903,201904-201906,201907-201909,201910-201912,202001-202003,202004-202006,202007-202009,202010-202012",
+        "mkKood": "0037",
+        "ovKood": "0176,0298,0339,0387,0482,0524,0596,0614",
+        "asumKood": "",
+        "piirkondId": "0",
+        "tehinguLiik": "",
+        "loikeAlt": "0",
+        "loikeYlevalt": "0",
+        "grupeeri": "false"
+      }
+    },
+    {
+      "file": "response-2.json",
+      "sha256": "b8b48233a44073d387b9d9cca8537562fc1187d81d34f28f8156f5523e9592bd",
+      "params": {
+        "statistikaLiik": "korteriomand",
+        "aastast": "2021",
+        "kuust": "1",
+        "aastani": "2023",
+        "kuuni": "12",
+        "perioodid": "202101-202103,202104-202106,202107-202109,202110-202112,202201-202203,202204-202206,202207-202209,202210-202212,202301-202303,202304-202306,202307-202309,202310-202312",
+        "mkKood": "0037",
+        "ovKood": "0176,0298,0339,0387,0482,0524,0596,0614",
+        "asumKood": "",
+        "piirkondId": "0",
+        "tehinguLiik": "",
+        "loikeAlt": "0",
+        "loikeYlevalt": "0",
+        "grupeeri": "false"
+      }
+    },
+    {
+      "file": "response-3.json",
+      "sha256": "d074a89588ed146ff6f9b5e0c8262bde6544aa90a2642e73d581da6921831546",
+      "params": {
+        "statistikaLiik": "korteriomand",
+        "aastast": "2024",
+        "kuust": "1",
+        "aastani": "2025",
+        "kuuni": "12",
+        "perioodid": "202401-202403,202404-202406,202407-202409,202410-202412,202501-202503,202504-202506,202507-202509,202510-202512",
+        "mkKood": "0037",
+        "ovKood": "0176,0298,0339,0387,0482,0524,0596,0614",
+        "asumKood": "",
+        "piirkondId": "0",
+        "tehinguLiik": "",
+        "loikeAlt": "0",
+        "loikeYlevalt": "0",
+        "grupeeri": "false"
+      }
+    }
+  ]
+}

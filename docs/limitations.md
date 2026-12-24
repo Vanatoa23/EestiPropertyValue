@@ -10,7 +10,12 @@
 - **Revisions.** The source corrects past data. Two extractions can differ, and older vintages are not available.
 - **Boundaries.** The source does not state which boundary vintage it applies to older transactions.
 - **Nominal prices.** Inflation is not removed.
-- **Undocumented endpoint.** The query page can change at any time. The import then stops instead of guessing.
+- **No download.** This version reads an existing snapshot and cannot create one from the official source. If the
+  source changes its format, a newer snapshot is refused instead of guessed at.
+- **What the hashes show.** They reveal damage and later changes to the stored responses. They do not prove origin:
+  whoever rewrites both the responses and the manifest gets a consistent snapshot, but with another snapshot SHA-256.
+- **What hosted checks show.** They run on invented data. Agreement with official figures was checked privately,
+  because the rows may not be republished without a licence. It shows correct copying, not a value of a home.
 - **Not covered.** Houses, land, places outside Tallinn, asking prices, utilities, transport and amenities.
 
 Not financial, legal or valuation advice.
