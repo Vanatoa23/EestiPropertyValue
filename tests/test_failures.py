@@ -38,6 +38,11 @@ class MaskedValues(unittest.TestCase):
             json.dumps([{**make_row(), "arv": -98765}]).encode(),
             json.dumps([{**make_row(), secret: 1}]).encode(),
         ]
+        # Valid codes that were not requested, and a repeated row, are source content as well.
+        for rows in ([make_row(district="0298")], [make_row(period="202510-202512")], [make_row(), make_row()]):
+            with self.assertRaises(DataError) as caught:
+                source.parse_response(json.dumps(rows).encode(), make_params())
+            self.assertNotRegex(str(caught.exception), "[0-9]")
         for raw in broken:
             with self.subTest(raw[:60]), self.assertRaises(DataError) as caught:
                 source.parse_response(raw, make_params())
@@ -231,9 +236,12 @@ class Download(unittest.TestCase):
         start = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\n[\r\n"
         with mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n0\r\n\r\n"):
             self.assertEqual(source._download(f"http://127.0.0.1:{self.server.server_port}/raw"), b"[]")
-        Handler.seen.clear()
-        with mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n"):
-            self.failed_extract("/raw")
+        # Python's own reader accepts several of these. The blank shows that content would get lost.
+        for rest in (b"", b"0\r\n", b"+0\r\n\r\n", b"+0\r\n \r\n0\r\n\r\n", b"0x1\r\n \r\n0\r\n\r\n",
+                     b"2\r\n \r\n0\r\n\r\n", b"1\r\n ??0\r\n\r\n", b"\r\n0\r\n\r\n"):
+            Handler.seen.clear()
+            with self.subTest(rest), mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n" + rest):
+                self.failed_extract("/raw")
 
 
 class NoConsole(unittest.TestCase):
@@ -264,7 +272,7 @@ class FailedWrite(unittest.TestCase):
     def test_new_parent_directories_are_removed(self):
         with tempfile.TemporaryDirectory() as name:
             root = pathlib.Path(name)
-            with mock.patch.object(snapshot.tempfile, "mkdtemp", side_effect=OSError("disk full")):
+            with mock.patch.object(snapshot, "_create", side_effect=OSError("disk full")):
                 with self.assertRaises(OSError):
                     synthetic.write_synthetic(root / "a" / "b" / "snapshot")
             self.assertEqual(list(root.iterdir()), [])

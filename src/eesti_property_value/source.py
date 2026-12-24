@@ -28,6 +28,7 @@ _MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 
 # Source content is never repeated in an error message, because it could be a masked price.
 _MONEY_RE = re.compile(r"[0-9]{1,12}\.[0-9]{2}")
+_CHUNK_SIZE_RE = re.compile(rb"([0-9A-Fa-f]{1,8})\r\n")
 _MAX_COUNT = 1_000_000
 _PRICE_LIMIT = 1_000_000
 
@@ -117,12 +118,12 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if period not in quarter_by_period:
             raise DataError("a row has an unknown period")
         if district not in districts:
-            raise DataError(f"district {district!r} is not in the request")
+            raise DataError("a row has a district that was not requested")
         if period not in periods:
-            raise DataError(f"period {period!r} is not in the request")
+            raise DataError("a row has a period that was not requested")
         key = (district, label, period)
         if key in segments:
-            raise DataError(f"duplicate segment for {key}")
+            raise DataError("two rows describe the same segment")
         segments[key] = row
         if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
             raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
@@ -187,17 +188,31 @@ def require_prices(observations):
         raise DataError("the data contains no published price at all")
 
 
+def _join_chunks(raw: bytes) -> bytes:
+    """Decode a chunked body and refuse anything but complete, plainly written chunks."""
+    chunks, position = [], 0
+    while raw[position:position + 5] != b"0\r\n\r\n":
+        size = _CHUNK_SIZE_RE.match(raw, position)
+        length = int(size[1], 16) if size else 0
+        if not length or raw[size.end() + length:size.end() + length + 2] != b"\r\n":
+            raise DataError("The answer is not a complete series of chunks.")
+        chunks.append(raw[size.end():size.end() + length])
+        position = size.end() + length + 2
+    return b"".join(chunks)
+
+
 def _download(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "EestiPropertyValue/0.1", "Accept": "application/json"})
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
         if response.status != 200:
             raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
-        chunked = response.chunked
+        if response.chunked:
+            response.chunked = False  # read the chunks as sent, because the library tolerates malformed ones
+            return _join_chunks(response.read())
         body = response.read()
-        if not chunked:
-            lengths = response.headers.get_all("Content-Length", [])
-            if len(lengths) != 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0]):
-                raise DataError("The answer does not have the one length that the source announced.")
+        lengths = response.headers.get_all("Content-Length", [])
+        if len(lengths) != 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0]):
+            raise DataError("The answer does not have the one length that the source announced.")
         return body
 
 

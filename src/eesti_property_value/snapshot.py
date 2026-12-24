@@ -5,8 +5,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +17,7 @@ SCHEMA = 1
 ADAPTER_VERSION = "1"
 SEGMENT_COUNT = len(DISTRICTS) * len(BANDS) * len(QUARTERS)
 
+_UNFINISHED = "manifest.json.part"
 _MANIFEST_KEYS = frozenset({
     "schema", "synthetic", "source", "attribution", "adapter_version",
     "extracted_from_utc", "extracted_to_utc", "responses",
@@ -39,26 +38,45 @@ def require_empty(out_dir):
         raise DataError(f"The output location {out_dir} already exists and is not an empty directory.")
 
 
-def _remove_directories(directories):
-    """Remove directories created here, innermost first; one that is in use or not empty stays."""
-    for directory in directories:
+def _make_directories(directory, made):
+    """Create a directory and its parents, noting in made only those that did not exist before."""
+    for path in reversed((directory, *directory.parents)):
+        try:
+            path.mkdir()
+        except OSError:
+            if not path.is_dir():
+                raise
+        else:
+            made.append(path)
+
+
+def _undo(files, directories):
+    """Remove what was created here, newest first; whatever is in use or not empty stays."""
+    for path in files:
         with contextlib.suppress(OSError):
-            directory.rmdir()
+            path.unlink()
+    for path in reversed(directories):
+        with contextlib.suppress(OSError):
+            path.rmdir()
 
 
 def require_writable(out_dir):
-    """Refuse a location that cannot hold a snapshot, so that nothing is downloaded in vain."""
+    """Refuse a location that cannot hold a snapshot, so that nothing is downloaded in vain.
+
+    This creates and removes the same directory as write does, and the file with the longest name.
+    """
     out_dir = Path(out_dir)
     require_empty(out_dir)
-    new = [path for path in (out_dir, *out_dir.parents) if not path.exists()]
+    made = []
     try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=out_dir):
-            pass
+        _make_directories(out_dir, made)
+        probe = out_dir / _UNFINISHED
+        open(probe, "xb").close()
+        probe.unlink()
     except OSError as error:
         raise DataError(f"The output location {out_dir} cannot be written.") from error
     finally:
-        _remove_directories(new)
+        _undo([], made)
 
 
 def _create(path, content, created):
@@ -69,25 +87,21 @@ def _create(path, content, created):
 
 
 def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
-    """Write responses and manifest so that an incomplete snapshot can never be loaded.
+    """Write responses and manifest into a new or empty directory.
 
-    A new location is filled as a temporary sibling directory and then renamed. An existing empty
-    directory is filled in place, because it may be the current directory, which Windows does not
-    allow to be replaced. The manifest gets its name last; without it nothing loads.
+    The directory is filled in place, because it may be the current directory, which Windows does
+    not allow to be replaced. The manifest gets its name last, and without it nothing loads, so an
+    interrupted write never looks like a snapshot.
     """
     out_dir = Path(out_dir)
     require_empty(out_dir)
-    existed = out_dir.exists()
-    new_parents = [parent for parent in out_dir.parents if not parent.exists()]
-    target, created = out_dir, []
+    created, made = [], []
     try:
-        if not existed:
-            out_dir.parent.mkdir(parents=True, exist_ok=True)
-            target = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
+        _make_directories(out_dir, made)
         entries = []
         for index, (params, raw) in enumerate(responses, start=1):
             name = f"response-{index}.json"
-            _create(target / name, raw, created)
+            _create(out_dir / name, raw, created)
             entries.append({
                 "file": name,
                 "sha256": hashlib.sha256(raw).hexdigest(),
@@ -104,18 +118,10 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
             "responses": entries,
         }
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
-        _create(target / "manifest.json.part", text.encode("utf-8"), created)
-        os.rename(target / "manifest.json.part", target / "manifest.json")
-        if not existed:
-            os.rename(target, out_dir)
+        _create(out_dir / _UNFINISHED, text.encode("utf-8"), created)
+        os.rename(out_dir / _UNFINISHED, out_dir / "manifest.json")
     except BaseException:
-        if target != out_dir:
-            shutil.rmtree(target, ignore_errors=True)
-        else:
-            for path in created:
-                with contextlib.suppress(OSError):
-                    path.unlink()
-        _remove_directories(new_parents)
+        _undo(created, made)
         raise
     return out_dir
 

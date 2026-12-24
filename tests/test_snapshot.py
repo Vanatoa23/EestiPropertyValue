@@ -282,6 +282,34 @@ class TestExtract(SnapshotCase):
             self.assertEqual(calls, [])
         self.assertEqual(sorted(self.tmp.rglob("*")), before)
 
+    def test_directory_made_by_someone_else_is_kept(self):
+        shared, real = self.tmp / "shared", os.mkdir
+
+        def race(path, *args, **kwargs):
+            if Path(path) == shared and not shared.exists():
+                real(path)
+            real(path, *args, **kwargs)
+
+        with mock.patch.object(os, "mkdir", race), self.assertRaises(DataError):
+            extract(shared / "a" / "b", fetch=lambda url: b"", sleep=lambda s: None)
+        self.assertEqual(list(shared.iterdir()), [])
+        shared.rmdir()
+        with mock.patch.object(os, "mkdir", race), mock.patch.object(snapshot.os, "rename", side_effect=OSError("locked")):
+            with self.assertRaises(OSError):
+                write_synthetic(shared / "a")
+        self.assertEqual(list(shared.iterdir()), [])
+
+    def test_longest_name_works_or_is_refused_early(self):
+        for length in range(225, 256, 5):
+            out, answers = self.tmp / ("n" * length), iter(self.raws())
+            with self.subTest(length):
+                try:
+                    extract(out, fetch=lambda url: next(answers), sleep=lambda s: None)
+                except DataError:
+                    self.assertEqual(len(list(answers)), 3)  # no request was made
+                else:
+                    load(out)
+
     def test_oserror_on_second_request(self):
         raws = self.raws()
         calls = []
