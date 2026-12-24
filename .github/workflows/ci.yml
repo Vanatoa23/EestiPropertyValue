@@ -10,8 +10,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   checks:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       # Test the exact pull request head, not GitHub's generated merge commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,3 +35,15 @@ jobs:
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
       - name: Documentation
         run: python tools/check_docs.py
+      - name: Compile
+        run: python -m compileall -q src
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Tests were discovered
+        run: |
+          python - <<'PY'
+          import unittest
+          count = unittest.TestLoader().discover("tests", top_level_dir=".").countTestCases()
+          print(count, "tests")
+          raise SystemExit(count < 40)
+          PY

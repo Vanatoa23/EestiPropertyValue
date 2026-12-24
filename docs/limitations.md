@@ -8,9 +8,23 @@
 - **Possible non-market sales.** See "Population" in the [methodology](methodology.md).
 - **Few sales.** A segment can be masked or sparse. The quality report counts how many are.
 - **Revisions.** The source corrects past data. Two extractions can differ, and older vintages are not available.
+  A new extraction may give other figures and another `snapshot_sha256`, and it cannot replace a lost snapshot.
 - **Boundaries.** The source does not state which boundary vintage it applies to older transactions.
 - **Nominal prices.** Inflation is not removed.
-- **Undocumented endpoint.** The query page can change at any time. The import then stops instead of guessing.
+- **No download.** This version reads an existing snapshot and cannot create one from the official source. If the
+  source changes its format, a newer snapshot is refused instead of guessed at.
+- **What the hashes show.** They reveal damage and later changes to the stored responses while the manifest is
+  unchanged. A changed manifest shows only by comparison with a `snapshot_sha256` noted earlier. They do not prove
+  origin: whoever rewrites both the responses and the manifest gets a consistent snapshot, but with another snapshot
+  SHA-256.
+- **What hosted checks show.** They run on invented data. Agreement with official figures was checked privately,
+  because the rows may not be republished without a licence. It shows correct copying, not a value of a home.
 - **Not covered.** Houses, land, places outside Tallinn, asking prices, utilities, transport and amenities.
+- **Extraction time.** `extracted_from_utc` and `extracted_to_utc` say when the data was taken, not that the same
+  figures were available at any earlier date.
+- **What can be repeated here.** With this public repository alone, everything on the invented example
+  `examples/synthetic` can be repeated. No official figure can be repeated: this version cannot create a snapshot
+  and the official data is not supplied.
+- **Open questions.** Open questions of source use and publication are listed in [sources](sources.md).
 
 Not financial, legal or valuation advice.
