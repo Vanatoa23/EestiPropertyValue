@@ -64,7 +64,11 @@ The three queries cover 2018 to 2020, 2021 to 2023, and 2024 to 2025. Each file 
 before anything in it is used. A snapshot loads completely or not at all.
 
 Every result states `snapshot_sha256`, the SHA-256 of `manifest.json`. As the manifest holds the hashes of the
-responses, this one value identifies the whole snapshot. Quote it to make a figure reproducible.
+responses, this one value identifies the whole snapshot. To check which snapshot a figure came from, compare its
+`snapshot_sha256` with the value noted earlier. To repeat a figure, keep the four snapshot files (`manifest.json`
+and the three responses), the version (commit) of this program and the command that was run; for official data
+these files are kept privately, because this repository does not redistribute them. The limits of the hash are
+described in [limitations](limitations.md).
 
 `examples/synthetic` is a snapshot with invented numbers made by the formula in `tests/synthetic.py`.
 
