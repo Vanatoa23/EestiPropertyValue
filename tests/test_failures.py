@@ -132,7 +132,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
         else:
             self.send_response(206 if self.path.startswith("/partial") else 200)
-            self.send_header("Content-Length", {"/short": "500", "/huge": str(2**63), "/two-lengths": "2, 502"}.get(self.path.split("?")[0], "2"))
+            self.send_header("Content-Length", {"/short": "500", "/huge": str(2**63), "/two-lengths": "2, 502", "/padded": "0002 "}.get(self.path.split("?")[0], "2"))
             self.end_headers()
             self.wfile.write(b"[]")
 
@@ -195,6 +195,9 @@ class Download(unittest.TestCase):
 
     def test_absurd_length_is_a_data_error(self):
         self.failed_extract("/huge")
+
+    def test_length_with_leading_zeros_is_accepted(self):
+        self.assertEqual(source._download(f"http://127.0.0.1:{self.server.server_port}/padded"), b"[]")
 
     def test_conflicting_lengths_are_refused(self):
         self.failed_extract("/two-lengths")

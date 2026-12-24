@@ -194,7 +194,7 @@ def _download(url: str) -> bytes:
             raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
         body = response.read()
         lengths = response.headers.get_all("Content-Length", [])
-        if lengths and lengths != [str(len(body))]:
+        if lengths and (len(lengths) > 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0])):
             raise DataError("The answer does not have the one length that the source announced.")
         return body
 
