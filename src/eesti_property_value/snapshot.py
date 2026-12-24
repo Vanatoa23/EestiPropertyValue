@@ -43,6 +43,7 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
     """Write responses and manifest to a temporary sibling directory, then rename."""
     out_dir = Path(out_dir)
     require_empty(out_dir)
+    existed = out_dir.exists()
     new_parents = [parent for parent in out_dir.parents if not parent.exists()]
     tmp = None
     try:
@@ -75,6 +76,8 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
     except BaseException:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+        if existed:
+            out_dir.mkdir(exist_ok=True)
         for parent in new_parents:
             with contextlib.suppress(OSError):
                 parent.rmdir()

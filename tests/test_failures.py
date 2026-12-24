@@ -125,6 +125,10 @@ class Download(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = pathlib.Path(temporary.name)
 
+        direct = mock.patch.object(source.urllib.request, "getproxies", return_value={})
+        direct.start()  # a proxy configured on this computer must not see the test
+        self.addCleanup(direct.stop)
+
     def failed_extract(self, path):
         address = f"http://127.0.0.1:{self.server.server_port}{path}"
         with mock.patch.object(source, "ENDPOINT", address), self.assertRaises(DataError):
@@ -151,6 +155,16 @@ class Download(unittest.TestCase):
 
 
 class FailedWrite(unittest.TestCase):
+    def test_existing_empty_output_directory_survives(self):
+        with tempfile.TemporaryDirectory() as name:
+            target = pathlib.Path(name) / "snapshot"
+            target.mkdir()
+            with mock.patch.object(snapshot.os, "rename", side_effect=PermissionError("locked")):
+                with self.assertRaises(PermissionError):
+                    synthetic.write_synthetic(target)
+            self.assertEqual(list(pathlib.Path(name).iterdir()), [target])
+            self.assertEqual(list(target.iterdir()), [])
+
     def test_new_parent_directories_are_removed(self):
         with tempfile.TemporaryDirectory() as name:
             root = pathlib.Path(name)
