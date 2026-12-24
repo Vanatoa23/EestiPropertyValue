@@ -6,10 +6,11 @@ import pathlib
 import tempfile
 import threading
 import unittest
+from decimal import Decimal
 from unittest import mock
 
 from eesti_property_value import snapshot, source, synthetic
-from eesti_property_value.contracts import DataError
+from eesti_property_value.contracts import BANDS, QUARTERS, DataError, InputError, Observation, band_for_area
 from tests.test_source import base_rows, make_params, make_row
 
 
@@ -52,7 +53,36 @@ class MaskedValues(unittest.TestCase):
         self.assertEqual([item.count for item in observations], [10] * 5)
 
 
+class ObservationRules(unittest.TestCase):
+    def test_disclosure_rule_holds_without_the_adapter(self):
+        good = dict(count=5, median=Decimal("2000.00"), mean=Decimal("2000.00"), sd=Decimal("0.00"))
+        Observation("0482", BANDS[0], QUARTERS[0], "available", **good)
+        for change in ({"count": 4}, {"count": 0}, {"count": -1}, {"median": Decimal(0)}, {"mean": Decimal(-1)},
+                       {"sd": Decimal(-1)}, {"median": Decimal("NaN")}, {"mean": Decimal("Infinity")}):
+            with self.subTest(change), self.assertRaises(DataError):
+                Observation("0482", BANDS[0], QUARTERS[0], "available", **{**good, **change})
+        for status, count in (("no_transactions", 3), ("suppressed", -1)):
+            with self.subTest(status), self.assertRaises(DataError):
+                Observation("0482", BANDS[0], QUARTERS[0], status, count, None, None, None)
+
+    def test_area_with_three_decimals_is_refused_everywhere(self):
+        for text in ("10.001", "29.995", "48.500"):
+            with self.subTest(text), self.assertRaises(InputError):
+                band_for_area(Decimal(text))
+
+
 class ManifestKeys(unittest.TestCase):
+    def test_only_the_expected_file_names_are_accepted(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = synthetic.write_synthetic(pathlib.Path(name) / "snapshot")
+            path = directory / "manifest.json"
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            for bad in ("response\0.json", "response-2.json", "../response-1.json", "", None, 1):
+                manifest["responses"][0]["file"] = bad
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.subTest(bad), self.assertRaises(DataError):
+                    snapshot.load(directory)
+
     def test_repeated_key_cannot_hide_synthetic_data(self):
         with tempfile.TemporaryDirectory() as name:
             directory = synthetic.write_synthetic(pathlib.Path(name) / "snapshot")

@@ -136,13 +136,11 @@ def _load_manifest(directory: Path) -> dict:
     responses = manifest["responses"]
     if not isinstance(responses, list) or not responses:
         raise DataError("responses must be a non-empty list")
-    for entry in responses:
+    for number, entry in enumerate(responses, start=1):
         if not isinstance(entry, dict) or set(entry) != _RESPONSE_KEYS:
             raise DataError("each response entry must have exactly file, sha256 and params")
-        name = entry["file"]
-        if (not isinstance(name, str) or not name or "/" in name or "\\" in name
-                or name in (".", "..") or Path(name).name != name):
-            raise DataError(f"response file name must be a plain name inside the directory, got {name!r}")
+        if entry["file"] != f"response-{number}.json":
+            raise DataError(f"response {number} must be stored as response-{number}.json")
         if not isinstance(entry["sha256"], str) or _SHA256_RE.fullmatch(entry["sha256"]) is None:
             raise DataError(f"sha256 must be 64 lowercase hex characters, got {entry['sha256']!r}")
         if not isinstance(entry["params"], dict):
