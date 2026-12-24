@@ -71,6 +71,7 @@ test("only a complete data file is accepted", () => {
     "number instead of text": (data) => { data.cells[7][4][1].mean = 2100; },
     "wrong quarter label": (data) => { data.quarters[31] = "2025Q3"; },
     "gap between size bands": (data) => { data.bands = data.bands.map((band, index) => (index === 2 ? { ...band, lower: "51.00" } : band)); },
+    "impossible date": (data) => { data.extracted = "2026-04-31T12:00:00Z"; },
     "empty cell": (data) => { data.cells[7][4][1] = null; },
   };
   for (const [name, change] of Object.entries(damage)) {

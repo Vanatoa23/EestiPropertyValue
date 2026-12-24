@@ -182,31 +182,27 @@
       }
     });
 
-    const tip = el("div", { class: "tip", hidden: "" });
+    const describe = (index) => {
+      const cell = cells[index];
+      const median = cell.median === null ? "no price shown" : `median ${price(cell.median, true)}`;
+      const count = cell.count === null ? "no sales listed" : sales(cell.count);
+      $("readout").textContent = `${quarterName(data.quarters[index])}: ${median}, ${count}`;
+    };
+    describe(state.quarter);
     const hit = svg("rect", { x: plot.left, y: 0, width: plot.right - plot.left, height: 338, class: "hit" });
     const at = (event) => {
       const offset = event.clientX - root.getBoundingClientRect().left - plot.left;
       return Math.min(cells.length - 1, Math.max(0, Math.floor(offset / slot)));
     };
-    hit.addEventListener("pointermove", (event) => {
-      const index = at(event);
-      const cell = cells[index];
-      tip.replaceChildren(
-        el("strong", {}, quarterName(data.quarters[index])),
-        el("span", {}, cell.median === null ? "No price shown" : `Median ${price(cell.median, true)}`),
-        el("span", {}, cell.count === null ? "No sales listed" : sales(cell.count))
-      );
-      tip.hidden = false;
-      tip.style.left = `${Math.min(Math.max(x(index) - tip.offsetWidth / 2, 0), width - tip.offsetWidth)}px`;
-    });
-    hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+    hit.addEventListener("pointermove", (event) => describe(at(event)));
+    hit.addEventListener("pointerleave", () => describe(state.quarter));
     hit.addEventListener("click", (event) => {
       state.quarter = at(event);
       $("quarter").value = String(state.quarter);
       update();
     });
     root.append(hit);
-    box.replaceChildren(root, tip);
+    box.replaceChildren(root);
   }
 
   function showHistory(band, name) {
@@ -286,10 +282,6 @@
       update();
     });
     document.querySelector(".skip").addEventListener("click", (event) => { event.preventDefault(); $("result").focus(); });
-    document.addEventListener("keydown", (event) => {
-      const tip = document.querySelector(".tip");
-      if (event.key === "Escape" && tip) tip.hidden = true;
-    });
     let width = $("chart").clientWidth;
     new ResizeObserver(() => {
       if (state.area === null || $("chart").clientWidth === width) return;

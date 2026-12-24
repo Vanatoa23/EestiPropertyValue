@@ -58,7 +58,6 @@ dd { margin: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .5rem 0 1rem; padding: 0; list-style: none; font-size: .875rem; }
 .legend li { display: flex; align-items: center; gap: .375rem; }
 .legend svg { width: 1rem; height: 1rem; }
-#chart { position: relative; }
 #chart svg { display: block; max-width: 100%; }
 .axis { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .end { text-anchor: end; }
@@ -72,7 +71,7 @@ dd { margin: 0; }
 .bar { fill: var(--bar); }
 .bar.on { fill: var(--series); }
 .hit { fill: transparent; cursor: pointer; }
-.tip { position: absolute; top: 0; display: grid; padding: .5rem .75rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--surface); box-shadow: 0 2px 8px rgb(0 0 0 / 15%); font-size: .875rem; white-space: nowrap; pointer-events: none; }
+.readout { margin: 0 0 .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 summary { min-height: 2.75rem; padding: .625rem 0; font-weight: 600; cursor: pointer; }
 .scroll { max-height: 26rem; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9375rem; }

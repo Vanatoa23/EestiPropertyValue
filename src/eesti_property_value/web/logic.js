@@ -53,7 +53,8 @@ const EPV = {
     };
     return Boolean(data) && typeof data === "object" && data.schema === 1 && typeof data.synthetic === "boolean" &&
       text(data.attribution) && /^[0-9a-f]{64}$/.test(data.fingerprint) && text(data.extracted) &&
-      !Number.isNaN(Date.parse(data.extracted)) &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(data.extracted) && !Number.isNaN(Date.parse(data.extracted)) &&
+      new Date(data.extracted).toISOString() === data.extracted.replace("Z", ".000Z") &&
       list(data.districts, 8, (item) => item && text(item.code) && text(item.name)) &&
       list(data.bands, 5, (item) => item && amount(item.lower) && amount(item.upper)) &&
       data.bands[0].lower === "10.00" && data.bands[4].upper === "249.99" &&
