@@ -3,8 +3,8 @@
 import contextlib
 import hashlib
 import json
-import os
 import re
+import secrets
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +17,6 @@ SCHEMA = 1
 ADAPTER_VERSION = "1"
 SEGMENT_COUNT = len(DISTRICTS) * len(BANDS) * len(QUARTERS)
 
-_UNFINISHED = "manifest.json.part"
 _MANIFEST_KEYS = frozenset({
     "schema", "synthetic", "source", "attribution", "adapter_version",
     "extracted_from_utc", "extracted_to_utc", "responses",
@@ -50,11 +49,8 @@ def _make_directories(directory, made):
             made.append(path)
 
 
-def _undo(files, directories):
-    """Remove what was created here, newest first; whatever is in use or not empty stays."""
-    for path in files:
-        with contextlib.suppress(OSError):
-            path.unlink()
+def _remove_empty(directories):
+    """Remove directories created here, newest first; the system refuses this for any that is not empty."""
     for path in reversed(directories):
         with contextlib.suppress(OSError):
             path.rmdir()
@@ -63,35 +59,46 @@ def _undo(files, directories):
 def require_writable(out_dir):
     """Refuse a location that cannot hold a snapshot, so that nothing is downloaded in vain.
 
-    This creates and removes the same directory as write does, and the file with the longest name.
+    This creates and removes the same directory as write does, and a file with a longer name.
+    The random part makes sure that the removed file is not someone else's.
     """
     out_dir = Path(out_dir)
     require_empty(out_dir)
     made = []
     try:
         _make_directories(out_dir, made)
-        probe = out_dir / _UNFINISHED
+        probe = out_dir / f"check-{secrets.token_hex(8)}"
         open(probe, "xb").close()
         probe.unlink()
     except OSError as error:
         raise DataError(f"The output location {out_dir} cannot be written.") from error
     finally:
-        _undo([], made)
+        _remove_empty(made)
 
 
 def _create(path, content, created):
-    """Write a new file and note it in created; a file that already exists is an error."""
-    with open(path, "xb") as file:
+    """Write a new file and note it in created; a file that already exists is an error.
+
+    After a failure the file stays, but empty: only the open file is certain to be ours, the name is not.
+    """
+    with open(path, "xb", buffering=0) as file:
         created.append(path)
-        file.write(content)
+        try:
+            rest = memoryview(content)
+            while rest:
+                rest = rest[file.write(rest):]
+        except BaseException:
+            with contextlib.suppress(OSError):
+                file.truncate(0)
+            raise
 
 
 def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
     """Write responses and manifest into a new or empty directory.
 
-    The directory is filled in place, because it may be the current directory, which Windows does
-    not allow to be replaced. The manifest gets its name last, and without it nothing loads, so an
-    interrupted write never looks like a snapshot.
+    Another program may use the directory at the same time. Therefore every file is created only if
+    its name is free, and no file is ever replaced or deleted, not even after a failure. The manifest
+    comes last, and without a complete one nothing loads, so what is left never looks like a snapshot.
     """
     out_dir = Path(out_dir)
     require_empty(out_dir)
@@ -118,10 +125,12 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
             "responses": entries,
         }
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
-        _create(out_dir / _UNFINISHED, text.encode("utf-8"), created)
-        os.rename(out_dir / _UNFINISHED, out_dir / "manifest.json")
-    except BaseException:
-        _undo(created, made)
+        _create(out_dir / "manifest.json", text.encode("utf-8"), created)
+    except BaseException as error:
+        _remove_empty(made)
+        if created and isinstance(error, OSError):
+            reason = f"{error.strerror or error}. The snapshot in {out_dir} is incomplete; use another directory."
+            raise type(error)(error.errno, reason) from error
         raise
     return out_dir
 

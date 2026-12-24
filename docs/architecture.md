@@ -45,13 +45,24 @@ Rules:
 1. Values are parsed and stored as exact decimals.
 2. `suppressed` keeps the published count and has no price. `no_transactions` is a published count of zero.
    `missing` means the source returned no row for an expected cell. These are never merged or replaced by zero.
-3. The published total row is used once, to check that band counts add up. It is then discarded.
+3. The published total row is used once, to check that band counts add up. It is then discarded. A total of zero sales
+   that carries a price contradicts itself and stops the import, like any other row of zero sales with a price.
 4. An unknown field, band, district, period or a changed type stops the import. Nothing is guessed.
 
 ## Snapshot manifest
 
 Records the source, the exact requests, extraction times in UTC, the SHA-256 of every raw response, trimming,
 periods, districts and the attribution text. Imports verify the hashes before reading anything.
+
+A snapshot is written into a new or empty directory. Each file is created only if its name is still free, the manifest
+last, and no snapshot file is ever replaced or deleted. If writing fails, the files made so far stay. They do not load
+as a snapshot, and the directory is refused for the next attempt. Tested on Windows and Linux; macOS is untested.
+
+## Download
+
+One HTTP 200 answer per request, without redirects. An answer is used only if it is complete by its own framing
+(RFC 9112): one `Content-Length`, or chunks up to the end mark. Anything malformed or cut short stops the extraction
+before a snapshot is written.
 
 ## Coordinates
 

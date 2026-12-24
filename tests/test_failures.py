@@ -66,10 +66,22 @@ class MaskedValues(unittest.TestCase):
                 source.parse_response(json.dumps([{**make_row(), **change}]).encode(), make_params())
 
     def test_zero_total_without_bands_means_missing(self):
-        row = make_row(label="KOKKU", arv=0)
-        row["yhikuHindMed"] = "999.99"
-        observations = source.parse_response(json.dumps([row]).encode(), make_params())
-        self.assertEqual({item.status for item in observations}, {"missing"})
+        for value in (None, "0.00", "00.00"):
+            row = {**make_row(label="KOKKU", arv=0), "yhikuHindMed": value}
+            with self.subTest(value):
+                observations = source.parse_response(json.dumps([row]).encode(), make_params())
+                self.assertEqual({item.status for item in observations}, {"missing"})
+
+    def test_zero_total_with_a_value_is_refused(self):
+        empty = make_row(label="KOKKU", arv=0)
+        fields = [key for key in empty if key not in ("arv", "geoKood", "nimi", "peidetud", "periood")]
+        self.assertEqual(len(fields), 15)
+        for bands in ([], [make_row(arv=0)]):
+            for key in fields:
+                rows = [*bands, {**empty, key: "987.65"}]
+                with self.subTest((len(bands), key)), self.assertRaisesRegex(DataError, "null or zero") as caught:
+                    source.parse_response(json.dumps(rows).encode(), make_params())
+                self.assertNotIn("987", str(caught.exception))
 
     def test_price_ceiling_covers_the_total_row(self):
         rows = base_rows()
@@ -146,6 +158,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.seen.append(self.path)
         if self.path.startswith("/raw"):
             self.wfile.write(self.raw)
+        elif self.path.startswith("/open"):
+            self.wfile.write(self.raw)
+            self.rfile.read(1)  # keep the connection open until the client closes it
         elif self.path.startswith("/redirect"):
             self.send_response(302)
             self.send_header("Location", "http://[" if "broken" in self.path else "/elsewhere")
@@ -243,6 +258,40 @@ class Download(unittest.TestCase):
             with self.subTest(rest), mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n" + rest):
                 self.failed_extract("/raw")
 
+    def download(self, raw, path="/raw"):
+        with mock.patch.object(Handler, "raw", raw), mock.patch.object(source, "TIMEOUT_SECONDS", 5):
+            return source._download(f"http://127.0.0.1:{self.server.server_port}{path}")
+
+    def test_complete_reply_does_not_wait_for_the_connection_to_close(self):
+        for head, body in ((b"Transfer-Encoding: chunked", b"1\r\n[\r\n1\r\n]\r\n0\r\n\r\n"), (b"Content-Length: 2", b"[]")):
+            with self.subTest(head):
+                self.assertEqual(self.download(b"HTTP/1.1 200 OK\r\n" + head + b"\r\n\r\n" + body, "/open"), b"[]")
+
+    def test_every_valid_chunked_spelling_is_accepted(self):
+        text = b'["' + b"x" * 200_000 + b'"]'
+        for coding, body, expected in (
+            (b"chunked", b"%x\r\n%s\r\n0\r\n\r\n" % (len(text), text), text),
+            (b"chunked", b"0000000000A\r\n[         \r\n00a\r\n         ]\r\n000\r\n\r\n", b"[" + b" " * 18 + b"]"),
+            (b"chunked", b'2;a;b=c ; d = "e;\\"f"\r\n[]\r\n0;last\r\n\r\n', b"[]"),
+            (b"chunked", b"2\r\n[]\r\n0\r\nExpires: never\r\nX-Empty:\r\n\r\n", b"[]"),
+            (b" \tChunked \t", b"2\r\n[]\r\n0\r\n\r\n", b"[]"),
+            (b"chunked\r\nContent-Length: 1", b"2\r\n[]\r\n0\r\n\r\n", b"[]"),
+        ):
+            with self.subTest(coding=coding, body=body[:40]):
+                self.assertEqual(self.download(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: " + coding + b"\r\n\r\n" + body), expected)
+
+    def test_malformed_chunked_replies_are_refused(self):
+        good, head = b"2\r\n[]\r\n0\r\n\r\n", b"HTTP/1.1 200 OK\r\nTransfer-Encoding: "
+        for body in (b"2\n[]\r\n0\r\n\r\n", b"2 \r\n[]\r\n0\r\n\r\n", b"\r\n[]\r\n0\r\n\r\n", b"2;\r\n[]\r\n0\r\n\r\n",
+                     b"2;a=\r\n[]\r\n0\r\n\r\n", b"2\r\n[]0\r\n\r\n", b"2\r\n[]\r\n0\r\nno colon\r\n\r\n", b"2\r\n[]\r\n0\r\nA: b\r\n",
+                     b"2\r\n[]\r\n0\r\n\n", b"f" * 5000 + b"\r\n", b"2\r\n[]\r\n0\r\n" + b"A: b\r\n" * 101 + b"\r\n"):
+            with self.subTest(body[:40]), self.assertRaises(DataError):
+                self.download(head + b"chunked\r\n\r\n" + body)
+        for start in (head + b"gzip, chunked", head + b"identity", head + b"chunked\r\nTransfer-Encoding: chunked",
+                      head.replace(b"1.1", b"1.0") + b"chunked"):
+            with self.subTest(start), self.assertRaises(DataError):
+                self.download(start + b"\r\n\r\n" + good)
+
 
 class NoConsole(unittest.TestCase):
     def test_missing_output_stream_gives_one_line(self):
@@ -263,11 +312,31 @@ class FailedWrite(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             target = pathlib.Path(name) / "snapshot"
             target.mkdir()
-            with mock.patch.object(snapshot.os, "rename", side_effect=PermissionError("locked")):
+            with mock.patch.object(snapshot, "_create", side_effect=PermissionError("locked")):
                 with self.assertRaises(PermissionError):
                     synthetic.write_synthetic(target)
             self.assertEqual(list(pathlib.Path(name).iterdir()), [target])
             self.assertEqual(list(target.iterdir()), [])
+
+    def test_command_says_that_the_directory_is_incomplete(self):
+        with tempfile.TemporaryDirectory() as name:
+            target, real = pathlib.Path(name) / "snapshot", snapshot._create
+
+            def interfere(path, content, created):
+                if path.name == "response-2.json":
+                    path.write_bytes(b"not ours")
+                real(path, content, created)
+
+            errors = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+            with mock.patch.object(snapshot, "_create", interfere), mock.patch("sys.stderr", errors):
+                self.assertEqual(main(["synthetic", "--out", str(target)]), 3)
+            errors.flush()
+            text = errors.buffer.getvalue().decode()
+            self.assertEqual(len(text.splitlines()), 1)
+            self.assertIn("is incomplete; use another directory", text)
+            self.assertEqual((target / "response-2.json").read_bytes(), b"not ours")
+            with self.assertRaisesRegex(DataError, "not an empty directory"):
+                synthetic.write_synthetic(target)
 
     def test_new_parent_directories_are_removed(self):
         with tempfile.TemporaryDirectory() as name:

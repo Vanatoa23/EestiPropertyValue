@@ -28,7 +28,17 @@ _MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 
 # Source content is never repeated in an error message, because it could be a masked price.
 _MONEY_RE = re.compile(r"[0-9]{1,12}\.[0-9]{2}")
-_CHUNK_SIZE_RE = re.compile(rb"([0-9A-Fa-f]{1,8})\r\n")
+
+# Lines of a chunked reply, RFC 9112 section 7.1: size with extensions, and one trailer field.
+_TOKEN = rb"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
+_QUOTED = rb'"(?:[\t \x21\x23-\x5b\x5d-\x7e\x80-\xff]|\\[\t \x21-\x7e\x80-\xff])*"'
+_CHUNK_LINE_RE = re.compile(
+    rb"([0-9A-Fa-f]+)(?:[ \t]*;[ \t]*" + _TOKEN + rb"(?:[ \t]*=[ \t]*(?:" + _TOKEN + rb"|" + _QUOTED + rb"))?)*\r\n"
+)
+_TRAILER_RE = re.compile(_TOKEN + rb":[\t \x21-\x7e\x80-\xff]*\r\n")
+_LINE_LIMIT = 4096
+_TRAILER_LIMIT = 100
+
 _MAX_COUNT = 1_000_000
 _PRICE_LIMIT = 1_000_000
 
@@ -129,15 +139,12 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
             raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
         if not row["peidetud"] and 1 <= row["arv"] <= 4:
             raise DataError("an unmasked row must not show 1 to 4 transactions")
-        if label == "KOKKU":
-            continue  # the total row serves only the count check below
-        arv = row["arv"]
-        if arv == 0:
+        if row["arv"] == 0:
             for key2 in _VALUE_KEYS:
                 value = row[key2]
                 if value is not None and Decimal(value) != 0:
                     raise DataError("an arv=0 row must have null or zero price values")
-        elif not row["peidetud"]:
+        elif label != "KOKKU" and not row["peidetud"]:  # otherwise the total serves only the count check below
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
@@ -188,17 +195,33 @@ def require_prices(observations):
         raise DataError("the data contains no published price at all")
 
 
-def _join_chunks(raw: bytes) -> bytes:
-    """Decode a chunked body and refuse anything but complete, plainly written chunks."""
-    chunks, position = [], 0
-    while raw[position:position + 5] != b"0\r\n\r\n":
-        size = _CHUNK_SIZE_RE.match(raw, position)
-        length = int(size[1], 16) if size else 0
-        if not length or raw[size.end() + length:size.end() + length + 2] != b"\r\n":
-            raise DataError("The answer is not a complete series of chunks.")
-        chunks.append(raw[size.end():size.end() + length])
-        position = size.end() + length + 2
-    return b"".join(chunks)
+def _read_chunks(response) -> bytes:
+    """Read a chunked body up to its end mark, whether or not the server then closes the connection."""
+    incomplete = DataError("The answer is not a complete series of chunks.")
+    response.chunked, response.length = False, None  # read as sent, because the library tolerates malformed chunks
+    pieces = []
+    while True:
+        size = _CHUNK_LINE_RE.fullmatch(response.readline(_LINE_LIMIT))
+        if not size:
+            raise incomplete
+        remaining = int(size[1], 16)
+        if not remaining:
+            break
+        while remaining:
+            piece = response.read(min(remaining, 65536))
+            if not piece:
+                raise incomplete
+            pieces.append(piece)
+            remaining -= len(piece)
+        if response.read(2) != b"\r\n":
+            raise incomplete
+    for _ in range(_TRAILER_LIMIT):
+        line = response.readline(_LINE_LIMIT)
+        if line == b"\r\n":
+            return b"".join(pieces)
+        if not _TRAILER_RE.fullmatch(line):
+            break
+    raise incomplete
 
 
 def _download(url: str) -> bytes:
@@ -206,13 +229,17 @@ def _download(url: str) -> bytes:
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
         if response.status != 200:
             raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
-        if response.chunked:
-            response.chunked = False  # read the chunks as sent, because the library tolerates malformed ones
-            return _join_chunks(response.read())
-        body = response.read()
+        codings = response.headers.get_all("Transfer-Encoding")
+        if codings:  # decides even if there is a length as well
+            if response.version != 11 or [value.strip(" \t").lower() for value in codings] != ["chunked"]:
+                raise DataError("The answer is sent in a way that is not supported.")
+            return _read_chunks(response)
         lengths = response.headers.get_all("Content-Length", [])
-        if len(lengths) != 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0]):
-            raise DataError("The answer does not have the one length that the source announced.")
+        if len(lengths) != 1 or not re.fullmatch(r"\s*[0-9]+\s*", lengths[0]):
+            raise DataError("The answer does not state one length.")
+        body = response.read()
+        if len(body) != int(lengths[0]):
+            raise DataError("The answer does not have the length that the source announced.")
         return body
 
 

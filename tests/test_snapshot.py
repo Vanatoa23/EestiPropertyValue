@@ -205,21 +205,72 @@ class TestOutputLocation(SnapshotCase):
                     self.assertEqual((current / path.name).read_bytes(), path.read_bytes())
                 self.assertEqual(len(list(current.iterdir())), 4)
 
-    def test_failure_in_an_existing_directory_leaves_it_empty(self):
-        target = self.tmp / "target"
-        target.mkdir()
+    def test_failed_write_keeps_its_files_and_does_not_load(self):
         real = snapshot._create
+        for number, last in enumerate(("response-1.json", "response-2.json", "response-3.json", "manifest.json"), start=1):
+            target = self.tmp / f"target{number}"
+            target.mkdir()
 
-        def disk_full(path, content, created):
-            real(path, content[:10], created)
-            if path.name == "response-2.json":
-                raise OSError("disk full")
+            def disk_full(path, content, created):
+                if path.name != last:
+                    return real(path, content, created)
+                handle = mock.MagicMock(wraps=open(path, "xb", buffering=0))
+                handle.__enter__.return_value = handle
+                handle.__exit__.side_effect = lambda *_: handle.close()
+                writes = iter([lambda data: handle._mock_wraps.write(data[:10])])
 
-        for fault in (mock.patch.object(snapshot, "_create", disk_full),
-                      mock.patch.object(snapshot.os, "rename", side_effect=OSError("locked"))):
-            with fault, self.assertRaises(OSError):
-                write_synthetic(target)
-            self.assertEqual(list(target.iterdir()), [])
+                def write(data):
+                    for step in writes:
+                        return step(data)  # the first write is short, the second one fails
+                    raise OSError(28, "disk full")
+
+                handle.write.side_effect = write
+                with mock.patch.object(snapshot, "open", lambda *a, **k: handle, create=True):
+                    real(path, content, created)
+
+            with self.subTest(last):
+                with mock.patch.object(snapshot, "_create", disk_full), self.assertRaisesRegex(OSError, "disk full.*incomplete"):
+                    write_synthetic(target)
+                self.assertEqual(len(list(target.iterdir())), number)
+                self.assertEqual((target / last).read_bytes(), b"")
+                with self.assertRaises(DataError):
+                    load(target)
+
+    def test_files_of_another_program_are_never_replaced_or_deleted(self):
+        real = snapshot._create
+        for name in ("response-1.json", "response-2.json", "response-3.json", "manifest.json"):
+            target = self.tmp / f"conflict-{name}"
+
+            def interfere(path, content, created):
+                if path.name == name:  # it takes the next name, and also replaces the file we wrote before
+                    path.write_bytes(b"not ours")
+                    for earlier in created[-1:]:
+                        earlier.unlink()
+                        earlier.write_bytes(b"not ours either")
+                real(path, content, created)
+
+            with self.subTest(name):
+                with mock.patch.object(snapshot, "_create", interfere), self.assertRaises(FileExistsError):
+                    write_synthetic(target)
+                self.assertEqual((target / name).read_bytes(), b"not ours")
+                if name != "response-1.json":
+                    self.assertIn(b"not ours either", [path.read_bytes() for path in target.iterdir()])
+                with self.assertRaises(DataError):
+                    load(target)
+
+    def test_two_programs_in_one_directory(self):
+        source_code = Path(__file__).resolve().parents[1] / "src"
+        for number in range(3):
+            target = self.tmp / f"shared{number}"
+            target.mkdir()
+            command = [sys.executable, "-m", "eesti_property_value", "synthetic", "--out", str(target)]
+            both = [subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                     env={**os.environ, "PYTHONPATH": str(source_code)}) for _ in range(2)]
+            codes = sorted(process.wait(60) for process in both)
+            with self.subTest(number):
+                self.assertIn(codes, ([0, 3], [3, 3]))
+                if codes[0] == 0:
+                    self.assertEqual(len(load(target).observations), 1280)
 
     def test_a_file_that_appears_meanwhile_is_kept(self):
         target = self.tmp / "target"
@@ -227,7 +278,7 @@ class TestOutputLocation(SnapshotCase):
         (target / "response-2.json").write_text("not ours", encoding="utf-8")
         with mock.patch.object(snapshot, "require_empty"), self.assertRaises(FileExistsError):
             write_synthetic(target)
-        self.assertEqual([path.name for path in target.iterdir()], ["response-2.json"])
+        self.assertEqual(sorted(path.name for path in target.iterdir()), ["response-1.json", "response-2.json"])
         self.assertEqual((target / "response-2.json").read_text(encoding="utf-8"), "not ours")
 
 
@@ -294,7 +345,7 @@ class TestExtract(SnapshotCase):
             extract(shared / "a" / "b", fetch=lambda url: b"", sleep=lambda s: None)
         self.assertEqual(list(shared.iterdir()), [])
         shared.rmdir()
-        with mock.patch.object(os, "mkdir", race), mock.patch.object(snapshot.os, "rename", side_effect=OSError("locked")):
+        with mock.patch.object(os, "mkdir", race), mock.patch.object(snapshot, "_create", side_effect=OSError("locked")):
             with self.assertRaises(OSError):
                 write_synthetic(shared / "a")
         self.assertEqual(list(shared.iterdir()), [])
