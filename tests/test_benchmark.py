@@ -25,7 +25,7 @@ class TierTests(unittest.TestCase):
 
     def test_withheld_whatever_the_count(self):
         for status in ("suppressed", "no_transactions", "missing"):
-            self.assertEqual(tier(obs(count=99, status=status)), "withheld")
+            self.assertEqual(tier(obs(count=0 if status == "no_transactions" else 99, status=status)), "withheld")
 
 
 class FindDistrictTests(unittest.TestCase):

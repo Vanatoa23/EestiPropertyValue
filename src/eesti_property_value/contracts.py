@@ -87,6 +87,7 @@ class Quarter:
 
 QUARTERS = tuple(Quarter(year, number) for year in range(2018, 2026) for number in range(1, 5))
 
+MINIMUM_PUBLISHED_COUNT = 5
 STATUSES = ("available", "suppressed", "no_transactions", "missing")
 
 
@@ -117,17 +118,25 @@ class Observation:
                 raise DataError("a missing observation must have count None")
         elif not isinstance(self.count, int) or isinstance(self.count, bool):
             raise DataError("count must be an int unless the status is missing")
+        if self.count is not None and self.count < 0 or self.status == "no_transactions" and self.count != 0:
+            raise DataError("count does not fit the status")
         if self.status == "available":
             for name in ("median", "mean", "sd"):
                 if not isinstance(getattr(self, name), Decimal):
                     raise DataError(f"{name} must be a Decimal for an available observation")
+                if not getattr(self, name).is_finite():
+                    raise DataError(f"{name} must be a finite number")
+            if self.count < MINIMUM_PUBLISHED_COUNT:
+                raise DataError("a price may only be shown for five or more transactions")
+            if self.median <= 0 or self.mean <= 0 or self.sd < 0:
+                raise DataError("median and mean must be positive and sd must not be negative")
         elif any(getattr(self, name) is not None for name in ("median", "mean", "sd")):
             raise DataError("median, mean and sd are present only for available observations")
 
 
 def band_for_area(area: Decimal) -> Band:
     """Return the band that contains the given area."""
-    if area.is_finite():
+    if area.is_finite() and area.as_tuple().exponent >= -2:
         for band in BANDS:
             if band.lower <= area <= band.upper:
                 return band
