@@ -52,6 +52,7 @@ def _quality_text(report) -> str:
         lines.append(f"Segments with a price, by {title}:")
         lines += [f"  {name}: {item['available']} of {item['expected']}" for name, item in report[key].items()]
     lines.append("Districts without a segment of 20 or more sales: " + (", ".join(report["districts_without_support"]) or "none"))
+    lines.append(f"Source: {report['attribution']}")
     lines.append(f"Extracted {report['extracted_from_utc']} to {report['extracted_to_utc']}")
     lines += [f"SHA-256 of response {number}: {value}" for number, value in enumerate(report["response_sha256"], 1)]
     return "\n".join(lines)
@@ -122,11 +123,19 @@ def _flush_output():
         raise DataError("The output could not be written.") from error
 
 
+def _complain(text):
+    """Report a problem in one line; the exit code must survive when nobody can read it."""
+    try:
+        print(text, file=sys.stderr, flush=True)
+    except OSError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stderr.fileno())
+
+
 def main(argv=None) -> int:
     if sys.stderr is None:  # started without a console
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
     if sys.stdout is None:
-        print("Data problem: There is nowhere to write the output.", file=sys.stderr)
+        _complain("Data problem: There is nowhere to write the output.")
         return 3
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -136,10 +145,10 @@ def main(argv=None) -> int:
         finally:
             _flush_output()
     except InputError as error:
-        print(f"Input problem: {_one_line(error)}", file=sys.stderr)
+        _complain(f"Input problem: {_one_line(error)}")
         return 2
     except (DataError, OSError) as error:
-        print(f"Data problem: {_one_line(error)}", file=sys.stderr)
+        _complain(f"Data problem: {_one_line(error)}")
         return 3
     return 0
 
