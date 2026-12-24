@@ -139,7 +139,7 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
                 raise DataError("median and mean must be positive")
-            if any(Decimal(row[key2]) >= _PRICE_LIMIT for key2 in (_MEDIAN, _MEAN, _SD)):
+            if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
                 raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
 
     for district in districts:

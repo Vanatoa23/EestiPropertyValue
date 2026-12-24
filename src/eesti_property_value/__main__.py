@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 
 from . import explorer, snapshot, source, synthetic
@@ -112,11 +113,23 @@ def run(arguments):
         _show(benchmark(snapshot.load(arguments.snapshot), *query), arguments.json, _benchmark_text)
 
 
+def _flush_output():
+    try:
+        sys.stdout.flush()
+    except OSError as error:
+        # The reader is gone. Discard the rest, or Python reports the same problem again at exit.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        raise DataError("The output could not be written.") from error
+
+
 def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
-        run(_parser().parse_args(argv))
+        try:
+            run(_parser().parse_args(argv))
+        finally:
+            _flush_output()
     except InputError as error:
         print(f"Input problem: {_one_line(error)}", file=sys.stderr)
         return 2

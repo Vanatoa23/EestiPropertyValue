@@ -41,7 +41,7 @@ class MaskedValues(unittest.TestCase):
             self.assertNotIn(secret, str(caught.exception))
 
     def test_oversized_numbers_are_refused(self):
-        for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"yhikuHindMed": "1000000.00"}, {"arv": 1_000_001}):
+        for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"yhikuHindMed": "1000000.00"}, {"yhikuHindMaks": "1000000.00"}, {"arv": 1_000_001}):
             with self.subTest(change), self.assertRaises(DataError):
                 source.parse_response(json.dumps([{**make_row(), **change}]).encode(), make_params())
 
@@ -75,7 +75,7 @@ class ObservationRules(unittest.TestCase):
             self.assertEqual(illustrate(Decimal("1249.99"), Decimal("50")), 62000)  # 62 499.50
 
     def test_impossible_quarters_are_refused(self):
-        for year, number in ((0, 1), (2025, 0), (2025, 5), (2025, 1.0), ("2025", 1)):
+        for year, number in ((0, 1), (999, 1), (2025, 0), (2025, 5), (2025, 1.0), ("2025", 1)):
             with self.subTest((year, number)), self.assertRaises(DataError):
                 Quarter(year, number)
 
