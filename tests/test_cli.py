@@ -81,6 +81,18 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2, arguments)
             self.assertEqual(len(result.stderr.strip().splitlines()), 1, arguments)
 
+    def test_closed_output_gives_one_line(self):
+        for arguments in (("--help",), ("validate", "--snapshot", str(self.snap))):
+            reader, writer = os.pipe()
+            os.close(reader)
+            try:
+                result = subprocess.run([sys.executable, "-m", "eesti_property_value", *arguments], stdout=writer,
+                                        stderr=subprocess.PIPE, text=True, env=ENV, cwd=ROOT)
+            finally:
+                os.close(writer)
+            self.assertEqual(result.returncode, 3, arguments)
+            self.assertEqual(result.stderr.strip().splitlines(), ["Data problem: The output could not be written."])
+
     def test_quarter_is_checked_before_the_snapshot(self):
         result = cli("benchmark", "--snapshot", "absent", "--district", "Pirita", "--area", "50", "--quarter", "2026Q1")
         self.assertEqual(result.returncode, 2)
