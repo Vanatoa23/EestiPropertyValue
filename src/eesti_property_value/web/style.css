@@ -1,13 +1,13 @@
 :root {
   color-scheme: light dark;
   --page: #f5f6f7; --surface: #ffffff; --ink: #191c1f; --muted: #565d64; --rule: #d5d9dd; --control: #767e86;
-  --series: #257de0; --soft: #b6d5f8; --focus: #0f4a96; --bad: #b3261e; --note: #fff4d6; --note-ink: #4a3500;
+  --series: #257de0; --bar: #7d8894; --focus: #0f4a96; --bad: #b3261e; --note: #fff4d6; --note-ink: #4a3500;
   font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #101214; --surface: #191b1e; --ink: #eff1f3; --muted: #a9b0b7; --rule: #33383d; --control: #868e96;
-    --series: #338ced; --soft: #1b4676; --focus: #9dc8f7; --bad: #ff9b92; --note: #3a2e0c; --note-ink: #ffe5a3;
+    --series: #338ced; --bar: #6d7883; --focus: #9dc8f7; --bad: #ff9b92; --note: #3a2e0c; --note-ink: #ffe5a3;
   }
 }
 * { box-sizing: border-box; }
@@ -69,7 +69,7 @@ dd { margin: 0; }
 .dot { stroke: var(--series); stroke-width: 2; fill: var(--surface); }
 .dot.descriptive { fill: var(--series); }
 .none { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-.bar { fill: var(--soft); }
+.bar { fill: var(--bar); }
 .bar.on { fill: var(--series); }
 .hit { fill: transparent; cursor: pointer; }
 .tip { position: absolute; top: 0; display: grid; padding: .5rem .75rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--surface); box-shadow: 0 2px 8px rgb(0 0 0 / 15%); font-size: .875rem; white-space: nowrap; pointer-events: none; }

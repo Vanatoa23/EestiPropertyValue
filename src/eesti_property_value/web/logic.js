@@ -2,7 +2,7 @@
 // Exact integer arithmetic only: areas in hundredths of m², prices in cents.
 const EPV = {
   toHundredths(text) {
-    const match = /^([0-9]{1,9})(?:[.,]([0-9]{1,2}))?$/.exec(text);
+    const match = /^([0-9]{1,12})(?:[.,]([0-9]{1,2}))?$/.exec(text);
     return match ? Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0")) : null;
   },
 
@@ -36,6 +36,28 @@ const EPV = {
   illustration(median, area) {
     const product = BigInt(EPV.toHundredths(median)) * BigInt(area);
     return String(((product + 5000000n) / 10000000n) * 1000n);
+  },
+
+  // Checks the whole data file, so that nothing is shown when any part of it is missing or malformed.
+  isComplete(data) {
+    const text = (value) => typeof value === "string" && value.length > 0;
+    const amount = (value) => typeof value === "string" && /^[0-9]{1,12}\.[0-9]{2}$/.test(value);
+    const list = (value, length, check) => Array.isArray(value) && value.length === length && value.every(check);
+    const tierOf = (count) => (count >= 50 ? "descriptive" : count >= 20 ? "limited" : "sparse");
+    const cell = (item) => {
+      if (!item || !text(item.message)) return false;
+      const values = [item.median, item.mean, item.sd];
+      if (item.count !== null && !(Number.isSafeInteger(item.count) && item.count >= 0)) return false;
+      if (item.tier === "withheld") return values.every((value) => value === null);
+      return item.count >= 5 && item.tier === tierOf(item.count) && values.every(amount);
+    };
+    return Boolean(data) && typeof data === "object" && data.schema === 1 && typeof data.synthetic === "boolean" &&
+      text(data.attribution) && /^[0-9a-f]{64}$/.test(data.fingerprint) && text(data.extracted) &&
+      !Number.isNaN(Date.parse(data.extracted)) &&
+      list(data.districts, 8, (item) => item && text(item.code) && text(item.name)) &&
+      list(data.bands, 5, (item) => item && amount(item.lower) && amount(item.upper)) &&
+      list(data.quarters, 32, (item) => typeof item === "string" && /^[0-9]{4}Q[1-4]$/.test(item)) &&
+      list(data.cells, 8, (bands) => list(bands, 5, (quarters) => list(quarters, 32, cell)));
   },
 
   // A line may only join neighbouring quarters that both have a price.

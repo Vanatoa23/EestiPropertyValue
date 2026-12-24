@@ -290,10 +290,6 @@
 
   if (!data) return fail("The file data.js is missing or damaged. Build the explorer again with the explore command.");
   if (data.schema !== 1) return fail("This data was made for another version of the page. Build the explorer again.");
-  try {
-    start();
-  } catch (error) {
-    fail("The data file is incomplete. Build the explorer again with the explore command.");
-    throw error;
-  }
+  if (!EPV.isComplete(data)) return fail("The data file is incomplete. Build the explorer again with the explore command.");
+  start();
 })();

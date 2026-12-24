@@ -38,3 +38,47 @@ test("lines never bridge a quarter without a price", () => {
   const cells = ["1", "2", null, "3", null, "4", "5"].map((median) => ({ median }));
   assert.deepEqual(EPV.runs(cells), [[0, 1], [3], [5, 6]]);
 });
+
+function completeData() {
+  const hidden = { tier: "withheld", message: "Hidden.", count: 3, median: null, mean: null, sd: null };
+  const shown = { tier: "sparse", message: "Few.", count: 5, median: "2000.00", mean: "2100.00", sd: "0.00" };
+  const quarters = Array.from({ length: 32 }, (_, index) => `${2018 + Math.floor(index / 4)}Q${(index % 4) + 1}`);
+  return {
+    schema: 1, synthetic: true, attribution: "Source", extracted: "2000-01-01T00:00:00Z", fingerprint: "a".repeat(64),
+    districts: Array.from({ length: 8 }, (_, index) => ({ code: String(index), name: `District ${index}` })),
+    bands: BANDS,
+    quarters,
+    cells: Array.from({ length: 8 }, () => BANDS.map(() => quarters.map((_, index) => ({ ...(index % 2 ? shown : hidden) })))),
+  };
+}
+
+test("only a complete data file is accepted", () => {
+  assert.equal(EPV.isComplete(completeData()), true);
+  for (const value of [undefined, null, 1, "x", {}, { schema: 1 }]) assert.equal(EPV.isComplete(value), false);
+  for (const key of Object.keys(completeData())) {
+    const data = completeData();
+    delete data[key];
+    assert.equal(EPV.isComplete(data), false, `without ${key}`);
+  }
+  const damage = {
+    "last district missing": (data) => data.cells.pop(),
+    "one quarter missing": (data) => data.cells[7][4].pop(),
+    "synthetic is text": (data) => { data.synthetic = "false"; },
+    "price on a withheld cell": (data) => { data.cells[7][4][0].median = "1.00"; },
+    "price below five sales": (data) => { data.cells[7][4][1].count = 4; },
+    "wrong tier": (data) => { data.cells[7][4][1].tier = "descriptive"; },
+    "missing price": (data) => { data.cells[7][4][1].median = null; },
+    "number instead of text": (data) => { data.cells[7][4][1].mean = 2100; },
+    "empty cell": (data) => { data.cells[7][4][1] = null; },
+  };
+  for (const [name, change] of Object.entries(damage)) {
+    const data = completeData();
+    change(data);
+    assert.equal(EPV.isComplete(data), false, name);
+  }
+});
+
+test("the largest amount the importer accepts can be shown", () => {
+  assert.equal(EPV.illustration("999999999999.99", 24999), "249990000000000");
+  assert.equal(EPV.illustration("1000000000.00", 1000), "10000000000");
+});
