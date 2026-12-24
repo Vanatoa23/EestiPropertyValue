@@ -30,6 +30,7 @@ def quality_report(panel) -> dict:
         "by_year": coverage(sorted({quarter.year for quarter in QUARTERS}), lambda item: item.quarter.year),
         "districts_without_support": [name for code, name in DISTRICTS.items() if code not in supported],
         "synthetic": panel.manifest["synthetic"],
+        "attribution": panel.manifest["attribution"],
         "extracted_from_utc": panel.manifest["extracted_from_utc"],
         "extracted_to_utc": panel.manifest["extracted_to_utc"],
         "response_sha256": [response["sha256"] for response in panel.manifest["responses"]],

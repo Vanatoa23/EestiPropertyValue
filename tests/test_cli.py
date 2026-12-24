@@ -83,6 +83,23 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2, arguments)
             self.assertEqual(len(result.stderr.strip().splitlines()), 1, arguments)
 
+    def test_exit_code_survives_a_closed_error_stream(self):
+        for arguments, code in (["benchmark"], 2), (["validate", "--snapshot", "does-not-exist"], 3):
+            reader, writer = os.pipe()
+            os.close(reader)
+            try:
+                result = subprocess.run([sys.executable, "-m", "eesti_property_value", *arguments],
+                                        stdout=subprocess.DEVNULL, stderr=writer, cwd=ROOT, env=ENV)
+            finally:
+                os.close(writer)
+            self.assertEqual(result.returncode, code)
+
+    def test_validate_names_the_source(self):
+        text = cli("validate", "--snapshot", str(self.snap)).stdout
+        report = json.loads(cli("validate", "--snapshot", str(self.snap), "--json").stdout)
+        self.assertIn("Maa- ja Ruumiamet", text)
+        self.assertIn("Maa- ja Ruumiamet", report["attribution"])
+
     def test_closed_output_gives_one_line(self):
         for arguments in (("--help",), ("validate", "--snapshot", str(self.snap))):
             reader, writer = os.pipe()

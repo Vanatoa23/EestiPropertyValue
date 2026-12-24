@@ -126,6 +126,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         segments[key] = row
         if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
             raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
+        if not row["peidetud"] and 1 <= row["arv"] <= 4:
+            raise DataError("an unmasked row must not show 1 to 4 transactions")
         if label == "KOKKU":
             continue  # the total row serves only the count check below
         arv = row["arv"]
@@ -135,8 +137,6 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                 if value is not None and value != "0.00":
                     raise DataError("an arv=0 row must have null or zero price values")
         elif not row["peidetud"]:
-            if arv <= 4:
-                raise DataError("an unmasked row must not show 1 to 4 transactions")
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:

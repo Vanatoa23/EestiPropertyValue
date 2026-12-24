@@ -60,6 +60,11 @@ class MaskedValues(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "must be below"):
             source.parse_response(json.dumps(rows).encode(), make_params())
 
+    def test_small_unmasked_total_is_refused(self):
+        rows = [make_row(label="KOKKU", arv=3)]
+        with self.assertRaisesRegex(DataError, "1 to 4"):
+            source.parse_response(json.dumps(rows).encode(), make_params())
+
     def test_total_row_needs_only_its_count(self):
         rows = base_rows()
         rows[-1].update(dict.fromkeys(("yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve")))
