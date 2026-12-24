@@ -1,7 +1,9 @@
 import json
 import pathlib
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from eesti_property_value import explorer, snapshot, synthetic
 from eesti_property_value.contracts import BANDS, DISTRICTS, QUARTERS, DataError
@@ -60,6 +62,20 @@ class ExplorerTest(unittest.TestCase):
             text = (page.parent / name).read_text(encoding="utf-8")
             for marker in ("src=\"http", "url(http", "@import", "fetch(", "XMLHttpRequest", "innerHTML"):
                 self.assertNotIn(marker, text)
+
+    def test_failed_write_leaves_nothing_and_can_be_repeated(self):
+        target = self.root / "deep" / "page"
+        copy = shutil.copyfile
+
+        def disk_full(source, destination):
+            if source.name == "app.js":
+                raise OSError("disk full")
+            return copy(source, destination)
+
+        with mock.patch.object(explorer.shutil, "copyfile", disk_full), self.assertRaises(OSError):
+            explorer.build(self.panel, target)
+        self.assertFalse((self.root / "deep").exists())
+        self.assertTrue(explorer.build(self.panel, target).is_file())
 
     def test_existing_files_are_never_overwritten(self):
         target = self.root / "occupied"

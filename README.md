@@ -10,8 +10,8 @@ in each Tallinn district actually sell for, per square metre, in a given quarter
 
 | Level | Deliverable | What may be claimed | Status |
 |---|---|---|---|
-| E0 | Synthetic fixtures and tests | The software behaves as specified | Next |
-| E1 | Official statistics by district, size band and quarter | An observed market benchmark | Next, first release target |
+| E0 | Synthetic fixtures and tests | The software behaves as specified | Available |
+| E1 | Official statistics by district, size band and quarter | An observed market benchmark | Available |
 | E2 | Forecasts of future aggregate statistics | An estimated segment benchmark | Not started |
 | E3 | Property-level model on lawful individual sales | An estimated sale-price range | Blocked: no lawful individual sales data |
 

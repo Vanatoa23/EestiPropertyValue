@@ -81,6 +81,12 @@ test("only a complete data file is accepted", () => {
   }
 });
 
+test("axis steps are whole euros even for very low prices", () => {
+  assert.equal(EPV.niceStep(0.63, 4), 1);
+  assert.equal(EPV.niceStep(4.2, 4), 2);
+  assert.equal(EPV.niceStep(2100, 4), 1000);
+});
+
 test("the largest amount the importer accepts can be shown", () => {
   assert.equal(EPV.illustration("999999.99", 24999), "249990000");
   assert.equal(EPV.illustration("100000.00", 1000), "1000000");

@@ -39,8 +39,9 @@ def require_empty(out_dir):
         raise DataError(f"The output location {out_dir} already exists and is not an empty directory.")
 
 
-def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
-    """Write responses and manifest to a temporary sibling directory, then rename."""
+@contextlib.contextmanager
+def new_directory(out_dir):
+    """Fill a temporary sibling directory and rename it, so that a failure leaves nothing behind."""
     out_dir = Path(out_dir)
     require_empty(out_dir)
     existed = out_dir.exists()
@@ -49,6 +50,24 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
     try:
         out_dir.parent.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
+        yield tmp
+        if out_dir.exists():
+            out_dir.rmdir()
+        os.rename(tmp, out_dir)
+    except BaseException:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if existed:
+            out_dir.mkdir(exist_ok=True)
+        for parent in new_parents:
+            with contextlib.suppress(OSError):
+                parent.rmdir()
+        raise
+
+
+def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
+    """Write responses and manifest as one new directory."""
+    with new_directory(out_dir) as tmp:
         entries = []
         for index, (params, raw) in enumerate(responses, start=1):
             name = f"response-{index}.json"
@@ -70,19 +89,7 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
         }
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
         (tmp / "manifest.json").write_text(text, encoding="utf-8", newline="\n")
-        if out_dir.exists():
-            out_dir.rmdir()
-        os.rename(tmp, out_dir)
-    except BaseException:
-        if tmp:
-            shutil.rmtree(tmp, ignore_errors=True)
-        if existed:
-            out_dir.mkdir(exist_ok=True)
-        for parent in new_parents:
-            with contextlib.suppress(OSError):
-                parent.rmdir()
-        raise
-    return out_dir
+    return Path(out_dir)
 
 
 @dataclass(frozen=True)

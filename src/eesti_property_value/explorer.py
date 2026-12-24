@@ -7,7 +7,7 @@ import shutil
 
 from .benchmark import benchmark, tier
 from .contracts import BANDS, DISTRICTS, QUARTERS
-from .snapshot import require_empty
+from .snapshot import new_directory
 
 WEB = pathlib.Path(__file__).with_name("web")
 PAGE_FILES = ("index.html", "style.css", "logic.js", "app.js")
@@ -45,11 +45,9 @@ def page_data(panel):
 
 def build(panel, out_dir):
     """Write the page and its data to a new or empty directory and return the page path."""
-    out_dir = pathlib.Path(out_dir)
-    require_empty(out_dir)
     text = json.dumps(page_data(panel), separators=(",", ":"), allow_nan=False)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name in PAGE_FILES:
-        shutil.copyfile(WEB / name, out_dir / name)
-    (out_dir / "data.js").write_text(f"window.EPV_DATA = {text};\n", encoding="ascii", newline="\n")
-    return out_dir / "index.html"
+    with new_directory(out_dir) as tmp:
+        for name in PAGE_FILES:
+            shutil.copyfile(WEB / name, tmp / name)
+        (tmp / "data.js").write_text(f"window.EPV_DATA = {text};\n", encoding="ascii", newline="\n")
+    return pathlib.Path(out_dir) / "index.html"

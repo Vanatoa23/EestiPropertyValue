@@ -76,8 +76,9 @@ const EPV = {
     return runs;
   },
 
+  // Whole euros only, so that axis labels stay short and exact.
   niceStep(maximum, count) {
-    const rough = maximum / count;
+    const rough = Math.max(1, maximum / count);
     const power = 10 ** Math.floor(Math.log10(rough));
     return [1, 2, 5, 10].map((n) => n * power).find((step) => step >= rough);
   },
