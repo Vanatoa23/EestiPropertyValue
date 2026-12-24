@@ -103,11 +103,10 @@ class ParseResponseRejectTest(unittest.TestCase):
             mutate(rows)
             return json.dumps(rows).encode()
 
-        first_row = json.dumps(base_rows()[0])
         cases = [
             ("invalid_json", b"{not json"),
             ("not_a_list", b'{"arv": 1}'),
-            ("duplicate_key", ("[" + first_row[:-1] + ', "arv": 10]').encode()),
+            ("duplicate_key", json.dumps(base_rows()).replace('"arv": 10', '"arv": 10, "arv": 10', 1).encode()),
             ("missing_key", dumped(lambda rows: rows[0].pop("summa"))),
             ("extra_key", dumped(lambda rows: rows[0].update(lisa=1))),
             ("arv_bool", dumped(lambda rows: rows[0].update(arv=True))),
