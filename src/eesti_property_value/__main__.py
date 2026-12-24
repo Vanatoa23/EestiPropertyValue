@@ -72,6 +72,10 @@ class _Parser(argparse.ArgumentParser):
         raise InputError(f"{message}. Run with --help to see the options.")
 
 
+def _one_line(error) -> str:
+    return " ".join(str(error).split())
+
+
 def _parser():
     parser = _Parser(prog="eesti_property_value", description="Official Tallinn apartment sale statistics.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -109,10 +113,10 @@ def main(argv=None) -> int:
     try:
         run(_parser().parse_args(argv))
     except InputError as error:
-        print(f"Input problem: {error}", file=sys.stderr)
+        print(f"Input problem: {_one_line(error)}", file=sys.stderr)
         return 2
     except (DataError, OSError) as error:
-        print(f"Data problem: {' '.join(str(error).split())}", file=sys.stderr)
+        print(f"Data problem: {_one_line(error)}", file=sys.stderr)
         return 3
     return 0
 

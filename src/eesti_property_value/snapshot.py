@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .contracts import BANDS, DISTRICTS, QUARTERS, DataError, Observation
-from .source import ENDPOINT, no_duplicate_keys, parse_response, requests_plan
+from .source import ENDPOINT, no_duplicate_keys, parse_response, require_prices, requests_plan
 
 ATTRIBUTION = "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database"
 SCHEMA = 1
@@ -106,8 +106,8 @@ def _load_manifest(directory: Path) -> dict:
         raise DataError(f"cannot read manifest.json: {exc}") from exc
     try:
         manifest = json.loads(raw, object_pairs_hook=no_duplicate_keys)
-    except DataError as exc:
-        raise DataError(f"manifest.json: {exc}") from exc
+    except DataError:
+        raise
     except (ValueError, RecursionError) as exc:
         raise DataError(f"manifest.json is not valid JSON: {exc}") from exc
     if not isinstance(manifest, dict) or set(manifest) != _MANIFEST_KEYS:
@@ -174,4 +174,5 @@ def load(directory: Path) -> Panel:
     segments = {(obs.district, obs.band, obs.quarter) for obs in observations}
     if len(segments) != SEGMENT_COUNT or len(observations) != SEGMENT_COUNT:
         raise DataError(f"snapshot must contain exactly {SEGMENT_COUNT} unique segments, got {len(segments)}")
+    require_prices(observations)
     return Panel(manifest, tuple(observations))

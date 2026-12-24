@@ -22,6 +22,29 @@ class MaskedValues(unittest.TestCase):
                 source.parse_response(json.dumps([row]).encode(), make_params())
             self.assertNotIn("1234", str(caught.exception))
 
+    def test_no_error_repeats_source_content(self):
+        secret = "98765"
+        broken = [
+            b'[{"yhikuHindMed": {"98765.43": 1, "98765.43": 2}}]',
+            b"[98765.43",
+            *(json.dumps([{**make_row(), key: secret}]).encode() for key in make_row()),
+            json.dumps([{**make_row(), "arv": -98765}]).encode(),
+            json.dumps([{**make_row(), secret: 1}]).encode(),
+        ]
+        for raw in broken:
+            with self.subTest(raw[:60]), self.assertRaises(DataError) as caught:
+                source.parse_response(raw, make_params())
+            self.assertNotIn(secret, str(caught.exception))
+
+    def test_oversized_numbers_are_refused(self):
+        for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"arv": 1_000_001}):
+            with self.subTest(change), self.assertRaises(DataError):
+                source.parse_response(json.dumps([{**make_row(), **change}]).encode(), make_params())
+
+    def test_zero_total_without_bands_means_missing(self):
+        observations = source.parse_response(json.dumps([make_row(label="KOKKU", arv=0)]).encode(), make_params())
+        self.assertEqual({item.status for item in observations}, {"missing"})
+
     def test_total_row_needs_only_its_count(self):
         rows = base_rows()
         rows[-1].update(dict.fromkeys(("yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve")))
@@ -36,7 +59,7 @@ class ManifestKeys(unittest.TestCase):
             manifest = directory / "manifest.json"
             text = manifest.read_text(encoding="utf-8")
             manifest.write_text(text.replace('"synthetic": true', '"synthetic": true, "synthetic": false'), encoding="utf-8")
-            with self.assertRaisesRegex(DataError, "duplicate key"):
+            with self.assertRaisesRegex(DataError, "same key twice"):
                 snapshot.load(directory)
 
 
@@ -47,10 +70,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.seen.append(self.path)
         if self.path.startswith("/redirect"):
             self.send_response(302)
-            self.send_header("Location", "/elsewhere")
+            self.send_header("Location", "http://[" if "broken" in self.path else "/elsewhere")
             self.end_headers()
         else:
-            self.send_response(200)
+            self.send_response(206 if self.path.startswith("/partial") else 200)
             self.send_header("Content-Length", "500" if self.path.startswith("/short") else "2")
             self.end_headers()
             self.wfile.write(b"[]")
@@ -81,6 +104,17 @@ class Download(unittest.TestCase):
 
     def test_redirect_is_not_followed(self):
         self.failed_extract("/redirect")
+
+    def test_malformed_redirect_is_a_data_error(self):
+        self.failed_extract("/redirect-broken")
+
+    def test_partial_answer_is_refused(self):
+        self.failed_extract("/partial")
+
+    def test_answers_without_any_price_are_refused(self):
+        with self.assertRaisesRegex(DataError, "no published price"):
+            source.extract(self.root / "snapshot", fetch=lambda url: b"[]", sleep=lambda seconds: None)
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_truncated_answer_is_a_data_error(self):
         self.failed_extract("/short")
