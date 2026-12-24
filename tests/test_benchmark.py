@@ -36,6 +36,7 @@ class FindDistrictTests(unittest.TestCase):
         self.assertEqual(find_district("HAABERSTI"), "0176")
         self.assertEqual(find_district("pohja-tallinn"), "0614")
         self.assertEqual(find_district(" No\u0303MME "), "0524")  # the tilde as a separate character
+        self.assertEqual(find_district("Musta\u0c00mae"), "0482")  # a combining mark of class zero
 
     def test_unknown_text(self):
         for text in ("nowhere", "", "176", "\uff10\uff11\uff17\uff16", "N\u00f5m me"):  # the fourth has full-width digits

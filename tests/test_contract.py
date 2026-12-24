@@ -65,6 +65,20 @@ class Results(unittest.TestCase):
                      "47\u00a0000 EUR", "nominal", "corrects past data", "district boundaries"):
             self.assertIn(part, text)
 
+    def test_text_gives_a_count_or_says_that_there_is_none(self):
+        self.assertIn("Published number of sales: 3\n", lookup("Haabersti", "10", "2018Q2").stdout)
+        self.assertIn("Published number of sales: none, because", lookup("Pirita", "45", "2018Q1").stdout)
+
+    def test_masked_sales_do_not_support_a_district(self):
+        rows = [make_row(arv=80, peidetud=True), make_row(label="30-40,99", arv=19), make_row(label="KOKKU", arv=99),
+                make_row(district="0298", arv=20), make_row(district="0298", label="KOKKU", arv=20)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = synthetic.save(Path(directory) / "snapshot", synthetic.pack([json.dumps(rows).encode(), b"[]", b"[]"]))
+            text = cli("validate", "--snapshot", str(path)).stdout
+        line = next(line for line in text.splitlines() if line.startswith("Districts without"))
+        self.assertTrue(line.startswith("Districts without a price based on 20 or more sales: Haabersti, Kristiine"), line)
+        self.assertIn("Snapshot is valid: 1\u00a0280 of 1\u00a0280", text)
+
     def test_report_keys(self):
         report = json.loads(cli("validate", "--snapshot", EXAMPLE, "--json").stdout)
         self.assertEqual(set(report), REPORT_KEYS)
@@ -76,6 +90,15 @@ class Refusals(unittest.TestCase):
         for extra in (("--district", "Pirita"), ("--area", "30"), ("--quarter", "2025Q4"), ("--snapshot", EXAMPLE), ("--json", "--json")):
             with self.subTest(extra):
                 result = lookup("Pirita", "30", "2025Q4", *extra)
+                self.assertEqual((result.returncode, result.stdout, len(result.stderr.splitlines())), (2, "", 1))
+
+    def test_help_stands_alone(self):
+        for arguments in (["--help"], ["validate", "--help"], ["benchmark", "--help"]):
+            self.assertEqual((cli(*arguments).returncode, cli(*arguments).stderr), (0, ""))
+        for arguments in (["-h"], ["--help", "x"], ["validate", "--help", "--help"], ["validate", "--bad", "--help"],
+                          ["validate", "--snap", EXAMPLE]):
+            with self.subTest(arguments):
+                result = cli(*arguments)
                 self.assertEqual((result.returncode, result.stdout, len(result.stderr.splitlines())), (2, "", 1))
 
     def refused(self, content):

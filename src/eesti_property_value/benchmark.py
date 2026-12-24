@@ -43,7 +43,7 @@ def _two_decimals(value: Decimal) -> str:
 
 def _plain(text):
     decomposed = unicodedata.normalize("NFD", text.strip().casefold())
-    return "".join(char for char in decomposed if not unicodedata.combining(char))
+    return "".join(char for char in decomposed if not unicodedata.category(char).startswith("M"))
 
 
 def find_district(text: str) -> str:

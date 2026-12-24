@@ -3,7 +3,6 @@
 import io
 import json
 import pathlib
-import sys
 import tempfile
 import unittest
 from decimal import Decimal, localcontext
@@ -158,7 +157,18 @@ class NoConsole(unittest.TestCase):
     def test_missing_streams_do_not_crash(self):
         with mock.patch("sys.stdout", None), mock.patch("sys.stderr", None):
             self.assertEqual(main(["--help"]), 3)
-            sys.stderr.close()
+
+    def test_closed_streams_do_not_crash(self):
+        closed = io.TextIOWrapper(io.BytesIO())
+        closed.close()
+        errors = io.TextIOWrapper(io.BytesIO())
+        with mock.patch("sys.stdout", closed), mock.patch("sys.stderr", errors):
+            self.assertEqual(main(["--help"]), 3)
+        self.assertEqual(len(errors.buffer.getvalue().splitlines()), 1)
+        output = io.TextIOWrapper(io.BytesIO())
+        with mock.patch("sys.stdout", output), mock.patch("sys.stderr", closed):
+            self.assertEqual((main(["--help"]), main(["unknown"])), (0, 2))
+        self.assertIn(b"COMMAND", output.buffer.getvalue())
 
 
 if __name__ == "__main__":
