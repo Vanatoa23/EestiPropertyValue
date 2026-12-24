@@ -37,6 +37,12 @@ def find_district(text: str) -> str:
     raise InputError(f"{text!r} is not a Tallinn district. Use one of: {', '.join(DISTRICTS.values())}.")
 
 
+def require_covered(quarter):
+    """Refuse a quarter outside the published range of this project."""
+    if quarter not in QUARTERS:
+        raise InputError(f"{quarter} is not covered. Choose a quarter from {QUARTERS[0]} to {QUARTERS[-1]}.")
+
+
 def illustrate(median: Decimal, area: Decimal) -> int:
     """Multiply the median by an area, rounded half up to the nearest 1000 EUR."""
     return int((median * area / 1000).quantize(Decimal(1), ROUND_HALF_UP)) * 1000
@@ -44,8 +50,7 @@ def illustrate(median: Decimal, area: Decimal) -> int:
 
 def benchmark(panel, district, area, quarter) -> dict:
     """Return the published statistic for one segment, or the reason why there is none."""
-    if quarter not in QUARTERS:
-        raise InputError(f"{quarter} is not covered. Choose a quarter from {QUARTERS[0]} to {QUARTERS[-1]}.")
+    require_covered(quarter)
     band = band_for_area(area)
     observation = panel.get(district, band, quarter)
     shown = tier(observation)

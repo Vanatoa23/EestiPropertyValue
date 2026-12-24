@@ -5,7 +5,7 @@ import json
 import sys
 
 from . import explorer, snapshot, source, synthetic
-from .benchmark import benchmark, find_district
+from .benchmark import benchmark, find_district, require_covered
 from .contracts import DataError, InputError, Quarter, parse_area
 from .quality import quality_report
 
@@ -65,8 +65,19 @@ def _show(result, as_json, render):
     print(render(result))
 
 
+class _Parser(argparse.ArgumentParser):
+    """Report bad arguments as one line, like every other input problem."""
+
+    def error(self, message):
+        raise InputError(f"{message}. Run with --help to see the options.")
+
+
+def _one_line(error) -> str:
+    return " ".join(str(error).split())
+
+
 def _parser():
-    parser = argparse.ArgumentParser(prog="eesti_property_value", description="Official Tallinn apartment sale statistics.")
+    parser = _Parser(prog="eesti_property_value", description="Official Tallinn apartment sale statistics.")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, text in (("extract", "download one snapshot from the official source"),
                        ("synthetic", "write an invented snapshot for testing")):
@@ -95,7 +106,9 @@ def run(arguments):
     elif arguments.command == "validate":
         _show(quality_report(snapshot.load(arguments.snapshot)), arguments.json, _quality_text)
     else:
-        query = find_district(arguments.district), parse_area(arguments.area), Quarter.parse(arguments.quarter)
+        quarter = Quarter.parse(arguments.quarter)
+        require_covered(quarter)
+        query = find_district(arguments.district), parse_area(arguments.area), quarter
         _show(benchmark(snapshot.load(arguments.snapshot), *query), arguments.json, _benchmark_text)
 
 
@@ -105,10 +118,10 @@ def main(argv=None) -> int:
     try:
         run(_parser().parse_args(argv))
     except InputError as error:
-        print(f"Input problem: {error}", file=sys.stderr)
+        print(f"Input problem: {_one_line(error)}", file=sys.stderr)
         return 2
     except (DataError, OSError) as error:
-        print(f"Data problem: {' '.join(str(error).split())}", file=sys.stderr)
+        print(f"Data problem: {_one_line(error)}", file=sys.stderr)
         return 3
     return 0
 

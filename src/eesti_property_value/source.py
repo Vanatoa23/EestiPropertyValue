@@ -1,5 +1,6 @@
 """Adapter for the official apartment transaction statistics of the Land and Spatial Development Board."""
 
+import http.client
 import json
 import re
 import time
@@ -26,7 +27,9 @@ _VALUE_KEYS = _ROW_KEYS - {"arv", "geoKood", "nimi", "peidetud", "periood"}
 # Price per square metre in EUR. The similarly named hind* fields are whole-apartment prices.
 _MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 
-_MONEY_RE = re.compile(r"[0-9]+\.[0-9]{2}")
+# Source content is never repeated in an error message, because it could be a masked price.
+_MONEY_RE = re.compile(r"[0-9]{1,12}\.[0-9]{2}")
+_MAX_COUNT = 1_000_000
 
 
 def requests_plan() -> list[dict]:
@@ -53,22 +56,23 @@ def requests_plan() -> list[dict]:
     return plan
 
 
-def _no_duplicate_keys(pairs):
+def no_duplicate_keys(pairs):
+    """Refuse JSON objects that name a key twice."""
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise DataError(f"duplicate key {key!r} in source JSON")
+            raise DataError("a JSON object names the same key twice")
         obj[key] = value
     return obj
 
 
 def _parse_rows(raw: bytes) -> list:
     try:
-        data = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
+        data = json.loads(raw, object_pairs_hook=no_duplicate_keys)
     except DataError:
         raise
     except (ValueError, RecursionError) as exc:
-        raise DataError(f"response is not valid JSON: {exc}") from exc
+        raise DataError("response is not valid JSON") from exc
     if not isinstance(data, list):
         raise DataError("response is not a JSON list")
     return data
@@ -78,14 +82,16 @@ def _check_row(row) -> None:
     if not isinstance(row, dict) or set(row) != _ROW_KEYS:
         raise DataError("a row must be an object with exactly the contract keys")
     arv = row["arv"]
-    if not isinstance(arv, int) or isinstance(arv, bool) or arv < 0:
-        raise DataError(f"arv must be a JSON integer >= 0, got {arv!r}")
+    if not isinstance(arv, int) or isinstance(arv, bool) or not 0 <= arv <= _MAX_COUNT:
+        raise DataError(f"arv must be a JSON integer from 0 to {_MAX_COUNT}")
     if not isinstance(row["peidetud"], bool):
         raise DataError("peidetud must be a JSON boolean")
+    if row["peidetud"] and any(row[key] is not None for key in _VALUE_KEYS):
+        raise DataError("a masked row must not carry any value")
     for key in sorted(_VALUE_KEYS):
         value = row[key]
         if value is not None and (not isinstance(value, str) or _MONEY_RE.fullmatch(value) is None):
-            raise DataError(f"{key} must be null or a two-decimal number string, got {value!r}")
+            raise DataError(f"{key} must be null or a two-decimal number string")
 
 
 def parse_response(raw: bytes, params: dict) -> list[Observation]:
@@ -105,11 +111,11 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if not all(isinstance(value, str) for value in (district, label, period)):
             raise DataError("geoKood, nimi and periood must be strings")
         if district not in DISTRICTS:
-            raise DataError(f"unknown district code: {district!r}")
+            raise DataError("a row has an unknown district code")
         if label != "KOKKU" and label not in band_by_label:
-            raise DataError(f"unknown band label: {label!r}")
+            raise DataError("a row has an unknown size band")
         if period not in quarter_by_period:
-            raise DataError(f"unknown period: {period!r}")
+            raise DataError("a row has an unknown period")
         if district not in districts:
             raise DataError(f"district {district!r} is not in the request")
         if period not in periods:
@@ -119,9 +125,6 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
             raise DataError(f"duplicate segment for {key}")
         segments[key] = row
         arv = row["arv"]
-        if row["peidetud"]:
-            if any(row[key2] is not None for key2 in _VALUE_KEYS):
-                raise DataError("a masked row must not carry any value")
         if arv == 0:
             for key2 in _VALUE_KEYS:
                 value = row[key2]
@@ -129,7 +132,9 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                     raise DataError("an arv=0 row must have null or zero price values")
         elif not row["peidetud"]:
             if arv <= 4:
-                raise DataError(f"an unmasked row must not show 1-4 transactions, got {arv}")
+                raise DataError("an unmasked row must not show 1 to 4 transactions")
+            if label == "KOKKU":
+                continue  # the total row serves only the count check below
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
@@ -144,8 +149,6 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
             kokku = segments.get((district, "KOKKU", period))
             if band_rows and kokku is None:
                 raise DataError(f"district {district} period {period} has band rows but no KOKKU row")
-            if kokku is not None and not band_rows:
-                raise DataError(f"district {district} period {period} has a KOKKU row but no band rows")
             if kokku is not None and sum(row["arv"] for row in band_rows) != kokku["arv"]:
                 raise DataError(f"band counts do not add up to the KOKKU count for {district} {period}")
 
@@ -169,9 +172,24 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
     return observations
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Turn every redirect into an error, so that only planned requests are sent."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def require_prices(observations):
+    """Refuse data without a single published price; it can only come from a failed query."""
+    if not any(item.status == "available" for item in observations):
+        raise DataError("the data contains no published price at all")
+
+
 def _download(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "EestiPropertyValue/0.1", "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
+        if response.status != 200:
+            raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
         return response.read()
 
 
@@ -181,14 +199,17 @@ def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sl
 
     require_empty(out_dir)
     started = now()
-    responses = []
+    responses, observations = [], []
     for params in requests_plan():
         if responses:
             sleep(PAUSE_SECONDS)
         try:
             raw = fetch(f"{ENDPOINT}?{urllib.parse.urlencode(params, safe=',')}")
-        except OSError as exc:
-            raise DataError(f"The source could not be read: {exc}") from exc
-        parse_response(raw, params)
+        except DataError:
+            raise
+        except (OSError, ValueError, http.client.HTTPException) as exc:
+            raise DataError(f"The source could not be read ({type(exc).__name__}).") from exc
+        observations += parse_response(raw, params)
         responses.append((params, raw))
+    require_prices(observations)
     return write(out_dir, responses, started, now(), synthetic=False)

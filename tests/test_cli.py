@@ -74,6 +74,17 @@ class CliTests(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(len(result.stderr.strip().splitlines()), 1)
 
+    def test_bad_arguments_give_one_line(self):
+        for arguments in ((), ("benchmark",), ("benchmark", "--snapshot", "x", "--district", "Pirita"), ("unknown",),
+                          ("validate", "--snapshot", "x", "--un\nknown")):
+            result = cli(*arguments)
+            self.assertEqual(result.returncode, 2, arguments)
+            self.assertEqual(len(result.stderr.strip().splitlines()), 1, arguments)
+
+    def test_quarter_is_checked_before_the_snapshot(self):
+        result = cli("benchmark", "--snapshot", "absent", "--district", "Pirita", "--area", "50", "--quarter", "2026Q1")
+        self.assertEqual(result.returncode, 2)
+
     def test_data_errors_exit_3(self):
         missing = cli("validate", "--snapshot", str(Path(self.tmp.name) / "nope"))
         self.assertEqual(missing.returncode, 3)
