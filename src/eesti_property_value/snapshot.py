@@ -1,5 +1,6 @@
 """Snapshot writer and loader for extracted source responses."""
 
+import contextlib
 import hashlib
 import json
 import os
@@ -11,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .contracts import BANDS, DISTRICTS, QUARTERS, DataError, Observation
-from .source import ENDPOINT, parse_response, requests_plan
+from .source import ENDPOINT, no_duplicate_keys, parse_response, requests_plan
 
 ATTRIBUTION = "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database"
 SCHEMA = 1
@@ -42,9 +43,11 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
     """Write responses and manifest to a temporary sibling directory, then rename."""
     out_dir = Path(out_dir)
     require_empty(out_dir)
-    out_dir.parent.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
+    new_parents = [parent for parent in out_dir.parents if not parent.exists()]
+    tmp = None
     try:
+        out_dir.parent.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
         entries = []
         for index, (params, raw) in enumerate(responses, start=1):
             name = f"response-{index}.json"
@@ -70,7 +73,11 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
             out_dir.rmdir()
         os.rename(tmp, out_dir)
     except BaseException:
-        shutil.rmtree(tmp, ignore_errors=True)
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+        for parent in new_parents:
+            with contextlib.suppress(OSError):
+                parent.rmdir()
         raise
     return out_dir
 
@@ -98,7 +105,9 @@ def _load_manifest(directory: Path) -> dict:
     except OSError as exc:
         raise DataError(f"cannot read manifest.json: {exc}") from exc
     try:
-        manifest = json.loads(raw)
+        manifest = json.loads(raw, object_pairs_hook=no_duplicate_keys)
+    except DataError as exc:
+        raise DataError(f"manifest.json: {exc}") from exc
     except (ValueError, RecursionError) as exc:
         raise DataError(f"manifest.json is not valid JSON: {exc}") from exc
     if not isinstance(manifest, dict) or set(manifest) != _MANIFEST_KEYS:

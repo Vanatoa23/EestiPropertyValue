@@ -1,5 +1,6 @@
 """Adapter for the official apartment transaction statistics of the Land and Spatial Development Board."""
 
+import http.client
 import json
 import re
 import time
@@ -53,18 +54,19 @@ def requests_plan() -> list[dict]:
     return plan
 
 
-def _no_duplicate_keys(pairs):
+def no_duplicate_keys(pairs):
+    """Refuse JSON objects that name a key twice."""
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise DataError(f"duplicate key {key!r} in source JSON")
+            raise DataError(f"duplicate key {key!r} in JSON")
         obj[key] = value
     return obj
 
 
 def _parse_rows(raw: bytes) -> list:
     try:
-        data = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
+        data = json.loads(raw, object_pairs_hook=no_duplicate_keys)
     except DataError:
         raise
     except (ValueError, RecursionError) as exc:
@@ -82,10 +84,12 @@ def _check_row(row) -> None:
         raise DataError(f"arv must be a JSON integer >= 0, got {arv!r}")
     if not isinstance(row["peidetud"], bool):
         raise DataError("peidetud must be a JSON boolean")
+    if row["peidetud"] and any(row[key] is not None for key in _VALUE_KEYS):
+        raise DataError("a masked row must not carry any value")
     for key in sorted(_VALUE_KEYS):
         value = row[key]
         if value is not None and (not isinstance(value, str) or _MONEY_RE.fullmatch(value) is None):
-            raise DataError(f"{key} must be null or a two-decimal number string, got {value!r}")
+            raise DataError(f"{key} must be null or a two-decimal number string")
 
 
 def parse_response(raw: bytes, params: dict) -> list[Observation]:
@@ -119,9 +123,6 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
             raise DataError(f"duplicate segment for {key}")
         segments[key] = row
         arv = row["arv"]
-        if row["peidetud"]:
-            if any(row[key2] is not None for key2 in _VALUE_KEYS):
-                raise DataError("a masked row must not carry any value")
         if arv == 0:
             for key2 in _VALUE_KEYS:
                 value = row[key2]
@@ -130,6 +131,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         elif not row["peidetud"]:
             if arv <= 4:
                 raise DataError(f"an unmasked row must not show 1-4 transactions, got {arv}")
+            if label == "KOKKU":
+                continue  # the total row serves only the count check below
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
@@ -169,9 +172,16 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
     return observations
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Turn every redirect into an error, so that only planned requests are sent."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def _download(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "EestiPropertyValue/0.1", "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
         return response.read()
 
 
@@ -187,7 +197,7 @@ def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sl
             sleep(PAUSE_SECONDS)
         try:
             raw = fetch(f"{ENDPOINT}?{urllib.parse.urlencode(params, safe=',')}")
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise DataError(f"The source could not be read: {exc}") from exc
         parse_response(raw, params)
         responses.append((params, raw))
