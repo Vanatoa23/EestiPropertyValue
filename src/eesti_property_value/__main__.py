@@ -38,7 +38,7 @@ def _benchmark_text(result) -> str:
             f"{estonian(result['illustration_eur'])} EUR",
         ]
     lines += [
-        "This is a published statistic for a group of past sales, not a valuation of any apartment.",
+        result["note"],
         f"Source: {result['attribution']}. Extracted {result['extracted']}.",
     ]
     return "\n".join(lines)
