@@ -43,6 +43,18 @@ class MaskedValues(unittest.TestCase):
                 source.parse_response(raw, make_params())
             self.assertNotIn(secret, str(caught.exception))
 
+    def test_every_spelling_of_zero_is_zero(self):
+        for value, accepted in (("0.00", True), ("00.00", True), ("0.01", False), ("00.01", False)):
+            rows = [{**make_row(arv=0), "yhikuHindMed": value}, make_row(label="KOKKU", arv=0)]
+            raw = json.dumps(rows).encode()
+            with self.subTest(value):
+                if accepted:
+                    first = source.parse_response(raw, make_params())[0]
+                    self.assertEqual((first.status, first.count, first.median), ("no_transactions", 0, None))
+                else:
+                    with self.assertRaisesRegex(DataError, "null or zero"):
+                        source.parse_response(raw, make_params())
+
     def test_oversized_numbers_are_refused(self):
         for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"yhikuHindMed": "1000000.00"}, {"yhikuHindMaks": "1000000.00"}, {"arv": 1_000_001}):
             with self.subTest(change), self.assertRaises(DataError):
@@ -123,10 +135,13 @@ class ManifestKeys(unittest.TestCase):
 
 class Handler(http.server.BaseHTTPRequestHandler):
     seen = []
+    raw = b""  # complete reply for /raw, header included
 
     def do_GET(self):
         self.seen.append(self.path)
-        if self.path.startswith("/redirect"):
+        if self.path.startswith("/raw"):
+            self.wfile.write(self.raw)
+        elif self.path.startswith("/redirect"):
             self.send_response(302)
             self.send_header("Location", "http://[" if "broken" in self.path else "/elsewhere")
             self.end_headers()
@@ -204,6 +219,21 @@ class Download(unittest.TestCase):
 
     def test_truncated_answer_is_a_data_error(self):
         self.failed_extract("/short")
+
+    def test_reply_must_state_its_length(self):
+        # Each body lacks only final white space, so the JSON alone would look complete.
+        for header in (b"no colon here\r\nContent-Length: 3\r\n", b"Content-Length : 3\r\n", b""):
+            Handler.seen.clear()
+            with self.subTest(header), mock.patch.object(Handler, "raw", b"HTTP/1.1 200 OK\r\n" + header + b"\r\n[]"):
+                self.failed_extract("/raw")
+
+    def test_complete_chunked_reply_is_accepted_and_a_cut_one_refused(self):
+        start = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\n[\r\n"
+        with mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n0\r\n\r\n"):
+            self.assertEqual(source._download(f"http://127.0.0.1:{self.server.server_port}/raw"), b"[]")
+        Handler.seen.clear()
+        with mock.patch.object(Handler, "raw", start + b"1\r\n]\r\n"):
+            self.failed_extract("/raw")
 
 
 class NoConsole(unittest.TestCase):

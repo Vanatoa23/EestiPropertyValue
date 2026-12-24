@@ -39,20 +39,55 @@ def require_empty(out_dir):
         raise DataError(f"The output location {out_dir} already exists and is not an empty directory.")
 
 
+def _remove_directories(directories):
+    """Remove directories created here, innermost first; one that is in use or not empty stays."""
+    for directory in directories:
+        with contextlib.suppress(OSError):
+            directory.rmdir()
+
+
+def require_writable(out_dir):
+    """Refuse a location that cannot hold a snapshot, so that nothing is downloaded in vain."""
+    out_dir = Path(out_dir)
+    require_empty(out_dir)
+    new = [path for path in (out_dir, *out_dir.parents) if not path.exists()]
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=out_dir):
+            pass
+    except OSError as error:
+        raise DataError(f"The output location {out_dir} cannot be written.") from error
+    finally:
+        _remove_directories(new)
+
+
+def _create(path, content, created):
+    """Write a new file and note it in created; a file that already exists is an error."""
+    with open(path, "xb") as file:
+        created.append(path)
+        file.write(content)
+
+
 def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
-    """Write responses and manifest to a temporary sibling directory, then rename."""
+    """Write responses and manifest so that an incomplete snapshot can never be loaded.
+
+    A new location is filled as a temporary sibling directory and then renamed. An existing empty
+    directory is filled in place, because it may be the current directory, which Windows does not
+    allow to be replaced. The manifest gets its name last; without it nothing loads.
+    """
     out_dir = Path(out_dir)
     require_empty(out_dir)
     existed = out_dir.exists()
     new_parents = [parent for parent in out_dir.parents if not parent.exists()]
-    tmp = None
+    target, created = out_dir, []
     try:
-        out_dir.parent.mkdir(parents=True, exist_ok=True)
-        tmp = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
+        if not existed:
+            out_dir.parent.mkdir(parents=True, exist_ok=True)
+            target = Path(tempfile.mkdtemp(prefix=out_dir.name + ".", dir=out_dir.parent))
         entries = []
         for index, (params, raw) in enumerate(responses, start=1):
             name = f"response-{index}.json"
-            (tmp / name).write_bytes(raw)
+            _create(target / name, raw, created)
             entries.append({
                 "file": name,
                 "sha256": hashlib.sha256(raw).hexdigest(),
@@ -69,18 +104,18 @@ def write(out_dir, responses, extracted_from, extracted_to, synthetic) -> Path:
             "responses": entries,
         }
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
-        (tmp / "manifest.json").write_text(text, encoding="utf-8", newline="\n")
-        if out_dir.exists():
-            out_dir.rmdir()
-        os.rename(tmp, out_dir)
+        _create(target / "manifest.json.part", text.encode("utf-8"), created)
+        os.rename(target / "manifest.json.part", target / "manifest.json")
+        if not existed:
+            os.rename(target, out_dir)
     except BaseException:
-        if tmp:
-            shutil.rmtree(tmp, ignore_errors=True)
-        if existed:
-            out_dir.mkdir(exist_ok=True)
-        for parent in new_parents:
-            with contextlib.suppress(OSError):
-                parent.rmdir()
+        if target != out_dir:
+            shutil.rmtree(target, ignore_errors=True)
+        else:
+            for path in created:
+                with contextlib.suppress(OSError):
+                    path.unlink()
+        _remove_directories(new_parents)
         raise
     return out_dir
 

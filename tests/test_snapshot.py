@@ -1,13 +1,18 @@
 import hashlib
 import json
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
+from eesti_property_value import snapshot
 from eesti_property_value.contracts import BANDS, DISTRICTS, QUARTERS, DataError
-from eesti_property_value.source import ENDPOINT, PAUSE_SECONDS
+from eesti_property_value.source import ENDPOINT, PAUSE_SECONDS, extract
 from eesti_property_value.snapshot import SEGMENT_COUNT, load, require_empty
 from eesti_property_value.synthetic import write_synthetic
 
@@ -185,13 +190,52 @@ class TestOutputLocation(SnapshotCase):
             require_empty(target)
         self.assertTrue(target.is_file())
 
+    def test_command_writes_into_the_current_directory(self):
+        source_code = Path(__file__).resolve().parents[1] / "src"
+        for name, argument in (("dot", "."), ("full", None)):
+            with self.subTest(name):
+                current = self.tmp / name
+                current.mkdir()
+                result = subprocess.run(
+                    [sys.executable, "-m", "eesti_property_value", "synthetic", "--out", argument or str(current)],
+                    capture_output=True, text=True, cwd=current, env={**os.environ, "PYTHONPATH": str(source_code)},
+                )
+                self.assertEqual((result.returncode, result.stderr), (0, ""))
+                for path in self.base.iterdir():
+                    self.assertEqual((current / path.name).read_bytes(), path.read_bytes())
+                self.assertEqual(len(list(current.iterdir())), 4)
+
+    def test_failure_in_an_existing_directory_leaves_it_empty(self):
+        target = self.tmp / "target"
+        target.mkdir()
+        real = snapshot._create
+
+        def disk_full(path, content, created):
+            real(path, content[:10], created)
+            if path.name == "response-2.json":
+                raise OSError("disk full")
+
+        for fault in (mock.patch.object(snapshot, "_create", disk_full),
+                      mock.patch.object(snapshot.os, "rename", side_effect=OSError("locked"))):
+            with fault, self.assertRaises(OSError):
+                write_synthetic(target)
+            self.assertEqual(list(target.iterdir()), [])
+
+    def test_a_file_that_appears_meanwhile_is_kept(self):
+        target = self.tmp / "target"
+        target.mkdir()
+        (target / "response-2.json").write_text("not ours", encoding="utf-8")
+        with mock.patch.object(snapshot, "require_empty"), self.assertRaises(FileExistsError):
+            write_synthetic(target)
+        self.assertEqual([path.name for path in target.iterdir()], ["response-2.json"])
+        self.assertEqual((target / "response-2.json").read_text(encoding="utf-8"), "not ours")
+
 
 class TestExtract(SnapshotCase):
     def raws(self):
         return [(self.base / f"response-{i}.json").read_bytes() for i in (1, 2, 3)]
 
     def run_extract(self, fetch):
-        from eesti_property_value.source import extract
         urls, sleeps = [], []
         times = iter([datetime(2024, 1, 1, tzinfo=timezone.utc),
                       datetime(2024, 1, 1, 0, 0, 10, tzinfo=timezone.utc)])
@@ -220,8 +264,25 @@ class TestExtract(SnapshotCase):
         for i, raw in enumerate(raws, start=1):
             self.assertEqual((result / f"response-{i}.json").read_bytes(), raw)
 
+    def test_existing_empty_directory_gets_the_exact_bytes(self):
+        out = self.tmp / "empty"
+        out.mkdir()
+        answers = iter(self.raws())
+        extract(out, fetch=lambda url: next(answers), sleep=lambda s: None)
+        self.assertEqual([(out / f"response-{i}.json").read_bytes() for i in (1, 2, 3)], self.raws())
+        self.assertFalse(load(out).manifest["synthetic"])
+
+    def test_unusable_location_is_refused_before_any_request(self):
+        (self.tmp / "file").write_text("x", encoding="utf-8")
+        before = sorted(self.tmp.rglob("*"))
+        for out in (self.tmp / "file" / "out", self.tmp / "file" / "a" / "b", self.tmp / "new" / ("n" * 300)):
+            calls = []
+            with self.subTest(out.name[:5]), self.assertRaisesRegex(DataError, "cannot be written"):
+                extract(out, fetch=calls.append, sleep=lambda s: None)
+            self.assertEqual(calls, [])
+        self.assertEqual(sorted(self.tmp.rglob("*")), before)
+
     def test_oserror_on_second_request(self):
-        from eesti_property_value.source import extract
         raws = self.raws()
         calls = []
 
@@ -238,7 +299,6 @@ class TestExtract(SnapshotCase):
         self.assertFalse(out.exists())
 
     def test_invalid_third_response(self):
-        from eesti_property_value.source import extract
         raws = self.raws()
         calls = []
 

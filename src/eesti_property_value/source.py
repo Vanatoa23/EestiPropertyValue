@@ -134,7 +134,7 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if arv == 0:
             for key2 in _VALUE_KEYS:
                 value = row[key2]
-                if value is not None and value != "0.00":
+                if value is not None and Decimal(value) != 0:
                     raise DataError("an arv=0 row must have null or zero price values")
         elif not row["peidetud"]:
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
@@ -192,18 +192,20 @@ def _download(url: str) -> bytes:
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
         if response.status != 200:
             raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
+        chunked = response.chunked
         body = response.read()
-        lengths = response.headers.get_all("Content-Length", [])
-        if lengths and (len(lengths) > 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0])):
-            raise DataError("The answer does not have the one length that the source announced.")
+        if not chunked:
+            lengths = response.headers.get_all("Content-Length", [])
+            if len(lengths) != 1 or not re.fullmatch(r"\s*0*%d\s*" % len(body), lengths[0]):
+                raise DataError("The answer does not have the one length that the source announced.")
         return body
 
 
 def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sleep=time.sleep):
     """Run the request plan once, in order, and store a snapshot only if every response is valid."""
-    from .snapshot import require_empty, write
+    from .snapshot import require_writable, write
 
-    require_empty(out_dir)
+    require_writable(out_dir)
     started = now()
     responses, observations = [], []
     for params in requests_plan():
