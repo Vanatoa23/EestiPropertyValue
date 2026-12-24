@@ -59,7 +59,9 @@ class CliTests(unittest.TestCase):
     def test_benchmark_json(self):
         result = self.lookup("Haabersti", "45", "2025Q4", "--json")
         self.assertEqual(result.returncode, 0)
-        self.assertIsInstance(json.loads(result.stdout), dict)
+        answer = json.loads(result.stdout)
+        self.assertEqual((answer["price_unit"], answer["area_unit"]), ("EUR/m2", "m2"))
+        self.assertIn("not a valuation", answer["note"])
 
     def test_withheld_result(self):
         result = self.lookup("Pirita", "45", "2018Q1")

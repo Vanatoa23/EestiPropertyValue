@@ -1,10 +1,14 @@
 """Look up one published segment statistic. Nothing here models or combines segments."""
 
 import unicodedata
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 
 from .contracts import DISTRICTS, QUARTERS, InputError, band_for_area
 
+NOTE = (
+    "This is a published statistic for a group of past sales, not a valuation of any apartment. "
+    "The illustration only multiplies the median by the area."
+)
 MESSAGES = {
     "suppressed": "The source hides the price of this group to protect the people involved.",
     "no_transactions": "The source reports no sales in this group.",
@@ -45,7 +49,7 @@ def require_covered(quarter):
 
 def illustrate(median: Decimal, area: Decimal) -> int:
     """Multiply the median by an area, rounded half up to the nearest 1000 EUR."""
-    with localcontext(prec=50):
+    with localcontext(Context(prec=50)):
         return int((median * area / 1000).quantize(Decimal(1), ROUND_HALF_UP)) * 1000
 
 
@@ -62,6 +66,9 @@ def benchmark(panel, district, area, quarter) -> dict:
         "quarter": str(quarter),
         "status": observation.status,
         "tier": shown,
+        "note": NOTE,
+        "price_unit": "EUR/m2",
+        "area_unit": "m2",
         "count": observation.count,
         "median": str(observation.median) if available else None,
         "mean": str(observation.mean) if available else None,
