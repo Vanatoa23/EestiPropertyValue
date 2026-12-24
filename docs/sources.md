@@ -51,6 +51,8 @@ therefore describe the same transactions.
 | Individual transactions | **Unavailable** | Access is restricted by law. Values are shown only for five or more transactions |
 | Work around masking | **Prohibited** | See "Masked values" in the [methodology](methodology.md) |
 
+> Source attribution: an earlier formatting-test example used a published aggregate from the Maa- ja Ruumiamet transaction database; that example has since been replaced with invented values.
+
 ## Context source: dwelling price index
 
 Statistics Estonia table [IA028](https://andmed.stat.ee/et/stat/IA028) is a national index (2010 = 100). It is not EUR/m²

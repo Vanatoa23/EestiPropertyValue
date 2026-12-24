@@ -20,9 +20,9 @@ test("unusable areas are refused, not rounded", () => {
 });
 
 test("Estonian number style", () => {
-  assert.equal(EPV.format("2511.69"), "2\u00a0511,69");
-  assert.equal(EPV.format("2511.50", true), "2\u00a0512");
-  assert.equal(EPV.format("2511.49", true), "2\u00a0511");
+  assert.equal(EPV.format("7314.69"), "7\u00a0314,69");
+  assert.equal(EPV.format("7314.50", true), "7\u00a0315");
+  assert.equal(EPV.format("7314.49", true), "7\u00a0314");
   assert.equal(EPV.format("999.99", true), "1\u00a0000");
   assert.equal(EPV.format(1234567), "1\u00a0234\u00a0567");
   assert.equal(EPV.format(0), "0");
