@@ -47,3 +47,25 @@ jobs:
           print(count, "tests")
           raise SystemExit(count < 40)
           PY
+      - name: Page logic
+        run: |
+          node --version
+          node --test tests/page.test.js
+      - name: Page through Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:PYTHONPATH = 'src'
+          python -m eesti_property_value page --snapshot examples/synthetic > "$env:RUNNER_TEMP\page.html"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = @'
+          import sys
+          from pathlib import Path
+          from eesti_property_value import page
+          from eesti_property_value.snapshot import load
+          expected = page.render(load('examples/synthetic'))
+          actual = Path(sys.argv[1]).read_bytes().decode('utf-16').replace('\r\n', '\n')
+          if actual != expected:
+              raise SystemExit('the page differs from page.render(load(...))')
+          '@
+          $check | python - "$env:RUNNER_TEMP\page.html"
