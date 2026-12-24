@@ -109,7 +109,7 @@ def run(arguments):
 
 def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         run(_parser().parse_args(argv))
     except InputError as error:

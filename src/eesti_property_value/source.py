@@ -1,6 +1,5 @@
 """Adapter for the official apartment transaction statistics of the Land and Spatial Development Board."""
 
-import http.client
 import json
 import re
 import time
@@ -30,6 +29,7 @@ _MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 # Source content is never repeated in an error message, because it could be a masked price.
 _MONEY_RE = re.compile(r"[0-9]{1,12}\.[0-9]{2}")
 _MAX_COUNT = 1_000_000
+_PRICE_LIMIT = 1_000_000
 
 
 def requests_plan() -> list[dict]:
@@ -139,6 +139,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
                 raise DataError("median and mean must be positive")
+            if any(Decimal(row[key2]) >= _PRICE_LIMIT for key2 in (_MEDIAN, _MEAN, _SD)):
+                raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
 
     for district in districts:
         for period in periods:
@@ -207,7 +209,7 @@ def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sl
             raw = fetch(f"{ENDPOINT}?{urllib.parse.urlencode(params, safe=',')}")
         except DataError:
             raise
-        except (OSError, ValueError, http.client.HTTPException) as exc:
+        except Exception as exc:  # whatever goes wrong while downloading, there is no usable data
             raise DataError(f"The source could not be read ({type(exc).__name__}).") from None
         observations += parse_response(raw, params)
         responses.append((params, raw))

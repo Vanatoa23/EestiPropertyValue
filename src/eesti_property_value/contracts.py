@@ -53,8 +53,10 @@ class Quarter:
     number: int
 
     def __post_init__(self):
-        if not 1 <= self.number <= 4:
-            raise DataError(f"quarter number must be 1-4, got {self.number}")
+        if type(self.year) is not int or type(self.number) is not int:
+            raise DataError("year and quarter number must be whole numbers")
+        if not (1 <= self.year <= 9999 and 1 <= self.number <= 4):
+            raise DataError("year must be 1 to 9999 and quarter number 1 to 4")
 
     @classmethod
     def parse(cls, text: str) -> "Quarter":
@@ -62,6 +64,8 @@ class Quarter:
         match = re.fullmatch(r"([0-9]{4})\s*[Qq]([1-4])", text.strip())
         if match is None:
             raise InputError(f"{text!r} is not a quarter. Use a form like 2025Q4.")
+        if match.group(1) == "0000":
+            raise InputError("There is no year 0. Use a form like 2025Q4.")
         return cls(int(match.group(1)), int(match.group(2)))
 
     def __str__(self) -> str:

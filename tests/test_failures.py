@@ -8,11 +8,12 @@ import tempfile
 import threading
 import traceback
 import unittest
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from unittest import mock
 
 from eesti_property_value import snapshot, source, synthetic
-from eesti_property_value.contracts import BANDS, QUARTERS, DataError, InputError, Observation, band_for_area
+from eesti_property_value.benchmark import illustrate
+from eesti_property_value.contracts import BANDS, QUARTERS, DataError, InputError, Observation, Quarter, band_for_area
 from tests.test_source import base_rows, make_params, make_row
 
 
@@ -40,7 +41,7 @@ class MaskedValues(unittest.TestCase):
             self.assertNotIn(secret, str(caught.exception))
 
     def test_oversized_numbers_are_refused(self):
-        for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"arv": 1_000_001}):
+        for change in ({"yhikuHindMed": "1" * 13 + ".00"}, {"yhikuHindMed": "1000000.00"}, {"arv": 1_000_001}):
             with self.subTest(change), self.assertRaises(DataError):
                 source.parse_response(json.dumps([{**make_row(), **change}]).encode(), make_params())
 
@@ -68,6 +69,15 @@ class ObservationRules(unittest.TestCase):
         for status, count in (("no_transactions", 3), ("suppressed", -1), ("suppressed", 0)):
             with self.subTest(status), self.assertRaises(DataError):
                 Observation("0482", BANDS[0], QUARTERS[0], status, count, None, None, None)
+
+    def test_illustration_ignores_the_callers_precision(self):
+        with localcontext(prec=5):
+            self.assertEqual(illustrate(Decimal("1249.99"), Decimal("50")), 62000)  # 62 499.50
+
+    def test_impossible_quarters_are_refused(self):
+        for year, number in ((0, 1), (2025, 0), (2025, 5), (2025, 1.0), ("2025", 1)):
+            with self.subTest((year, number)), self.assertRaises(DataError):
+                Quarter(year, number)
 
     def test_area_with_three_decimals_is_refused_everywhere(self):
         for text in ("10.001", "29.995", "48.500"):
@@ -108,7 +118,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
         else:
             self.send_response(206 if self.path.startswith("/partial") else 200)
-            self.send_header("Content-Length", "500" if self.path.startswith("/short") else "2")
+            self.send_header("Content-Length", {"/short": "500", "/huge": str(2**63)}.get(self.path.split("?")[0], "2"))
             self.end_headers()
             self.wfile.write(b"[]")
 
@@ -168,6 +178,9 @@ class Download(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "no published price"):
             source.extract(self.root / "snapshot", fetch=lambda url: b"[]", sleep=lambda seconds: None)
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_absurd_length_is_a_data_error(self):
+        self.failed_extract("/huge")
 
     def test_truncated_answer_is_a_data_error(self):
         self.failed_extract("/short")
