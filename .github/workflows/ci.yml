@@ -28,3 +28,17 @@ jobs:
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
       - name: Documentation
         run: python tools/check_docs.py
+      - name: Compile
+        run: python -m compileall -q src
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Tests were discovered
+        run: |
+          python - <<'PY'
+          import unittest
+          count = unittest.TestLoader().discover("tests", top_level_dir=".").countTestCases()
+          print(count, "tests")
+          raise SystemExit(count < 40)
+          PY
+      - name: Page logic tests
+        run: node --test tests/logic.test.js
