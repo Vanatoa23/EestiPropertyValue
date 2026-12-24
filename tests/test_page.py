@@ -117,7 +117,7 @@ class Page(unittest.TestCase):
                     if cell["status"] == "available":
                         self.assertIsInstance(cell["count"], int)
                         for key in ("median", "mean", "sd"):
-                            self.assertRegex(cell[key], r"[0-9]+\\.[0-9]{2}".replace("\\\\", "\\"))
+                            self.assertRegex(cell[key], r"^[0-9]+\.[0-9]{2}$")
                     else:
                         withheld += 1
                         self.assertIsNone(cell["median"])

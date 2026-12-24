@@ -56,13 +56,11 @@
 
   let attempted = false;
   let lastKey = "";
-  let lastAnnounce = "";
+  let lastErrorArea = null;
   let cur = null;
   let chartWidth = 0;
 
   const announce = (text) => {
-    if (text === lastAnnounce) return;
-    lastAnnounce = text;
     $("announce").textContent = text;
   };
 
@@ -84,7 +82,6 @@
     $("history").hidden = true;
     $("rows").replaceChildren();
     cur = null;
-    announce(text);
   }
 
   function showAnswer(cell, areaValue) {
@@ -96,14 +93,14 @@
       const parts = [badge, msg];
       if (cell.count !== null) parts.push(el("p", {}, "Published number of sales: ", el("span", { "data-field": "count" }, EPV.format(cell.count))));
       $("answer").replaceChildren(...parts);
-      return "No price shown. " + message;
+      return `${$("result-title").textContent}. No price shown. ${message}`;
     }
     const fact = (term, field, value) => el("div", {}, el("dt", {}, term), el("dd", { "data-field": field }, value));
     const areaText = EPV.format((areaValue / 100).toFixed(2));
     const total = EPV.format(EPV.illustration(cell.median, areaValue)) + NBSP + "EUR";
     $("answer").replaceChildren(
       el("figure", {},
-        el("p", { "data-field": "median" }, price(cell.median)),
+        el("p", { "data-field": "median" }, EPV.format(cell.median), el("span", { class: "unit" }, UNIT)),
         el("figcaption", {}, "Published median sale price")),
       badge,
       el("dl", {},
@@ -126,8 +123,9 @@
     const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, width, height });
     if (!cells.some((cell) => cell.median !== null)) {
       root.append(
-        svg("text", { x: width / 2, y: height / 2 - 8, "text-anchor": "middle", class: "empty" }, "No quarter of this group has a"),
-        svg("text", { x: width / 2, y: height / 2 + 12, "text-anchor": "middle", class: "empty" }, "published price."));
+        svg("text", { x: width / 2, y: height / 2 - 20, "text-anchor": "middle", class: "empty" }, "No quarter of this"),
+        svg("text", { x: width / 2, y: height / 2, "text-anchor": "middle", class: "empty" }, "group has a published"),
+        svg("text", { x: width / 2, y: height / 2 + 20, "text-anchor": "middle", class: "empty" }, "price."));
       box.replaceChildren(root);
       return;
     }
@@ -138,7 +136,7 @@
     const left = Math.ceil(Math.max(...ticks.map((t) => t.length)) * 7.5) + 8;
     const right = width - 8;
     const top = 26;
-    const bottom = height - 26;
+    const bottom = height - 34;
     const slot = (right - left) / cells.length;
     const x = (i) => left + slot * (i + 0.5);
     const y = (v) => bottom - (v / scale.top) * (bottom - top);
@@ -146,10 +144,10 @@
     for (let k = 0; k <= count; k++) {
       const v = k * scale.step;
       root.append(
-        svg("line", { x1: left, x2: right, y1: y(v), y2: y(v), class: "axis-line" }),
+        svg("line", { x1: left, x2: right, y1: y(v), y2: y(v), class: k === 0 ? "axis-line" : "grid" }),
         svg("text", { x: left - 6, y: y(v) + 4, "text-anchor": "end", class: "axis" }, ticks[k]));
     }
-    const stride = width < 480 ? Math.max(2, Math.ceil(28 / slot)) : 1;
+    const stride = 4 * slot >= 36 ? 1 : 2;
     cells.forEach((cell, i) => {
       const parts = data.quarters[i].split("Q");
       if (parts[1] !== "1" || (Number(parts[0]) - 2018) % stride !== 0) return;
@@ -209,10 +207,18 @@
     lastKey = key;
     const area = EPV.parseArea(a);
     if (area.error) {
-      if (attempted) showError(area.error);
-      else showPrompt();
+      if (attempted) {
+        const areaKey = `${a}\n${attempted}`;
+        const fresh = areaKey !== lastErrorArea;
+        lastErrorArea = areaKey;
+        showError(area.error);
+        if (fresh) announce(area.error);
+      } else {
+        showPrompt();
+      }
       return;
     }
+    lastErrorArea = null;
     const di = data.districts.findIndex((item) => item.code === d);
     const qi = data.quarters.indexOf(q);
     const band = EPV.bandIndex(data.bands, area.value);
@@ -236,7 +242,7 @@
     add("Snapshot SHA-256", data.snapshot_sha256);
     const age = EPV.ageInDays(data.extracted_to_utc, Date.now());
     if (age > 60) {
-      $("stale").textContent = `This extract is ${age} days old. The source may have corrected figures since.`;
+      $("stale").textContent = `This extract is ${EPV.format(age)} days old. The source may have corrected figures since.`;
       $("stale").hidden = false;
     }
     $("note").textContent = data.note;
