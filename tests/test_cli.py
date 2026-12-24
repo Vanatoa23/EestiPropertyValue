@@ -76,7 +76,7 @@ class CliTests(unittest.TestCase):
 
     def test_bad_arguments_give_one_line(self):
         for arguments in ((), ("benchmark",), ("benchmark", "--snapshot", "x", "--district", "Pirita"), ("unknown",),
-                          ("validate", "--snapshot", "x", "--un\nknown")):
+                          ("validate", "--snapshot", "x", "--un\nknown"), ("--unknown-\udcff",)):
             result = cli(*arguments)
             self.assertEqual(result.returncode, 2, arguments)
             self.assertEqual(len(result.stderr.strip().splitlines()), 1, arguments)

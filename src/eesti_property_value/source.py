@@ -1,6 +1,5 @@
 """Adapter for the official apartment transaction statistics of the Land and Spatial Development Board."""
 
-import http.client
 import json
 import re
 import time
@@ -30,6 +29,7 @@ _MEDIAN, _MEAN, _SD = "yhikuHindMed", "yhikuHindKeskm", "yhikuHindHalve"
 # Source content is never repeated in an error message, because it could be a masked price.
 _MONEY_RE = re.compile(r"[0-9]{1,12}\.[0-9]{2}")
 _MAX_COUNT = 1_000_000
+_PRICE_LIMIT = 1_000_000
 
 
 def requests_plan() -> list[dict]:
@@ -71,8 +71,8 @@ def _parse_rows(raw: bytes) -> list:
         data = json.loads(raw, object_pairs_hook=no_duplicate_keys)
     except DataError:
         raise
-    except (ValueError, RecursionError) as exc:
-        raise DataError("response is not valid JSON") from exc
+    except (ValueError, RecursionError):
+        raise DataError("response is not valid JSON") from None
     if not isinstance(data, list):
         raise DataError("response is not a JSON list")
     return data
@@ -124,6 +124,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if key in segments:
             raise DataError(f"duplicate segment for {key}")
         segments[key] = row
+        if label == "KOKKU":
+            continue  # the total row serves only the count check below
         arv = row["arv"]
         if arv == 0:
             for key2 in _VALUE_KEYS:
@@ -133,12 +135,12 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         elif not row["peidetud"]:
             if arv <= 4:
                 raise DataError("an unmasked row must not show 1 to 4 transactions")
-            if label == "KOKKU":
-                continue  # the total row serves only the count check below
             if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
                 raise DataError("median and mean must be positive")
+            if any(Decimal(row[key2]) >= _PRICE_LIMIT for key2 in (_MEDIAN, _MEAN, _SD)):
+                raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
 
     for district in districts:
         for period in periods:
@@ -207,9 +209,10 @@ def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sl
             raw = fetch(f"{ENDPOINT}?{urllib.parse.urlencode(params, safe=',')}")
         except DataError:
             raise
-        except (OSError, ValueError, http.client.HTTPException) as exc:
-            raise DataError(f"The source could not be read ({type(exc).__name__}).") from exc
+        except Exception as exc:  # whatever goes wrong while downloading, there is no usable data
+            raise DataError(f"The source could not be read ({type(exc).__name__}).") from None
         observations += parse_response(raw, params)
         responses.append((params, raw))
     require_prices(observations)
-    return write(out_dir, responses, started, now(), synthetic=False)
+    finished = max(started, now())  # the system clock may be set back meanwhile
+    return write(out_dir, responses, started, finished, synthetic=False)

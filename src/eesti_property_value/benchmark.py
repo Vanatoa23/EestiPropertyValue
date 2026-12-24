@@ -1,7 +1,7 @@
 """Look up one published segment statistic. Nothing here models or combines segments."""
 
 import unicodedata
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from .contracts import DISTRICTS, QUARTERS, InputError, band_for_area
 
@@ -45,7 +45,8 @@ def require_covered(quarter):
 
 def illustrate(median: Decimal, area: Decimal) -> int:
     """Multiply the median by an area, rounded half up to the nearest 1000 EUR."""
-    return int((median * area / 1000).quantize(Decimal(1), ROUND_HALF_UP)) * 1000
+    with localcontext(prec=50):
+        return int((median * area / 1000).quantize(Decimal(1), ROUND_HALF_UP)) * 1000
 
 
 def benchmark(panel, district, area, quarter) -> dict:
