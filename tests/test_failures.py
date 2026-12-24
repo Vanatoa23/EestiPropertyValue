@@ -1,10 +1,12 @@
 """Failures that must stay private, complete and clean."""
 
+import datetime
 import http.server
 import json
 import pathlib
 import tempfile
 import threading
+import traceback
 import unittest
 from decimal import Decimal
 from unittest import mock
@@ -43,7 +45,9 @@ class MaskedValues(unittest.TestCase):
                 source.parse_response(json.dumps([{**make_row(), **change}]).encode(), make_params())
 
     def test_zero_total_without_bands_means_missing(self):
-        observations = source.parse_response(json.dumps([make_row(label="KOKKU", arv=0)]).encode(), make_params())
+        row = make_row(label="KOKKU", arv=0)
+        row["yhikuHindMed"] = "999.99"
+        observations = source.parse_response(json.dumps([row]).encode(), make_params())
         self.assertEqual({item.status for item in observations}, {"missing"})
 
     def test_total_row_needs_only_its_count(self):
@@ -61,7 +65,7 @@ class ObservationRules(unittest.TestCase):
                        {"sd": Decimal(-1)}, {"median": Decimal("NaN")}, {"mean": Decimal("Infinity")}):
             with self.subTest(change), self.assertRaises(DataError):
                 Observation("0482", BANDS[0], QUARTERS[0], "available", **{**good, **change})
-        for status, count in (("no_transactions", 3), ("suppressed", -1)):
+        for status, count in (("no_transactions", 3), ("suppressed", -1), ("suppressed", 0)):
             with self.subTest(status), self.assertRaises(DataError):
                 Observation("0482", BANDS[0], QUARTERS[0], status, count, None, None, None)
 
@@ -144,6 +148,21 @@ class Download(unittest.TestCase):
 
     def test_partial_answer_is_refused(self):
         self.failed_extract("/partial")
+
+    def test_server_text_is_not_kept_in_the_error(self):
+        def fetch(url):
+            raise OSError("SERVER TEXT 98765.43")
+        with self.assertRaises(DataError) as caught:
+            source.extract(self.root / "snapshot", fetch=fetch)
+        self.assertNotIn("98765", "".join(traceback.format_exception(caught.exception)))
+
+    def test_clock_set_back_during_extraction(self):
+        example = synthetic.write_synthetic(self.root / "example")
+        answers = iter([(example / f"response-{number}.json").read_bytes() for number in (1, 2, 3)])
+        noon = datetime.datetime(2026, 1, 1, 12, tzinfo=datetime.timezone.utc)
+        clock = iter([noon, noon - datetime.timedelta(minutes=5)])
+        written = source.extract(self.root / "snapshot", lambda url: next(answers), lambda: next(clock), lambda seconds: None)
+        self.assertEqual(len(snapshot.load(written).observations), 1280)
 
     def test_answers_without_any_price_are_refused(self):
         with self.assertRaisesRegex(DataError, "no published price"):

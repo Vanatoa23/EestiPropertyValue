@@ -118,7 +118,7 @@ class Observation:
                 raise DataError("a missing observation must have count None")
         elif not isinstance(self.count, int) or isinstance(self.count, bool):
             raise DataError("count must be an int unless the status is missing")
-        if self.count is not None and self.count < 0 or self.status == "no_transactions" and self.count != 0:
+        if self.status == "suppressed" and self.count < 1 or self.status == "no_transactions" and self.count != 0:
             raise DataError("count does not fit the status")
         if self.status == "available":
             for name in ("median", "mean", "sd"):
