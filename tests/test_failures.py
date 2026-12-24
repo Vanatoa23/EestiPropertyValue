@@ -2,8 +2,10 @@
 
 import datetime
 import http.server
+import io
 import json
 import pathlib
+import sys
 import tempfile
 import threading
 import traceback
@@ -12,6 +14,7 @@ from decimal import Decimal, localcontext
 from unittest import mock
 
 from eesti_property_value import snapshot, source, synthetic
+from eesti_property_value.__main__ import main
 from eesti_property_value.benchmark import illustrate
 from eesti_property_value.contracts import BANDS, QUARTERS, DataError, InputError, Observation, Quarter, band_for_area
 from tests.test_source import base_rows, make_params, make_row
@@ -50,6 +53,12 @@ class MaskedValues(unittest.TestCase):
         row["yhikuHindMed"] = "999.99"
         observations = source.parse_response(json.dumps([row]).encode(), make_params())
         self.assertEqual({item.status for item in observations}, {"missing"})
+
+    def test_price_ceiling_covers_the_total_row(self):
+        rows = base_rows()
+        rows[-1]["yhikuHindMaks"] = "1000000.00"
+        with self.assertRaisesRegex(DataError, "must be below"):
+            source.parse_response(json.dumps(rows).encode(), make_params())
 
     def test_total_row_needs_only_its_count(self):
         rows = base_rows()
@@ -118,7 +127,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
         else:
             self.send_response(206 if self.path.startswith("/partial") else 200)
-            self.send_header("Content-Length", {"/short": "500", "/huge": str(2**63)}.get(self.path.split("?")[0], "2"))
+            self.send_header("Content-Length", {"/short": "500", "/huge": str(2**63), "/two-lengths": "2, 502"}.get(self.path.split("?")[0], "2"))
             self.end_headers()
             self.wfile.write(b"[]")
 
@@ -182,8 +191,25 @@ class Download(unittest.TestCase):
     def test_absurd_length_is_a_data_error(self):
         self.failed_extract("/huge")
 
+    def test_conflicting_lengths_are_refused(self):
+        self.failed_extract("/two-lengths")
+
     def test_truncated_answer_is_a_data_error(self):
         self.failed_extract("/short")
+
+
+class NoConsole(unittest.TestCase):
+    def test_missing_output_stream_gives_one_line(self):
+        errors = io.TextIOWrapper(io.BytesIO())
+        with mock.patch("sys.stdout", None), mock.patch("sys.stderr", errors):
+            self.assertEqual(main(["--help"]), 3)
+        errors.flush()
+        self.assertEqual(len(errors.buffer.getvalue().splitlines()), 1)
+
+    def test_missing_streams_do_not_crash(self):
+        with mock.patch("sys.stdout", None), mock.patch("sys.stderr", None):
+            self.assertEqual(main(["--help"]), 3)
+            sys.stderr.close()
 
 
 class FailedWrite(unittest.TestCase):

@@ -118,6 +118,11 @@ def _flush_output():
 
 
 def main(argv=None) -> int:
+    if sys.stderr is None:  # started without a console
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    if sys.stdout is None:
+        print("Data problem: There is nowhere to write the output.", file=sys.stderr)
+        return 3
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:

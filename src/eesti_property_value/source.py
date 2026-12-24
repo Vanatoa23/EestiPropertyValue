@@ -124,6 +124,8 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if key in segments:
             raise DataError(f"duplicate segment for {key}")
         segments[key] = row
+        if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
+            raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
         if label == "KOKKU":
             continue  # the total row serves only the count check below
         arv = row["arv"]
@@ -139,8 +141,6 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
                 raise DataError("an unmasked row with transactions must carry median, mean and sd")
             if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
                 raise DataError("median and mean must be positive")
-            if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
-                raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
 
     for district in districts:
         for period in periods:
@@ -192,7 +192,11 @@ def _download(url: str) -> bytes:
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as response:
         if response.status != 200:
             raise DataError(f"The source answered with HTTP status {response.status} instead of 200.")
-        return response.read()
+        body = response.read()
+        lengths = response.headers.get_all("Content-Length", [])
+        if lengths and lengths != [str(len(body))]:
+            raise DataError("The answer does not have the one length that the source announced.")
+        return body
 
 
 def extract(out_dir, fetch=_download, now=lambda: datetime.now(timezone.utc), sleep=time.sleep):
