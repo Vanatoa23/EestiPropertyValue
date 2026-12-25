@@ -54,9 +54,16 @@ def _benchmark_text(result) -> str:
 
 
 def _quality_text(report) -> str:
-    lines = [f"Snapshot is valid: {estonian(report['segments'])} of {estonian(report['expected_segments'])} expected segments accounted for."]
-    for title, key in (("Status", "by_status"), ("Evidence", "by_tier")):
-        lines.append(f"{title}: " + ", ".join(f"{name} {estonian(count)}" for name, count in report[key].items()))
+    status = report["by_status"]
+    lines = [
+        "Snapshot accepted: the stored files match the manifest and the expected format.",
+        f"Cells: {estonian(report['expected_segments'])} expected; {estonian(status['available'])} with a price, "
+        f"{estonian(status['suppressed'])} masked, {estonian(status['no_transactions'])} without sales, "
+        f"{estonian(status['missing'])} missing.",
+        "A missing cell has no row in the stored responses. The program cannot tell why.",
+        report["population"],
+        "Evidence: " + ", ".join(f"{name} {estonian(count)}" for name, count in report["by_tier"].items()),
+    ]
     for title, key in (("district", "by_district"), ("size band", "by_band"), ("year", "by_year")):
         lines.append(f"Segments with a price, by {title}:")
         lines += [f"  {name}: {estonian(item['available'])} of {estonian(item['expected'])}" for name, item in report[key].items()]
@@ -71,7 +78,8 @@ def _quality_text(report) -> str:
 def _result(result, as_json, render) -> str:
     if as_json:
         return json.dumps(result, ensure_ascii=False, indent=2)
-    return f"{SYNTHETIC_NOTE}\n{render(result)}" if result["synthetic"] else render(result)
+    head = f"{SYNTHETIC_NOTE}\n{result['origin']}" if result["synthetic"] else result["origin"]
+    return f"{head}\n{render(result)}"
 
 
 class _GivenOnce(argparse.Action):

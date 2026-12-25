@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from .benchmark import tier
+from .benchmark import ORIGIN, POPULATION, tier
 from .contracts import BANDS, DISTRICTS, QUARTERS, STATUSES
 
 TIERS = ("descriptive", "limited", "sparse", "withheld")
@@ -30,6 +30,8 @@ def quality_report(panel) -> dict:
         "by_year": coverage(sorted({quarter.year for quarter in QUARTERS}), lambda item: item.quarter.year),
         "districts_without_support": [name for code, name in DISTRICTS.items() if code not in supported],
         "synthetic": panel.manifest["synthetic"],
+        "origin": ORIGIN[panel.manifest["synthetic"]],
+        "population": POPULATION,
         "attribution": panel.manifest["attribution"],
         "extracted_from_utc": panel.manifest["extracted_from_utc"],
         "extracted_to_utc": panel.manifest["extracted_to_utc"],

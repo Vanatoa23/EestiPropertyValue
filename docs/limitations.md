@@ -13,17 +13,20 @@
 - **Nominal prices.** Inflation is not removed.
 - **No download.** This version reads an existing snapshot and cannot create one from the official source. If the
   source changes its format, a newer snapshot is refused instead of guessed at.
-- **What the hashes show.** They reveal damage and later changes to the stored responses while the manifest is
-  unchanged. A changed manifest shows only by comparison with a `snapshot_sha256` noted earlier. They do not prove
-  origin: whoever rewrites both the responses and the manifest gets a consistent snapshot, but with another snapshot
-  SHA-256.
+- **What the hashes show.** The SHA-256 values are calculated when the snapshot is made, so a change made before they
+  were calculated cannot be detected. After that, they reveal damage and later changes to the stored responses while
+  the manifest is unchanged. A changed manifest shows only by comparison with a `snapshot_sha256` noted earlier. They do
+  not prove origin: origin (official or invented), report, transaction type and trimming are read from the manifest and
+  cannot be checked by the program. Whoever rewrites both the responses and the manifest gets a consistent snapshot,
+  but with another snapshot SHA-256.
 - **What hosted checks show.** They run on invented data. Agreement with official figures was checked privately,
   because the rows may not be republished without a licence. It shows correct copying, not a value of a home.
 - **Results page.** The page has been checked with automated tests in one browser family, Chrome, with invented
   data. A screen reader, other browsers and a physical phone have not been tried.
 - **Not covered.** Houses, land, places outside Tallinn, asking prices, utilities, transport and amenities.
 - **Extraction time.** `extracted_from_utc` and `extracted_to_utc` say when the data was taken, not that the same
-  figures were available at any earlier date.
+  figures were available at any earlier date. Official data extracted on or before the last day of its latest quarter
+  with data is refused.
 - **What can be repeated here.** With this public repository alone, everything on the invented example
   `examples/synthetic` can be repeated. No official figure can be repeated: this version cannot create a snapshot
   and the official data is not supplied.

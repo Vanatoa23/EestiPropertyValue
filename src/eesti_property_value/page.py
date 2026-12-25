@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from .benchmark import LIMITS, MESSAGES, NOTE, POPULATION, _two_decimals, tier
+from .benchmark import LIMITS, MESSAGES, NOTE, ORIGIN, POPULATION, _two_decimals, tier
 from .contracts import BANDS, DISTRICTS, QUARTERS, DataError
 from .source import ENDPOINT
 
@@ -92,10 +92,12 @@ def render(panel) -> str:
     style = _read("page.css")
     script = _read("logic.js") + "\n" + _read("app.js")
     synthetic = panel.manifest["synthetic"]
+    origin = f'<p id="origin" class="origin">{ORIGIN[synthetic]}</p>'
+    banner = "\n".join(part for part in (BANNER if synthetic else "", origin) if part)
     values = {
         "POLICY": (f"default-src 'none'; style-src 'sha256-{_digest(style)}'; "
                    f"script-src 'sha256-{_digest(script)}'; base-uri 'none'; form-action 'none'"),
-        "BANNER": BANNER if synthetic else "",
+        "BANNER": banner,
         "TITLE": ("Invented data: " if synthetic else "") + TITLE,
         "STYLE": style,
         "DATA": _json(panel),
