@@ -1,7 +1,9 @@
 """Fetch one twelve-month window from the official source with a single request and store it as a snapshot."""
 
+import errno
 import os
 import shutil
+import sys
 import tempfile
 import time
 from contextlib import contextmanager
@@ -20,6 +22,7 @@ HEADERS = {
     "User-Agent": "statistics-snapshot/1",
 }
 _CHUNK = 64 * 1024
+_AT_FDCWD, _RENAME_NOREPLACE = -100, 1  # Linux: relative to the current directory; never replace
 
 
 @contextmanager
@@ -91,6 +94,36 @@ def _check_target(target: Path) -> None:
         raise InputError("OUT_PARENT: the directory above the output directory does not exist.")
 
 
+def _exclusive_rename():
+    """Return the function that renames a directory in one step and fails if anything already has the new name.
+
+    A plain rename is no substitute outside Windows: POSIX lets it replace an empty directory, and a check before it
+    leaves a gap. A system without a suitable operation is refused, so this is called before the request.
+    """
+    if sys.platform == "win32":
+        return os.rename  # Windows refuses every existing name, links included
+    if sys.platform == "linux":
+        import ctypes
+
+        try:
+            renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
+        except (OSError, AttributeError):
+            pass  # the C library is too old
+        else:
+            renameat2.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+            renameat2.restype = ctypes.c_int
+
+            def rename(source, target):
+                names = os.fsencode(source), os.fsencode(target)
+                if any(b"\0" in name for name in names):
+                    raise OSError(errno.EINVAL, "null byte in a name")  # C would silently use the part before it
+                if renameat2(_AT_FDCWD, names[0], _AT_FDCWD, names[1], _RENAME_NOREPLACE) != 0:
+                    raise OSError(ctypes.get_errno(), "renameat2 failed")
+
+            return rename
+    raise DataError("WRITE_FAILED: this system cannot store a snapshot without the risk of replacing something.")
+
+
 def _request(end, transport) -> bytes:
     """Return the accepted body of the one request for this window."""
     url = f"{ENDPOINT}?{urlencode(window.request_params(end))}"
@@ -105,16 +138,16 @@ def _request(end, transport) -> bytes:
     return body
 
 
-def _store(target: Path, files) -> window.Window:
-    """Write the files next to the target, validate them there and rename the directory into place."""
+def _store(target: Path, files, rename) -> window.Window:
+    """Write the files next to the target, validate them there and give the directory its final name."""
     staging = None
     try:
         staging = Path(tempfile.mkdtemp(prefix=".epv-fetch-", dir=target.parent))
         for name, raw in files.items():
             (staging / name).write_bytes(raw)
         snapshot = window.load(staging)
-        _check_target(target)  # again, because the request took time
-        os.rename(staging, target)
+        _check_target(target)  # again, because the request took time; gives the clearer refusal
+        rename(staging, target)  # decides alone whether the name is still free
         staging = None
         return snapshot
     except OSError as error:
@@ -133,6 +166,7 @@ def fetch(end, out, *, transport=None, now=None) -> window.Window:
         raise InputError("END_UNFINISHED: the last month is not over yet in UTC.")
     target = Path(out)
     _check_target(target)
+    rename = _exclusive_rename()
     started = _stamp(now())
     body = _request(end, transport)
     finished = _stamp(now())
@@ -143,7 +177,7 @@ def fetch(end, out, *, transport=None, now=None) -> window.Window:
     return _store(target, {
         window.MANIFEST_FILE: window.build_manifest(end, body, started, finished),
         window.RESPONSE_FILE: body,
-    })
+    }, rename)
 
 
 def _stamp(moment) -> str:

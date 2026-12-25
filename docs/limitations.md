@@ -14,6 +14,10 @@
 - **One kind of download.** `fetch` stores one window of twelve months. This version cannot create a quarterly snapshot
   from the official source. If the source changes its format, its answer is refused instead of guessed at. The tests use
   invented answers, so they do not show that the live source still sends this format.
+- **`fetch` runs on Windows and Linux only.** Elsewhere, macOS included, it refuses before the request, because it knows
+  no rename there that never replaces an existing entry. Some file systems on Linux do not support that rename. This
+  shows only after the request: `fetch` ends with `WRITE_FAILED` and stores nothing. The other commands have no such
+  limit.
 - **Asking prices next to a median.** `screen` compares an asking price with a group of completed sales. It ignores
   condition, floor and building, does not adjust for market movement and cannot see sales registered late. A ratio below
   1 does not prove that a listing is underpriced. The standard deviation describes the group, not the error of a

@@ -1,5 +1,7 @@
 """Rules of the window snapshot, the single request and the listings file. All data is invented, no connection is live."""
 
+import ctypes
+import errno
 import http.client
 import io
 import json
@@ -160,6 +162,11 @@ class Loader(Case):
             rows[6].update(change)
             with self.subTest(change):
                 self.assertNotIn("98765", self.invalid(self.snapshot(raw=frozen.encode(rows))))
+        for label in (BANDS[2].label, "KOKKU"):  # the counts still add up to the total
+            rows = frozen.make_rows()
+            rows.append(dict(next(row for row in rows if row["nimi"] == label)))
+            with self.subTest(duplicate=label):
+                self.assertIn("same segment", self.invalid(self.snapshot(raw=frozen.encode(rows))))
         rows = frozen.make_rows()
         rows[0]["yhikuHindMin"] = "1000000.00"
         self.invalid(self.snapshot(raw=frozen.encode(rows)))
@@ -256,27 +263,162 @@ class Fetch(Case):
         self.assertEqual([path.name for path in self.root.rglob("*")], ["out", "theirs"])
 
     def test_a_directory_made_at_the_last_moment_survives(self):
-        out, rename = self.root / "out", os.rename
+        out, rename = self.root / "out", fetch._exclusive_rename()
 
         def late(source, target):
             out.mkdir()
             (out / "theirs").touch()
             rename(source, target)
 
-        with mock.patch.object(os, "rename", late):
+        with mock.patch.object(fetch, "_exclusive_rename", return_value=late):
             self.fails(DataError, "WRITE_FAILED")
         self.assertEqual([path.name for path in self.root.rglob("*")], ["out", "theirs"])
 
     def test_every_failure_while_storing_leaves_nothing(self):
-        for target, name in ((fetch.tempfile, "mkdtemp"), (Path, "write_bytes"), (os, "rename")):
-            with self.subTest(name), mock.patch.object(target, name, side_effect=OSError(28, "98765")):
+        full = OSError(28, "98765")
+        for target, name, failure in (
+                (fetch.tempfile, "mkdtemp", {"side_effect": full}), (Path, "write_bytes", {"side_effect": full}),
+                (fetch, "_exclusive_rename", {"return_value": mock.Mock(side_effect=full)})):
+            with self.subTest(name), mock.patch.object(target, name, **failure):
                 self.fails(DataError, "WRITE_FAILED")
                 self.empty()
-        with mock.patch.object(os, "rename", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+        stopped = mock.Mock(side_effect=KeyboardInterrupt)
+        with (mock.patch.object(fetch, "_exclusive_rename", return_value=stopped),
+              self.assertRaises(KeyboardInterrupt)):
             self.fetch()
         self.empty()
         backwards = iter([DECEMBER, DECEMBER, DECEMBER - timedelta(seconds=1)])
         self.fails(DataError, "SNAPSHOT_INVALID", now=lambda: next(backwards))
+        self.empty()
+
+    # The last step gives the snapshot its name and never replaces what has that name already.
+
+    def tree(self):
+        """Describe every entry below the root, except the directory that fetch is still filling."""
+        entries = {}
+        for path in sorted(self.root.rglob("*")):
+            name = path.relative_to(self.root)
+            if not name.parts[0].startswith(".epv-fetch-"):
+                state = path.lstat()
+                entries[str(name)] = (state.st_mode, state.st_dev, state.st_ino, state.st_mtime_ns,
+                                      os.readlink(path) if path.is_symlink() else None,
+                                      path.read_bytes() if path.is_file() else None)
+        return entries
+
+    def links_work(self):
+        link = self.root / "probe"
+        try:
+            link.symlink_to(self.root / "nowhere", target_is_directory=True)
+        except OSError as error:
+            if getattr(error, "winerror", None) != 1314:  # Windows: the account has no right to make links
+                raise
+            return False
+        link.unlink()
+        return True
+
+    def survives(self, make):
+        """Run the real operation of this system directly after someone else has taken the name."""
+        out, rename, before = self.root / "out", fetch._exclusive_rename(), []
+
+        def late(source, target):
+            self.assertEqual(sorted(path.name for path in source.iterdir()), ["manifest.json", "response-1.json"])
+            make(out)
+            before.append(self.tree())
+            rename(source, target)
+
+        with mock.patch.object(fetch, "_exclusive_rename", return_value=late):
+            self.fails(DataError, "WRITE_FAILED")
+        self.assertEqual([self.tree()], before)
+        self.assertIn("out", before[0])
+        self.assertEqual([path.name for path in self.root.iterdir() if path.name.startswith(".epv-fetch-")], [])
+
+    def test_a_file_survives(self):
+        self.survives(lambda out: out.write_bytes(b"theirs"))
+
+    def test_an_empty_file_survives(self):
+        self.survives(Path.touch)
+
+    def test_an_empty_directory_survives(self):
+        self.survives(Path.mkdir)
+
+    def test_a_filled_directory_survives(self):
+        def make(out):
+            out.mkdir()
+            (out / "manifest.json").write_bytes(b"theirs")
+
+        self.survives(make)
+
+    def link_survives(self, name):
+        if not self.links_work():
+            self.skipTest("this account cannot make links")
+        (self.root / "empty").mkdir()
+        (self.root / "filled").mkdir()
+        (self.root / "filled" / "theirs").write_bytes(b"theirs")
+        self.survives(lambda out: out.symlink_to(self.root / name, target_is_directory=True))
+        self.assertEqual(os.path.exists(self.root / "out"), name != "nowhere")
+
+    def test_a_link_to_an_empty_directory_survives(self):
+        self.link_survives("empty")
+
+    def test_a_link_to_a_filled_directory_survives(self):
+        self.link_survives("filled")
+
+    def test_a_link_to_nowhere_survives(self):
+        self.link_survives("nowhere")
+
+    def library(self, answer):
+        """Stand in for the C library of Linux. Its one function gives this answer."""
+        return mock.patch.object(ctypes, "CDLL", return_value=mock.Mock(spec=["renameat2"], renameat2=answer))
+
+    def no_other_rename(self):
+        other = mock.Mock(side_effect=AssertionError("another way of renaming was tried"))
+        return mock.patch.multiple(os, rename=other, replace=other, renames=other, link=other)
+
+    def test_a_failure_on_linux_is_final(self):
+        for number in (errno.EEXIST, errno.EINVAL, errno.ENOSYS, errno.EPERM, errno.EXDEV, 0):
+            def answer(*_, number=number):
+                ctypes.set_errno(number)
+                return -1
+
+            renameat2 = mock.Mock(side_effect=answer)
+            with (self.subTest(number), mock.patch.object(sys, "platform", "linux"), self.library(renameat2) as library,
+                  self.no_other_rename()):
+                with self.assertRaisesRegex(DataError, "^WRITE_FAILED: ") as caught:
+                    self.fetch()
+                self.assertEqual(caught.exception.__cause__.errno, number)
+                self.empty()
+                library.assert_called_once_with(None, use_errno=True)
+                (at, source, to, target, flags), = (call.args for call in renameat2.call_args_list)
+                self.assertEqual((at, to, target, flags), (-100, -100, os.fsencode(self.root / "out"), 1))
+                self.assertTrue(source.startswith(os.fsencode(self.root / ".epv-fetch-")))
+                self.assertEqual((renameat2.argtypes, renameat2.restype), (
+                    (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint), ctypes.c_int))
+
+    def test_a_failure_on_windows_is_final(self):
+        for number in (errno.EEXIST, errno.EINVAL, errno.ENOSYS, errno.EPERM):
+            rename = mock.Mock(side_effect=OSError(number, "98765"))
+            with (self.subTest(number), mock.patch.object(sys, "platform", "win32"), self.no_other_rename(),
+                  mock.patch.object(os, "rename", rename)):
+                self.fails(DataError, "WRITE_FAILED")
+                self.assertEqual(rename.call_count, 1)
+                self.empty()
+
+    def test_an_unsupported_system_is_refused_before_the_request(self):
+        never = mock.Mock(side_effect=AssertionError("a request was made"))
+        systems = [(name, {}) for name in ("darwin", "freebsd14", "cygwin", "android")]
+        systems += [("linux", {"return_value": mock.Mock(spec=[])}), ("linux", {"side_effect": OSError("98765")})]
+        for name, library in systems:
+            with (self.subTest(name, **library), mock.patch.object(sys, "platform", name),
+                  mock.patch.object(ctypes, "CDLL", **library), self.no_other_rename(),
+                  mock.patch.object(fetch, "https_get", never)):
+                self.refused(frozen.cli("fetch", "--end", "2025-12", "--out", self.root / "out"), 3, "WRITE_FAILED")
+                self.empty()
+                self.fails(InputError, "OUT_EXISTS", never, out=self.root)
+        never.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "linux", "C strings are used on Linux only")
+    def test_a_name_is_never_cut_at_a_null_byte(self):
+        self.fails(DataError, "WRITE_FAILED", out=f"{self.root / 'out'}\0more")
         self.empty()
 
 
@@ -371,6 +513,13 @@ class HttpsGet(unittest.TestCase):
         self.assertEqual(self.get(head, *[b" "] * 28)[2], b" " * 28)  # 30 reads with the end, so 30 seconds
         self.refused("TIMEOUT", head, *[b" "] * 29)
         self.refused("TIMEOUT", head[:-2], b"\r\n", timeout=1)
+
+    def test_late_headers_are_refused_before_the_body_is_read(self):
+        for status in (b"200 OK", b"302 Found", b"404 Not Found", b"500 Internal Server Error"):
+            head = b"HTTP/1.1 " + status + b"\r\nContent-Length: 9\r\n"
+            with self.subTest(status):
+                self.assertEqual(self.get(head, b"\r\n", b"[1, 2, 3]", timeout=3)[0], int(status[:3]))
+                self.refused("TIMEOUT", head, b"\r\n", ConnectionResetError("the body was read"), timeout=1)
 
 
 class Listings(Case):

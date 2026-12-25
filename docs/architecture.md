@@ -108,10 +108,16 @@ checked before the response is read as JSON.
 `fetch` sends one GET request over HTTPS with the default certificate checks. It follows no redirect, repeats nothing and
 uses no proxy, cookie or credential. The limit of 30 seconds applies to each socket operation, and the total time is
 checked after the headers and after each part of the body. The files are written into a temporary directory beside the
-target, loaded from there with all checks and then renamed. A failure removes the temporary directory and leaves the
-target absent. The target is checked again directly before the rename. If someone creates it between these two steps,
-the rename fails unless it is an empty directory, which POSIX systems replace. If only the receipt cannot be printed,
-the exit code is 3 and the complete snapshot stays. Nothing is promised about a power failure.
+target, loaded from there with all checks and then renamed. A failure removes the temporary directory and nothing else.
+
+The rename never replaces anything that already has the name of the target: no file, no directory, empty or not, and no
+link, even one that leads nowhere. The operating system checks the name and renames in one step, so an entry that
+someone creates at the last moment stays as it is and `fetch` ends with `WRITE_FAILED`. Windows does this with its
+ordinary rename, Linux with `renameat2` and `RENAME_NOREPLACE`. Every other system, macOS included, is refused with
+`WRITE_FAILED` before the request, as is a Linux C library without this function. No other way of renaming is tried.
+
+If only the receipt cannot be printed, the exit code is 3 and the complete snapshot stays. Nothing is promised about a
+power failure, or about someone who changes the temporary directory itself.
 
 ## Listings file
 
@@ -121,7 +127,7 @@ Row numbers count CSV records, the header is row 1, and blank lines count but ar
 
 | Field | Accepted |
 |---|---|
-| `label` | 1 to 100 characters after trimming, without control, format or unassigned characters; may repeat |
+| `label` | 1 to 100 characters after trimming, without control, format, surrogate, private-use or unassigned characters and without line or paragraph separators; may repeat |
 | `district` | Name or code, as in `benchmark` |
 | `area_m2` | 10 to 249,99 with at most two decimals. A decimal comma needs double quotes in a file with commas |
 | `price_eur` | Whole euros from 1000 to 100000000, digits only |
