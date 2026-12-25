@@ -55,6 +55,16 @@ class Page(unittest.TestCase):
     def test_the_command_succeeds(self):
         self.assertEqual((self.returncode, self.output != b""), (0, True))
 
+    def test_origin_line_directly_before_the_header(self):
+        origin = '<p id="origin" class="origin">Declared in the manifest, not checked: invented data.</p>'
+        self.assertIn("\n" + origin + "\n<header>", self.document)
+        _, data = data_block(self.document)
+        self.assertEqual(data["population"], POPULATION)
+        real = replace(self.panel, manifest={**self.panel.manifest, "synthetic": False})
+        document = page.render(real)
+        origin = '<p id="origin" class="origin">Declared in the manifest, not checked: official data.</p>'
+        self.assertIn("\n" + origin + "\n<header>", document)
+
     def test_output_is_ascii_lf_bytes_with_one_final_newline(self):
         self.assertEqual(self.output, self.document.encode("ascii"))
         self.assertTrue(self.output.isascii())

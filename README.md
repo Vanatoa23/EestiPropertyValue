@@ -29,10 +29,11 @@ python -m eesti_property_value benchmark --snapshot examples/synthetic --distric
 python -m eesti_property_value page --snapshot examples/synthetic > tallinn.html
 ```
 
-`examples/synthetic` holds **invented numbers**, and every text result says so in its first line; on the page it is a
-banner at the top. Add `--json` for machine-readable output; it belongs to `validate` and `benchmark` only. The
-program reads any snapshot in the [documented format](docs/architecture.md#snapshot), but this version cannot create
-one from the official source.
+`examples/synthetic` holds **invented numbers**, and every text result names the origin on its own line: line two,
+after the synthetic-data warning, for invented data, line one for official data. On the page the origin line stands
+above the heading, after the banner when there is one. Add `--json` for machine-readable output; it belongs to
+`validate` and `benchmark` only. The program reads any snapshot in the
+[documented format](docs/architecture.md#snapshot), but this version cannot create one from the official source.
 
 Open `tallinn.html` in a browser. Use a new file name, because the shell empties an existing file even when the
 command fails. The exit code is the one in the table below. The page made from the example shows invented numbers
@@ -42,7 +43,7 @@ only.
 |---|---|
 | 0 | Result shown, also when the result is that no price can be shown |
 | 2 | The district, area, quarter or command is not usable |
-| 3 | The snapshot is missing, damaged or not in the expected form, or the output could not be written |
+| 3 | The snapshot is missing, damaged or not in the expected form, official data was extracted before the end of its latest quarter with data, or the output could not be written |
 
 ## Documents
 

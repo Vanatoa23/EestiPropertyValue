@@ -121,4 +121,12 @@ def load(directory: Path) -> Panel:
     if len(segments) != SEGMENT_COUNT or len(observations) != SEGMENT_COUNT:
         raise DataError(f"snapshot must contain exactly {SEGMENT_COUNT} unique segments, got {len(segments)}")
     require_prices(observations)
+    if not manifest["synthetic"]:
+        latest = max(obs.quarter for obs in observations if obs.status != "missing")
+        extracted = datetime.strptime(manifest["extracted_from_utc"], "%Y-%m-%dT%H:%M:%SZ").date()
+        if extracted <= latest.last_day:
+            raise DataError(
+                f"the manifest says official data was extracted on {extracted:%Y-%m-%d}, before the end of "
+                f"{latest}, the latest quarter with data"
+            )
     return Panel(manifest, tuple(observations), sha256)

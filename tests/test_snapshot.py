@@ -157,5 +157,35 @@ class TestCorruption(SnapshotCase):
             load(case)
 
 
+class TestOfficialExtraction(SnapshotCase):
+    def save_official(self, extracted_from, drop_last_quarter=False):
+        self.cases += 1
+        files = synthetic.files()
+        responses = [files[f"response-{number}.json"] for number in (1, 2, 3)]
+        if drop_last_quarter:
+            rows = [row for row in json.loads(responses[2]) if row["periood"] != QUARTERS[-1].source_period]
+            responses[2] = json.dumps(rows, separators=(",", ":")).encode()
+        content = synthetic.pack(responses, synthetic=False, extracted_from_utc=extracted_from,
+                                 extracted_to_utc="2026-06-30T00:00:00Z")
+        return synthetic.save(self.tmp / f"official{self.cases}", content)
+
+    def test_the_boundary_of_the_latest_quarter_with_data(self):
+        with self.assertRaises(DataError) as caught:
+            load(self.save_official("2025-12-31T23:59:59Z"))
+        self.assertEqual(str(caught.exception), "the manifest says official data was extracted on 2025-12-31, "
+                                                 "before the end of 2025Q4, the latest quarter with data")
+        self.assertFalse(load(self.save_official("2026-01-01T00:00:00Z")).manifest["synthetic"])
+
+    def test_the_boundary_when_the_last_quarter_has_no_data(self):
+        with self.assertRaises(DataError) as caught:
+            load(self.save_official("2025-09-30T23:59:59Z", drop_last_quarter=True))
+        self.assertEqual(str(caught.exception), "the manifest says official data was extracted on 2025-09-30, "
+                                                 "before the end of 2025Q3, the latest quarter with data")
+        load(self.save_official("2025-10-01T00:00:00Z", drop_last_quarter=True))
+
+    def test_invented_data_is_never_refused_by_this_rule(self):
+        self.assertTrue(load(self.base).manifest["synthetic"])
+
+
 if __name__ == "__main__":
     unittest.main()

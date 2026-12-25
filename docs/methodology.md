@@ -3,7 +3,8 @@
 ## Population
 
 Apartment ownerships sold as dwellings through purchase-sale transactions, in Tallinn's eight districts, by calendar
-quarter from 2018 Q1 to 2025 Q4, with no trimming. Prices are nominal; inflation is not removed.
+quarter from 2018 Q1 to 2025 Q4, with no trimming. Prices are nominal; inflation is not removed. This population is
+read from the manifest; the program cannot check it.
 
 The source states that its separate price *index* excludes transactions between related parties and similar non-market
 sales. It makes no such statement for this report, so such sales may be included.

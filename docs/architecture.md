@@ -56,9 +56,9 @@ A directory with `manifest.json`, `response-1.json`, `response-2.json` and `resp
 | Manifest key | Content |
 |---|---|
 | `schema`, `adapter_version` | The integer 1 and the text `1` |
-| `synthetic` | `true` for invented data. Every text result then starts with a warning |
+| `synthetic` | `true` for invented data, `false` for official data; the origin is declared here, not checked |
 | `source`, `attribution` | Fixed texts naming the official source and its publisher |
-| `extracted_from_utc`, `extracted_to_utc` | When the data was taken, `YYYY-MM-DDTHH:MM:SSZ` |
+| `extracted_from_utc`, `extracted_to_utc` | When the data was taken, `YYYY-MM-DDTHH:MM:SSZ`. For official data the UTC calendar date of `extracted_from_utc` must be later than the last day of the latest quarter with data, otherwise the snapshot is refused |
 | `responses` | Three entries with `file`, `sha256` and `params`, the exact query: districts, quarters, no trimming |
 
 The three queries cover 2018 to 2020, 2021 to 2023, and 2024 to 2025. Each file is read once; its SHA-256 is checked
@@ -78,7 +78,8 @@ described in [limitations](limitations.md).
 `python -m eesti_property_value page --snapshot DIR` prints one complete HTML document to standard output. The
 document is ASCII only, so a shell that re-encodes text cannot damage it. Styles, script and data are inside the
 one document. A content policy with hashes forbids every network request. The page checks its data completely and
-shows either everything or one error message. In the browser the script only looks up, formats and multiplies for
+shows either everything or one error message. Directly before the heading, a static origin line states invented or
+official data as declared in the manifest. In the browser the script only looks up, formats and multiplies for
 the illustration.
 
 ## Coordinates

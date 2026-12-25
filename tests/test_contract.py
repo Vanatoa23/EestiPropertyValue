@@ -16,18 +16,25 @@ from tests.test_source import make_row
 
 EXAMPLE = str(ROOT / "examples" / "synthetic")
 LOOKUP_KEYS = {
-    "district", "band", "quarter", "status", "tier", "note", "population", "limits", "price_unit", "area_unit", "count",
-    "median", "mean", "sd", "message", "area", "illustration_eur", "attribution", "extracted", "snapshot_sha256", "synthetic",
+    "district", "band", "quarter", "status", "tier", "note", "origin", "population", "limits", "price_unit",
+    "area_unit", "count", "median", "mean", "sd", "message", "area", "illustration_eur", "attribution", "extracted",
+    "snapshot_sha256", "synthetic",
 }
 REPORT_KEYS = {
     "expected_segments", "segments", "by_status", "by_tier", "by_district", "by_band", "by_year",
-    "districts_without_support", "synthetic", "attribution", "extracted_from_utc", "extracted_to_utc", "snapshot_sha256",
-    "response_sha256",
+    "districts_without_support", "synthetic", "origin", "population", "attribution", "extracted_from_utc",
+    "extracted_to_utc", "snapshot_sha256", "response_sha256",
 }
 
 
 def lookup(district, area, quarter, *extra):
     return cli("benchmark", "--snapshot", EXAMPLE, "--district", district, "--area", area, "--quarter", quarter, *extra)
+
+
+def official_files(**changes):
+    files = synthetic.files()
+    responses = [files[f"response-{number}.json"] for number in (1, 2, 3)]
+    return synthetic.pack(responses, synthetic=False, **changes)
 
 
 class Results(unittest.TestCase):
@@ -60,7 +67,8 @@ class Results(unittest.TestCase):
 
     def test_text_names_where_the_figures_come_from(self):
         text = lookup("Kesklinn", "40,99", "2025Q4").stdout
-        for part in ("SYNTHETIC DATA", "https://statistika.kataster.ee/", "Maa- ja Ruumiamet", "2000-01-01T00:00:00Z",
+        for part in ("SYNTHETIC DATA", "Declared in the manifest, not checked: invented data.",
+                     "https://statistika.kataster.ee/", "Maa- ja Ruumiamet", "2000-01-01T00:00:00Z",
                      hashlib.sha256(Path(EXAMPLE, "manifest.json").read_bytes()).hexdigest(), "1\u00a0141,00 EUR/m²",
                      "47\u00a0000 EUR", "nominal", "corrects past data", "district boundaries"):
             self.assertIn(part, text)
@@ -77,12 +85,51 @@ class Results(unittest.TestCase):
             text = cli("validate", "--snapshot", str(path)).stdout
         line = next(line for line in text.splitlines() if line.startswith("Districts without"))
         self.assertTrue(line.startswith("Districts without a price based on 20 or more sales: Haabersti, Kristiine"), line)
-        self.assertIn("Snapshot is valid: 1\u00a0280 of 1\u00a0280", text)
+        self.assertIn("Snapshot accepted: the stored files match the manifest and the expected format.", text)
+        self.assertIn("Cells: 1\u00a0280 expected;", text)
+        self.assertIn("A missing cell has no row in the stored responses. The program cannot tell why.", text)
 
     def test_report_keys(self):
         report = json.loads(cli("validate", "--snapshot", EXAMPLE, "--json").stdout)
         self.assertEqual(set(report), REPORT_KEYS)
         self.assertEqual(list(report["response_sha256"]), ["response-1.json", "response-2.json", "response-3.json"])
+
+    def test_origin_and_population_exact_texts(self):
+        invented = "Declared in the manifest, not checked: invented data."
+        population = ("Declared in the manifest, not checked: apartment ownerships sold as dwellings, "
+                    "purchase-sale transactions only, no trimming. Prices are nominal.")
+        answer = json.loads(lookup("Kesklinn", "40,99", "2025Q4", "--json").stdout)
+        self.assertEqual((answer["origin"], answer["population"]), (invented, population))
+        report = json.loads(cli("validate", "--snapshot", EXAMPLE, "--json").stdout)
+        self.assertEqual((report["origin"], report["population"]), (invented, population))
+        text = lookup("Kesklinn", "40,99", "2025Q4").stdout
+        self.assertEqual(text.splitlines()[1], invented)
+        self.assertIn("\n" + population + "\n", text)
+        validation = cli("validate", "--snapshot", EXAMPLE).stdout
+        self.assertEqual(validation.splitlines()[1], invented)
+        self.assertIn("\n" + population + "\n", validation)
+
+    def test_validate_text_reports_cells(self):
+        lines = cli("validate", "--snapshot", EXAMPLE).stdout.splitlines()
+        self.assertEqual(lines[2], "Snapshot accepted: the stored files match the manifest and the expected format.")
+        self.assertEqual(lines[3], "Cells: 1\u00a0280 expected; 1\u00a0043 with a price, 116 masked, 116 without sales, 5 missing.")
+        self.assertEqual(lines[4], "A missing cell has no row in the stored responses. The program cannot tell why.")
+        self.assertNotIn("Snapshot is valid", "\n".join(lines))
+        self.assertFalse(any(line.startswith("Status:") for line in lines))
+
+    def test_official_data_puts_origin_on_the_first_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = synthetic.save(Path(directory) / "snapshot",
+                                  official_files(extracted_from_utc="2026-01-01T00:00:00Z",
+                                                 extracted_to_utc="2026-06-30T00:00:00Z"))
+            outputs = [
+                cli("validate", "--snapshot", str(path)).stdout,
+                cli("benchmark", "--snapshot", str(path), "--district", "Kesklinn", "--area", "40,99",
+                    "--quarter", "2025Q4").stdout,
+            ]
+        for text in outputs:
+            self.assertEqual(text.splitlines()[0], "Declared in the manifest, not checked: official data.")
+            self.assertNotIn("SYNTHETIC DATA", text)
 
 
 class Refusals(unittest.TestCase):
@@ -114,6 +161,25 @@ class Refusals(unittest.TestCase):
     def test_a_price_in_a_total_row_is_not_enough(self):
         rows = [make_row(arv=60, peidetud=True), make_row(label="KOKKU", arv=60)]
         self.refused(synthetic.pack([json.dumps(rows).encode(), b"[]", b"[]"]))
+
+    def test_official_data_extracted_before_the_latest_quarter_exits_3(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = synthetic.save(Path(directory) / "snapshot",
+                                  official_files(extracted_from_utc="2025-12-31T23:59:59Z",
+                                                 extracted_to_utc="2026-06-30T00:00:00Z"))
+            commands = (
+                ("validate", "--snapshot", str(path)),
+                ("benchmark", "--snapshot", str(path), "--district", "Kesklinn", "--area", "40,99",
+                 "--quarter", "2025Q4"),
+                ("page", "--snapshot", str(path)),
+            )
+            for command in commands:
+                with self.subTest(command=command[0]):
+                    result = cli(*command)
+                    self.assertEqual((result.returncode, result.stdout), (3, ""))
+                    self.assertEqual(result.stderr.splitlines(),
+                                     ["Data problem: the manifest says official data was extracted on 2025-12-31, "
+                                      "before the end of 2025Q4, the latest quarter with data"])
 
 
 if __name__ == "__main__":

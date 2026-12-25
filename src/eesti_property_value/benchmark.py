@@ -9,9 +9,13 @@ NOTE = (
     "This is a published statistic for a group of past sales, not a valuation of any apartment. "
     "The illustration only multiplies the median by the area."
 )
+ORIGIN = {
+    True: "Declared in the manifest, not checked: invented data.",
+    False: "Declared in the manifest, not checked: official data.",
+}
 POPULATION = (
-    "The query counts apartment ownerships sold as dwellings: purchase-sale transactions only, "
-    "no trimming, nominal prices."
+    "Declared in the manifest, not checked: apartment ownerships sold as dwellings, "
+    "purchase-sale transactions only, no trimming. Prices are nominal."
 )
 LIMITS = (
     "The source corrects past data, so these figures are as of the extraction time. "
@@ -80,6 +84,7 @@ def benchmark(panel, district, area, quarter) -> dict:
         "status": observation.status,
         "tier": shown,
         "note": NOTE,
+        "origin": ORIGIN[panel.manifest["synthetic"]],
         "population": POPULATION,
         "limits": LIMITS,
         "price_unit": "EUR/m2",
