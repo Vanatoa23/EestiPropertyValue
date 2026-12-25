@@ -3,9 +3,9 @@
 A separate command that looks up one parcel in the public land cadastre and puts an asking price next to the 2026
 assessed value of its land. It is **not a valuation**: it does not say what the land is worth on the market.
 
-This command uses the network. The offline statements in the [README](../README.md),
-[architecture](architecture.md) and [limitations](limitations.md) are about `python -m eesti_property_value`, which
-is unchanged.
+This command uses the network. The [README](../README.md) and the [architecture](architecture.md) say so next to their
+offline statements, which are about the commands of `python -m eesti_property_value` other than `fetch`. The
+[limitations](limitations.md) name what is not covered.
 
 ## Use
 
