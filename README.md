@@ -26,11 +26,17 @@ anything. From the repository root:
 export PYTHONPATH=src        # PowerShell: $env:PYTHONPATH = "src"
 python -m eesti_property_value validate --snapshot examples/synthetic
 python -m eesti_property_value benchmark --snapshot examples/synthetic --district Mustamäe --area 48,5 --quarter 2025Q4
+python -m eesti_property_value page --snapshot examples/synthetic > tallinn.html
 ```
 
-`examples/synthetic` holds **invented numbers**, and every text result says so in its first line. Add `--json` for
-machine-readable output. The program reads any snapshot in the [documented format](docs/architecture.md#snapshot),
-but this version cannot create one from the official source.
+`examples/synthetic` holds **invented numbers**, and every text result says so in its first line; on the page it is a
+banner at the top. Add `--json` for machine-readable output; it belongs to `validate` and `benchmark` only. The
+program reads any snapshot in the [documented format](docs/architecture.md#snapshot), but this version cannot create
+one from the official source.
+
+Open `tallinn.html` in a browser. Use a new file name, because the shell empties an existing file even when the
+command fails. The exit code is the one in the table below. The page made from the example shows invented numbers
+only.
 
 | Exit code | Meaning |
 |---|---|

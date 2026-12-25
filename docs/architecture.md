@@ -10,7 +10,7 @@ Snapshot directory: three raw responses + manifest
 Canonical observations (1280 cells, held in memory)
       |  benchmark: lookup and display rules, no modelling
       |  quality: coverage report
-Command line: text or JSON
+Command line: text, JSON or one HTML page
 ```
 
 | Module | Responsibility | May depend on |
@@ -20,9 +20,10 @@ Command line: text or JSON
 | `snapshot` | Manifest checks, hash verification, loading | `contracts`, `source` |
 | `benchmark` | Lookup of one group, evidence tiers, illustration | `contracts` |
 | `quality` | Coverage and provenance report | `contracts`, `benchmark` |
-| `__main__` | Commands `validate` and `benchmark`, text output, exit codes | all of the above |
+| `page` | Page: page.html, page.css, logic.js, app.js | `contracts`, `benchmark`, `source`, `snapshot` error types |
+| `__main__` | Commands `validate`, `benchmark` and `page`, text, JSON or page output, exit codes | all of the above |
 
-Not part of this version: creating a snapshot from the official source, and a results page.
+Not part of this version: creating a snapshot from the official source.
 
 ## Canonical aggregate observation
 
@@ -71,6 +72,14 @@ these files are kept privately, because this repository does not redistribute th
 described in [limitations](limitations.md).
 
 `examples/synthetic` is a snapshot with invented numbers made by the formula in `tests/synthetic.py`.
+
+## Results page
+
+`python -m eesti_property_value page --snapshot DIR` prints one complete HTML document to standard output. The
+document is ASCII only, so a shell that re-encodes text cannot damage it. Styles, script and data are inside the
+one document. A content policy with hashes forbids every network request. The page checks its data completely and
+shows either everything or one error message. In the browser the script only looks up, formats and multiplies for
+the illustration.
 
 ## Coordinates
 

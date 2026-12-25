@@ -14,7 +14,7 @@ The benchmark is the **published median EUR/m²** of one segment: district, size
 
 - A mean never stands in for a median.
 - Medians are never averaged. A median of medians is not a median of transactions.
-- Segments are never merged, widened or borrowed from to gain support. Other segments may be suggested by name.
+- Segments are never merged, widened or borrowed from to gain support. Other segments are shown only when the user selects them.
 - Missing quarters are not interpolated.
 
 ## Size bands

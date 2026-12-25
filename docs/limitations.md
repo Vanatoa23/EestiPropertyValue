@@ -19,6 +19,8 @@
   SHA-256.
 - **What hosted checks show.** They run on invented data. Agreement with official figures was checked privately,
   because the rows may not be republished without a licence. It shows correct copying, not a value of a home.
+- **Results page.** The page has been checked with automated tests in one browser family, Chrome, with invented
+  data. A screen reader, other browsers and a physical phone have not been tried.
 - **Not covered.** Houses, land, places outside Tallinn, asking prices, utilities, transport and amenities.
 - **Extraction time.** `extracted_from_utc` and `extracted_to_utc` say when the data was taken, not that the same
   figures were available at any earlier date.

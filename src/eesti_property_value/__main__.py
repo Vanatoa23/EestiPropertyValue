@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from . import snapshot
+from . import page, snapshot
 from .benchmark import benchmark, find_district, require_covered
 from .contracts import DataError, InputError, Quarter, parse_area
 from .quality import quality_report
@@ -109,6 +109,9 @@ def _parsers():
     lookup.add_argument("--district", required=True, action=_GivenOnce)
     lookup.add_argument("--area", required=True, action=_GivenOnce, help="square metres, for example 48,5")
     lookup.add_argument("--quarter", required=True, action=_GivenOnce, help="for example 2025Q4")
+    results = commands.add_parser("page", help="print a results page as one HTML document",
+                                 add_help=False, allow_abbrev=False)
+    results.add_argument("--snapshot", required=True, metavar="DIR", action=_GivenOnce)
     return parser, commands.choices
 
 
@@ -120,6 +123,8 @@ def run(argv) -> str:
     if len(argv) == 2 and argv[0] in commands and argv[1] == "--help":
         return commands[argv[0]].format_help().rstrip()
     arguments = parser.parse_args(argv)
+    if arguments.command == "page":
+        return page.render(snapshot.load(arguments.snapshot))
     if arguments.command == "validate":
         return _result(quality_report(snapshot.load(arguments.snapshot)), arguments.json, _quality_text)
     quarter = Quarter.parse(arguments.quarter)
@@ -128,11 +133,11 @@ def run(argv) -> str:
     return _result(benchmark(snapshot.load(arguments.snapshot), *query), arguments.json, _benchmark_text)
 
 
-def _write(stream, text):
-    """Write text as UTF-8 past Python's buffer, so that nothing is left to fail when Python exits."""
+def _write(stream, text, document=False):
+    """Write text past Python's buffer, so that nothing is left to fail when Python exits."""
     if stream is None or stream.closed:
         raise OSError("the stream is not open")
-    data = (text + "\n").replace("\n", os.linesep).encode("utf-8", "backslashreplace")
+    data = text.encode("ascii") if document else (text + "\n").replace("\n", os.linesep).encode("utf-8", "backslashreplace")
     raw = getattr(stream.buffer, "raw", stream.buffer)
     while data:
         written = raw.write(data)
@@ -142,10 +147,11 @@ def _write(stream, text):
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
     try:
-        text = run(sys.argv[1:] if argv is None else list(argv))
+        text = run(argv)
         try:
-            _write(sys.stdout, text)
+            _write(sys.stdout, text, document=argv[:1] == ["page"] and argv[1:] != ["--help"])
         except OSError as error:
             raise DataError("The output could not be written.") from error
     except InputError as error:

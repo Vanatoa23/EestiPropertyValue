@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%%POLICY%%">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<a class="skip" href="#result">Skip to result</a>
+%%BANNER%%
+<header>
+<h1>Tallinn apartment sale prices by district and quarter</h1>
+<p>This page shows published statistics about groups of past apartment sales. It is not a valuation of any home.</p>
+</header>
+<main>
+<p id="loading">Loading the statistics. If this text stays, JavaScript is off or the page file is incomplete.</p>
+<div id="failure" role="alert" hidden>
+<h2>The statistics could not be loaded</h2>
+<p>Make the page again with the page command.</p>
+</div>
+<div id="app" hidden>
+<form id="form" class="card" novalidate>
+<div class="field">
+<label for="district">District</label>
+<select id="district"></select>
+</div>
+<div class="field">
+<label for="area">Apartment area, m&sup2;</label>
+<input id="area" type="text" inputmode="decimal" autocomplete="off" aria-describedby="area-help area-error">
+<p id="area-help" class="help">10 to 249,99 m&sup2;, comma or point, at most two decimals.</p>
+<p id="area-error" class="error"></p>
+</div>
+<div class="field">
+<label for="quarter">Quarter</label>
+<select id="quarter"></select>
+</div>
+</form>
+<section id="result" class="card" tabindex="-1" aria-labelledby="result-title">
+<h2 id="result-title">No group selected</h2>
+<div id="answer">
+<p>Enter the apartment area to see the statistics.</p>
+</div>
+<p id="announce" class="visually-hidden" role="status"></p>
+</section>
+<section id="history" class="card" hidden aria-labelledby="history-title">
+<h2 id="history-title">Price history</h2>
+<p id="history-text"></p>
+<p class="muted">Gaps are left open.</p>
+<ul class="legend" aria-label="Chart markers">
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="mk-filled" cx="8" cy="8" r="5"/></svg>50 or more sales</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="mk-open" cx="8" cy="8" r="4"/></svg>20 to 49 sales</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="mk-diamond" d="M8 2 14 8 8 14 2 8Z"/></svg>5 to 19 sales</li>
+<li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="mk-x" d="M4 4 12 12M12 4 4 12"/></svg>No price</li>
+</ul>
+<div id="chart" aria-hidden="true"></div>
+<div id="table-region" role="region" tabindex="0" aria-label="Price history table">
+<table>
+<caption id="table-caption">All 32 quarters of the selected group, oldest first.</caption>
+<thead>
+<tr>
+<th scope="col">Quarter</th>
+<th scope="col">Sales</th>
+<th scope="col">Median, &euro;/m&sup2;</th>
+<th scope="col">Mean, &euro;/m&sup2;</th>
+<th scope="col">Standard deviation, &euro;/m&sup2;</th>
+<th scope="col">Label</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</section>
+<section class="card" aria-labelledby="source-title">
+<h2 id="source-title">Source and limits</h2>
+<p id="stale" hidden></p>
+<dl id="provenance"></dl>
+<p id="note"></p>
+<p id="population"></p>
+<p id="limits"></p>
+<ul class="limits-list">
+<li>The mix of homes sold changes between quarters, so a higher median does not prove that prices rose.</li>
+<li>Sales between related parties may be included.</li>
+<li>Prices are not adjusted for inflation.</li>
+<li>The labels describe the number of sales and are not a measure of accuracy.</li>
+<li>Figures are as of the extraction time.</li>
+<li>Prices of small groups are masked by the source and stay masked here.</li>
+</ul>
+</section>
+</div>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>%%SCRIPT%%</script>
+</body>
+</html>
