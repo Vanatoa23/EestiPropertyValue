@@ -1,8 +1,9 @@
 # Architecture and data contract
 
-A Python package that uses only the standard library. It has two separate paths: one over quarterly snapshots, one over
-a window of twelve months. Only the command `fetch` opens a network connection and writes. Every other command reads
-files from disk, opens no connection and creates, changes or deletes no file.
+A Python package that uses only the standard library. It has three separate paths: one over quarterly snapshots, one over
+a window of twelve months, and one that looks up the assessed land value of one parcel, described in [land](land.md).
+Only the command `fetch` and the separate land command open a network connection, and only `fetch` writes files. Every
+other command reads files from disk, opens no connection and creates, changes or deletes no file.
 
 ```text
 Quarterly snapshot directory: three raw responses + manifest
@@ -33,6 +34,7 @@ Command line: text or JSON
 | `fetch` | The one request, storing its answer | `contracts`, `source`, `window` |
 | `screen` | Listings file, comparison with the published median | `contracts`, `source`, `benchmark` |
 | `__main__` | Commands `validate`, `benchmark`, `page`, `fetch` and `screen`, text, JSON or page output, exit codes | all of the above |
+| `land` | The separate land command: one request for one parcel, comparison with its assessed land value, text or JSON output, exit codes | `contracts` |
 
 `__main__` loads `fetch` only for the command `fetch`, and `fetch` loads the network modules only for the request.
 
