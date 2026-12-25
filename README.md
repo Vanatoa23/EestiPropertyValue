@@ -15,12 +15,15 @@ in each Tallinn district actually sell for, per square metre, in a given quarter
 | E2 | Forecasts of future aggregate statistics | An estimated segment benchmark | Not started |
 | E3 | Property-level model on lawful individual sales | An estimated sale-price range | Blocked: no lawful individual sales data |
 
-Finding underpriced listings needs E3 **and** documented permission to access listings. Neither exists today.
+Finding underpriced listings needs E3 **and** documented permission to access listings. Neither exists today. The
+`screen` command does not fill that gap: it puts asking prices that you typed in yourself next to a published group
+median. It does not say what an apartment is worth or whether it is underpriced.
 
 ## Try it
 
-Needs Python 3.13 and nothing else. The program works offline and only reads: it never downloads, writes or deletes
-anything. From the repository root:
+Needs Python 3.13 and nothing else. `validate`, `benchmark`, `page` and `screen` work offline and only read: they
+download, write and delete nothing. Only `fetch` uses the network and writes, see [below](#your-own-asking-prices). From
+the repository root:
 
 ```bash
 export PYTHONPATH=src        # PowerShell: $env:PYTHONPATH = "src"
@@ -30,20 +33,45 @@ python -m eesti_property_value page --snapshot examples/synthetic > tallinn.html
 ```
 
 `examples/synthetic` holds **invented numbers**, and every text result names the origin on its own line: line two,
-after the synthetic-data warning, for invented data, line one for official data. On the page the origin line stands
+after the synthetic-data warning, for invented data, line one for official data. `fetch` is the exception: it stores
+official data only and prints a receipt without prices. On the page the origin line stands
 above the heading, after the banner when there is one. Add `--json` for machine-readable output; it belongs to
-`validate` and `benchmark` only. The program reads any snapshot in the
+`validate`, `benchmark` and `screen` only. The program reads any quarterly snapshot in the
 [documented format](docs/architecture.md#snapshot), but this version cannot create one from the official source.
 
 Open `tallinn.html` in a browser. Use a new file name, because the shell empties an existing file even when the
 command fails. The exit code is the one in the table below. The page made from the example shows invented numbers
 only.
 
+### Your own asking prices
+
+```bash
+python -m eesti_property_value fetch --end 2026-11 --out data/2026-11
+python -m eesti_property_value screen --snapshot data/2026-11 --listings data/listings.csv
+```
+
+`fetch` sends one request to the official source for the twelve months that end with `--end` and stores the answer in a
+new directory. The parent directory, here `data`, must exist, and the directory itself must not. Git ignores `data/`, so
+neither the official data nor your listings are committed by accident. The last month can be 2018-12 to 2026-12 and must
+be over in UTC, so 2026-12 is accepted from 1 January 2027. Later months are reserved and always refused.
+
+`screen` reads that directory and your own file, offline:
+
+```text
+label,district,area_m2,price_eur
+Two rooms by the park,Kesklinn,50,90000
+"Label, with a comma",Mustamäe,"48,5",80000
+```
+
+Semicolons work as well, when the header uses them. If the published median were 2000 EUR/m², an invented figure, the
+first row would give 1 800,00 EUR/m², ratio 0,900 and difference -10,0 %. A ratio appears only for groups with 20 or more
+sales. What it means and what it leaves out is in the [methodology](docs/methodology.md#asking-prices-next-to-the-median).
+
 | Exit code | Meaning |
 |---|---|
 | 0 | Result shown, also when the result is that no price can be shown |
-| 2 | The district, area, quarter or command is not usable |
-| 3 | The snapshot is missing, damaged or not in the expected form, official data was extracted before the end of its latest quarter with data, or the output could not be written |
+| 2 | The district, area, quarter, month, output directory, listings file or command is not usable |
+| 3 | The snapshot is missing, damaged or not in the expected form, official data was extracted before the end of its latest quarter with data or of its window, the request failed or its answer was refused, or the snapshot or the output could not be written |
 
 ## Documents
 

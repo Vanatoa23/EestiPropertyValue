@@ -93,6 +93,50 @@ def _check_row(row) -> None:
             raise DataError(f"{key} must be null or a two-decimal number string")
 
 
+def _check_values(row) -> None:
+    """Check the numbers of one row whose types and names are already accepted."""
+    if any(Decimal(row[key] or 0) >= _PRICE_LIMIT for key in _VALUE_KEYS if key.startswith("yhikuHind")):
+        raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
+    if not row["peidetud"] and 1 <= row["arv"] <= 4:
+        raise DataError("an unmasked row must not show 1 to 4 transactions")
+    if row["arv"] == 0:
+        for key in _VALUE_KEYS:
+            value = row[key]
+            if value is not None and Decimal(value) != 0:
+                raise DataError("an arv=0 row must have null or zero price values")
+    elif row["nimi"] != "KOKKU" and not row["peidetud"]:  # otherwise the total serves only the count check below
+        if any(row[key] is None for key in (_MEDIAN, _MEAN, _SD)):
+            raise DataError("an unmasked row with transactions must carry median, mean and sd")
+        if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
+            raise DataError("median and mean must be positive")
+
+
+def _check_totals(segments, districts, periods) -> None:
+    """Check that the band counts of every district and period add up to the published total."""
+    for district in districts:
+        for period in periods:
+            band_rows = [
+                row for (d, label, p), row in segments.items()
+                if d == district and p == period and label != "KOKKU"
+            ]
+            kokku = segments.get((district, "KOKKU", period))
+            if band_rows and kokku is None:
+                raise DataError(f"district {district} period {period} has band rows but no KOKKU row")
+            if kokku is not None and sum(row["arv"] for row in band_rows) != kokku["arv"]:
+                raise DataError(f"band counts do not add up to the KOKKU count for {district} {period}")
+
+
+def _statistics(row) -> tuple:
+    """Return status, count, median, mean and sd of one checked row, or of a row that is absent."""
+    if row is None:
+        return "missing", None, None, None, None
+    if row["arv"] == 0:
+        return "no_transactions", 0, None, None, None
+    if row["peidetud"]:
+        return "suppressed", row["arv"], None, None, None
+    return "available", row["arv"], Decimal(row[_MEDIAN]), Decimal(row[_MEAN]), Decimal(row[_SD])
+
+
 def parse_response(raw: bytes, params: dict) -> list[Observation]:
     """Adapt one raw response into one Observation per district x band x quarter."""
     rows = _parse_rows(raw)
@@ -123,51 +167,40 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
         if key in segments:
             raise DataError("two rows describe the same segment")
         segments[key] = row
-        if any(Decimal(row[key2] or 0) >= _PRICE_LIMIT for key2 in _VALUE_KEYS if key2.startswith("yhikuHind")):
-            raise DataError(f"a price per square metre must be below {_PRICE_LIMIT} EUR")
-        if not row["peidetud"] and 1 <= row["arv"] <= 4:
-            raise DataError("an unmasked row must not show 1 to 4 transactions")
-        if row["arv"] == 0:
-            for key2 in _VALUE_KEYS:
-                value = row[key2]
-                if value is not None and Decimal(value) != 0:
-                    raise DataError("an arv=0 row must have null or zero price values")
-        elif label != "KOKKU" and not row["peidetud"]:  # otherwise the total serves only the count check below
-            if any(row[key2] is None for key2 in (_MEDIAN, _MEAN, _SD)):
-                raise DataError("an unmasked row with transactions must carry median, mean and sd")
-            if Decimal(row[_MEDIAN]) <= 0 or Decimal(row[_MEAN]) <= 0:
-                raise DataError("median and mean must be positive")
+        _check_values(row)
 
-    for district in districts:
-        for period in periods:
-            band_rows = [
-                row for (d, label, p), row in segments.items()
-                if d == district and p == period and label != "KOKKU"
-            ]
-            kokku = segments.get((district, "KOKKU", period))
-            if band_rows and kokku is None:
-                raise DataError(f"district {district} period {period} has band rows but no KOKKU row")
-            if kokku is not None and sum(row["arv"] for row in band_rows) != kokku["arv"]:
-                raise DataError(f"band counts do not add up to the KOKKU count for {district} {period}")
+    _check_totals(segments, districts, periods)
+    return [
+        Observation(district, band, quarter_by_period[period], *_statistics(segments.get((district, band.label, period))))
+        for district in districts for band in BANDS for period in periods
+    ]
 
-    observations = []
-    for district in districts:
-        for band in BANDS:
-            for period in periods:
-                quarter = quarter_by_period[period]
-                row = segments.get((district, band.label, period))
-                if row is None:
-                    observations.append(Observation(district, band, quarter, "missing", None, None, None, None))
-                elif row["arv"] == 0:
-                    observations.append(Observation(district, band, quarter, "no_transactions", 0, None, None, None))
-                elif row["peidetud"]:
-                    observations.append(Observation(district, band, quarter, "suppressed", row["arv"], None, None, None))
-                else:
-                    observations.append(Observation(
-                        district, band, quarter, "available", row["arv"],
-                        Decimal(row[_MEDIAN]), Decimal(row[_MEAN]), Decimal(row[_SD]),
-                    ))
-    return observations
+
+def parse_window_response(raw: bytes) -> list[tuple]:
+    """Adapt the response to one query without periods into (district, band, status, count, median, mean, sd)."""
+    band_labels = {band.label for band in BANDS}
+    period = "window"  # stands for the one period in keys and messages; the source sends null
+    segments = {}
+    for row in _parse_rows(raw):
+        _check_row(row)
+        district, label = row["geoKood"], row["nimi"]
+        if row["periood"] is not None:
+            raise DataError("periood must be null in the response to a query without periods")
+        if not isinstance(district, str) or not isinstance(label, str):
+            raise DataError("geoKood and nimi must be strings")
+        if district not in DISTRICTS:
+            raise DataError("a row has an unknown district code")
+        if label != "KOKKU" and label not in band_labels:
+            raise DataError("a row has an unknown size band")
+        if (district, label, period) in segments:
+            raise DataError("two rows describe the same segment")
+        segments[district, label, period] = row
+        _check_values(row)
+    _check_totals(segments, DISTRICTS, (period,))
+    return [
+        (district, band, *_statistics(segments.get((district, band.label, period))))
+        for district in DISTRICTS for band in BANDS
+    ]
 
 
 def require_prices(observations):

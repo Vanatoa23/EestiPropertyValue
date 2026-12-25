@@ -1,16 +1,24 @@
 # Architecture and data contract
 
-A Python package that uses only the standard library. It reads one existing snapshot from disk and shows published
-statistics from it. It opens no network connection and creates, changes or deletes no file.
+A Python package that uses only the standard library. It has two separate paths: one over quarterly snapshots, one over
+a window of twelve months. Only the command `fetch` opens a network connection and writes. Every other command reads
+files from disk, opens no connection and creates, changes or deletes no file.
 
 ```text
-Snapshot directory: three raw responses + manifest
+Quarterly snapshot directory: three raw responses + manifest
       |  snapshot: manifest and SHA-256 checks
       |  source: strict adapter, refuses anything unrecognised
 Canonical observations (1280 cells, held in memory)
       |  benchmark: lookup and display rules, no modelling
       |  quality: coverage report
 Command line: text, JSON or one HTML page
+
+Official source
+      |  fetch: one request, checks, new directory
+Window snapshot directory: one raw response + manifest
+      |  window: manifest, SHA-256 and adapter checks (40 cells)
+      |  screen: the user's own listings file next to the published medians
+Command line: text or JSON
 ```
 
 | Module | Responsibility | May depend on |
@@ -21,13 +29,19 @@ Command line: text, JSON or one HTML page
 | `benchmark` | Lookup of one group, evidence tiers, illustration | `contracts` |
 | `quality` | Coverage and provenance report | `contracts`, `benchmark` |
 | `page` | Page: page.html, page.css, logic.js, app.js | `contracts`, `benchmark`, `source`, `snapshot` error types |
-| `__main__` | Commands `validate`, `benchmark` and `page`, text, JSON or page output, exit codes | all of the above |
+| `window` | Window snapshot: allowed months, query, manifest, loading | `contracts`, `source`, `snapshot` constants |
+| `fetch` | The one request, storing its answer | `contracts`, `source`, `window` |
+| `screen` | Listings file, comparison with the published median | `contracts`, `source`, `benchmark` |
+| `__main__` | Commands `validate`, `benchmark`, `page`, `fetch` and `screen`, text, JSON or page output, exit codes | all of the above |
 
-Not part of this version: creating a snapshot from the official source.
+`__main__` loads `fetch` only for the command `fetch`, and `fetch` loads the network modules only for the request.
+
+Not part of this version: creating a quarterly snapshot from the official source.
 
 ## Canonical aggregate observation
 
-One row per district, size band and calendar quarter. Aggregate statistics, individual sales and asking prices are
+One row per district, size band and calendar quarter. A window observation has the same measures for twelve months and no
+quarter; it is a type of its own and never stands in for a quarter. Aggregate statistics, individual sales and asking prices are
 different things; each would get its own schema, and none is ever converted into another.
 
 | Group | Fields |
@@ -72,6 +86,67 @@ these files are kept privately, because this repository does not redistribute th
 described in [limitations](limitations.md).
 
 `examples/synthetic` is a snapshot with invented numbers made by the formula in `tests/synthetic.py`.
+
+## Window snapshot
+
+A directory with exactly `manifest.json` and `response-1.json`, made by `fetch --end YYYY-MM --out DIR`. `validate`,
+`benchmark` and `page` refuse it, and `screen` refuses a quarterly snapshot.
+
+| Manifest key | Content |
+|---|---|
+| `schema`, `adapter_version` | The integer 2 and the text `2` |
+| `window_from`, `window_to` | First and last month, `YYYY-MM`, twelve months; the last one is from 2018-12 to 2026-12 |
+| `synthetic`, `source`, `attribution` | As above; `fetch` always writes `false` |
+| `extracted_from_utc`, `extracted_to_utc` | Taken directly before the request and after its answer. For official data the UTC date of the first must be later than the last day of the window, so 2027-01-01 or later for the window that ends in 2026-12 |
+| `responses` | One entry with `file`, `sha256` and `params`, the exact query |
+
+The query has the same keys and fixed values as the quarterly ones, but an empty `perioodid`. The source then sends one
+row per district and band with a null `periood`. All other checks of the quarterly adapter apply, including the band
+counts against the published total. The manifest may have at most 64 KiB and the response at most 1 MiB. The hash is
+checked before the response is read as JSON.
+
+`fetch` refuses a month in this order: wrong form, before 2018-12, after 2026-12, not over yet in UTC. Then it checks the
+output directory. Nothing is sent before all of these have passed.
+
+`fetch` sends one GET request over HTTPS with the default certificate checks. The function that sends it accepts only
+the official address, alone or followed by `?` and a query. It refuses any other scheme, host, port or path, user
+information and fragments before it opens a connection. It follows no redirect, repeats nothing and
+uses no proxy, cookie or credential. The limit of 30 seconds applies to each socket operation, and the total time is
+checked after the headers and after each part of the body. The files are written into a temporary directory beside the
+target, loaded from there with all checks and then renamed. A failure removes the temporary directory and nothing else.
+
+The rename never replaces anything that already has the name of the target: no file, no directory, empty or not, and no
+link, even one that leads nowhere. The operating system checks the name and renames in one step, so an entry that
+someone creates at the last moment stays as it is and `fetch` ends with `WRITE_FAILED`. Windows does this with its
+ordinary rename, Linux with `renameat2` and `RENAME_NOREPLACE`. Every other system, macOS included, is refused with
+`WRITE_FAILED` before the request, as is a Linux C library without this function. No other way of renaming is tried.
+
+If only the receipt cannot be printed, the exit code is 3 and the complete snapshot stays. Nothing is promised about a
+power failure, or about someone who changes the temporary directory itself.
+
+## Listings file
+
+UTF-8 text of at most 1 MiB, with or without a byte order mark. The first line is exactly
+`label,district,area_m2,price_eur`, or the same with semicolons, and sets the delimiter. One to 500 rows of data follow.
+Row numbers count CSV records, the header is row 1, and blank lines count but are skipped. One bad row refuses the file.
+
+| Field | Accepted |
+|---|---|
+| `label` | 1 to 100 characters after trimming, without control, format, surrogate, private-use or unassigned characters and without line or paragraph separators; may repeat |
+| `district` | Name or code, as in `benchmark` |
+| `area_m2` | 10 to 249,99 with at most two decimals. A decimal comma needs double quotes in a file with commas |
+| `price_eur` | Whole euros from 1000 to 100000000, digits only |
+
+## Refusals of `fetch` and `screen`
+
+One line on standard error, nothing on standard output: `Input problem: CODE: text` with exit code 2 or
+`Data problem: CODE: text` with exit code 3. The codes are part of the contract and the text is not. No text repeats
+content of the source or of the listings file. Missing or unknown options have no code.
+
+| Exit code | Codes |
+|---|---|
+| 2 | `END_FORMAT`, `END_RANGE`, `END_RESERVED`, `END_UNFINISHED`, `OUT_EXISTS`, `OUT_PARENT`, `LISTINGS_FILE`, `LISTINGS_HEADER`, `LISTINGS_COUNT`, `LISTINGS_ROW` |
+| 3 | `NETWORK`, `TIMEOUT`, `HTTP_STATUS`, `ENCODING`, `TOO_LARGE`, `RESPONSE_INVALID`, `WRITE_FAILED`, `SNAPSHOT_INVALID` |
 
 ## Results page
 
