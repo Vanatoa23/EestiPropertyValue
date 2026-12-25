@@ -35,7 +35,8 @@
 - **Local app.** It has the limits of `screen` and of the [land command](land.md) and adds no evidence. While it runs, another
   program on the same computer can reach it; its checks protect against other websites only. It has been checked with
   automated tests in Chromium with invented data. A screen reader, other browsers and a physical phone have not been tried.
-- **Not covered.** Houses, land, places outside Tallinn, collecting asking prices, utilities, transport and amenities.
+- **Not covered.** Houses, land as a market value or valuation, places outside Tallinn, collecting asking prices,
+  utilities, transport and amenities. The assessed land value of one parcel has its own command, see [land](land.md).
 - **Extraction time.** `extracted_from_utc` and `extracted_to_utc` say when the data was taken, not that the same
   figures were available at any earlier date. Official data extracted on or before the last day of its latest quarter
   with data, or of its window, is refused.

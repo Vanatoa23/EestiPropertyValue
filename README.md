@@ -22,8 +22,8 @@ median. It does not say what an apartment is worth or whether it is underpriced.
 ## Try it
 
 Needs Python 3.13 and nothing else. `validate`, `benchmark`, `page` and `screen` work offline and only read: they
-download, write and delete nothing. Only `fetch` uses the network and writes, see [below](#your-own-asking-prices). From
-the repository root:
+download, write and delete nothing. `fetch` uses the network and writes, see [below](#your-own-asking-prices). Besides
+`fetch`, only the separate [land command](docs/land.md) uses the network; it writes no file. From the repository root:
 
 ```bash
 export PYTHONPATH=src        # PowerShell: $env:PYTHONPATH = "src"
@@ -91,6 +91,7 @@ cadastre service, and only after you confirm it. Options, privacy and limits are
 - [Methodology](docs/methodology.md)
 - [Evaluation protocol](docs/evaluation.md)
 - [Limitations](docs/limitations.md)
+- [Assessed land value of one parcel](docs/land.md)
 - [Local app](docs/ui.md)
 
 ## Attribution
