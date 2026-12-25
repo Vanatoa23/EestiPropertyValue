@@ -313,6 +313,7 @@ class _Server(socketserver.ThreadingTCPServer):
 
     allow_reuse_address = os.name != "nt"  # on Windows this would let two programs share the port
     daemon_threads = True
+    request_queue_size = 64  # the default of 5 makes a burst of connections wait
 
     def __init__(self, port, app):
         self.app = app
