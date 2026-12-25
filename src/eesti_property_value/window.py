@@ -15,7 +15,7 @@ from .source import ENDPOINT, no_duplicate_keys, parse_window_response, require_
 
 SCHEMA = 2
 ADAPTER_VERSION = "2"
-EARLIEST_END, LATEST_END = "2018-12", "2026-11"
+EARLIEST_END, LATEST_END = "2018-12", "2026-12"
 MANIFEST_FILE, RESPONSE_FILE = "manifest.json", "response-1.json"
 MANIFEST_LIMIT = 64 * 1024
 RESPONSE_LIMIT = 1024 * 1024

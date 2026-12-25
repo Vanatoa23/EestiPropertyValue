@@ -37,8 +37,8 @@ def answer(body=BODY, status=200, headers=None):
 class Windows(unittest.TestCase):
     def test_every_allowed_window_has_twelve_months_and_one_query(self):
         ends = [f"{year}-{month:02d}" for year in range(2018, 2027) for month in range(1, 13)]
-        ends = [end for end in ends if "2018-12" <= end <= "2026-11"]
-        self.assertEqual(len(ends), 96)
+        ends = [end for end in ends if "2018-12" <= end <= "2026-12"]
+        self.assertEqual(len(ends), 97)
         for end in ends:
             params = window.request_params(end)
             months = [int(params[year]) * 12 + int(params[month])
@@ -48,13 +48,14 @@ class Windows(unittest.TestCase):
             self.assertEqual(f"{params['aastast']}-{int(params['kuust']):02d}", window.first_month(end))
             self.assertEqual(list(params), list(requests_plan()[0]))
             self.assertFalse(params["kuust"].startswith("0") or params["kuuni"].startswith("0"))
+            self.assertEqual(window.check_end(end), end)
         self.assertEqual((window.first_month("2018-12"), window.first_month("2019-01")), ("2018-01", "2018-02"))
 
     def test_refused_ends(self):
         for end, code in (("2026-11\n", "END_FORMAT"), ("\u0662026-11", "END_FORMAT"), ("2026-00", "END_FORMAT"),
                           ("2026-13", "END_FORMAT"), (" 2026-11", "END_FORMAT"), ("", "END_FORMAT"),
-                          ("0000-01", "END_RANGE"), ("2018-11", "END_RANGE"), ("2026-12", "END_RESERVED"),
-                          ("9999-12", "END_RESERVED")):
+                          ("0000-01", "END_RANGE"), ("2018-11", "END_RANGE"), ("2027-01", "END_RESERVED"),
+                          ("2027-12", "END_RESERVED"), ("9999-12", "END_RESERVED")):
             with self.subTest(end), self.assertRaisesRegex(InputError, f"^{code}: "):
                 window.check_end(end)
 
@@ -131,6 +132,26 @@ class Loader(Case):
         self.invalid(official("2026-11-30T23:59:59Z"))
         self.assertFalse(window.load(official("2026-12-01T00:00:00Z")).manifest["synthetic"])
         self.assertTrue(window.load(self.snapshot(lambda m: m.update(extracted_from_utc="2000-01-01T00:00:00Z"))))
+
+    def test_the_last_window_before_the_reserve(self):
+        def until(end, moment, synthetic=False):
+            def change(manifest):
+                manifest.update(synthetic=synthetic, window_from=window.first_month(end), window_to=end,
+                                extracted_from_utc=moment, extracted_to_utc="2027-03-01T00:00:00Z")
+                manifest["responses"][0]["params"] = window.request_params(end)
+
+            return self.snapshot(change)
+
+        for moment in ("2026-12-02T00:00:00Z", "2026-12-31T00:00:00Z", "2026-12-31T23:59:59Z"):
+            with self.subTest(moment):
+                self.invalid(until("2026-12", moment))
+        for moment in ("2027-01-01T00:00:00Z", "2027-02-28T00:00:00Z"):
+            with self.subTest(moment):
+                manifest = window.load(until("2026-12", moment)).manifest
+                self.assertEqual((manifest["window_from"], manifest["window_to"]), ("2026-01", "2026-12"))
+        for synthetic in (False, True):  # every other value fits, so only the month itself is refused
+            with self.subTest(synthetic=synthetic):
+                self.invalid(until("2027-01", "2027-02-01T00:00:00Z", synthetic))
 
     def test_files(self):
         self.invalid(self.root / "absent")
@@ -209,6 +230,49 @@ class Fetch(Case):
         self.empty()
         self.fetch(now=lambda: datetime(2026, 12, 1, tzinfo=UTC))
 
+    def test_december_2026_must_be_over_in_utc(self):
+        tallinn = timezone(timedelta(hours=2))
+        get = mock.Mock(side_effect=AssertionError("a request was made"))
+        for moment in (DECEMBER, datetime(2026, 12, 31, tzinfo=UTC), datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC),
+                       datetime(2027, 1, 1, 1, 59, 59, tzinfo=tallinn)):
+            with (self.subTest(moment), mock.patch.object(fetch, "https_get", get),
+                  mock.patch.object(fetch, "_clock", return_value=moment)):
+                self.refused(frozen.cli("fetch", "--end", "2026-12", "--out", self.root / "out"), 2, "END_UNFINISHED")
+                self.empty()
+        get.assert_not_called()
+
+    def test_december_2026_is_one_request_as_soon_as_it_is_over(self):
+        tallinn = timezone(timedelta(hours=2))
+        for number, moment in enumerate((datetime(2027, 1, 1, tzinfo=UTC), datetime(2027, 1, 1, 2, tzinfo=tallinn),
+                                         datetime(2027, 6, 1, tzinfo=UTC))):
+            get, out = mock.Mock(side_effect=answer()), self.root / f"out{number}"
+            with (self.subTest(moment), mock.patch.object(fetch, "https_get", get),
+                  mock.patch.object(fetch, "_clock", return_value=moment)):
+                status, text, problem = frozen.cli("fetch", "--end", "2026-12", "--out", out)
+                self.assertEqual((status, problem), (0, ""))
+                self.assertIn("2026-01 to 2026-12", text)
+                (url, *_), = (call.args for call in get.call_args_list)
+                self.assertEqual(url, f"{ENDPOINT}?statistikaLiik=korteriomand&aastast=2026&kuust=1&aastani=2026&kuuni=12"
+                                 "&perioodid=&mkKood=0037&ovKood=" + "%2C".join(DISTRICTS) + "&asumKood=&piirkondId=0"
+                                 "&tehinguLiik=&loikeAlt=0&loikeYlevalt=0&grupeeri=false")
+                manifest = window.load(out).manifest
+                self.assertEqual((manifest["window_from"], manifest["window_to"]), ("2026-01", "2026-12"))
+                self.assertEqual(manifest["responses"][0]["params"],
+                                 {**requests_plan()[0], "aastast": "2026", "kuust": "1", "aastani": "2026", "kuuni": "12",
+                                  "perioodid": ""})
+
+    def test_the_reserve_is_refused_at_any_time(self):
+        get = mock.Mock(side_effect=AssertionError("a request was made"))
+        for moment in (DECEMBER, datetime(2027, 1, 1, tzinfo=UTC), datetime(2027, 2, 1, tzinfo=UTC),
+                       datetime(2100, 1, 1, tzinfo=UTC)):
+            for end in ("2027-01", "2027-03", "2028-01"):
+                with (self.subTest(end, moment=moment), mock.patch.object(fetch, "https_get", get),
+                      mock.patch.object(fetch, "_clock", return_value=moment)):
+                    for out in (self.root / "out", self.root):  # an unusable directory does not come first
+                        self.refused(frozen.cli("fetch", "--end", end, "--out", out), 2, "END_RESERVED")
+                    self.empty()
+        get.assert_not_called()
+
     def test_order_of_refusals(self):
         never = mock.Mock(side_effect=AssertionError("a request was made"))
 
@@ -216,7 +280,9 @@ class Fetch(Case):
             return datetime(2026, 11, 1, tzinfo=UTC)
 
         self.fails(InputError, "END_FORMAT", never, end="x", out=self.root, now=early)
+        self.fails(InputError, "END_RANGE", never, end="2018-11", out=self.root, now=early)
         self.fails(InputError, "END_UNFINISHED", never, out=self.root, now=early)
+        self.fails(InputError, "END_UNFINISHED", never, end="2026-12", out=self.root)
         self.fails(InputError, "OUT_EXISTS", never, out=self.root)
         file = self.root / "file"
         file.touch()
@@ -481,11 +547,38 @@ class HttpsGet(unittest.TestCase):
         self.assertEqual((len(self.made), host, port, timeout), (1, "statistika.kataster.ee", 443, 30))
         self.assertEqual((context.verify_mode, context.check_hostname), (ssl.CERT_REQUIRED, True))
 
+    def test_the_address_without_a_query_is_sent_without_a_question_mark(self):
+        self.assertEqual(self.get(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]", url=ENDPOINT)[::2], (200, b"[]"))
+        self.assertEqual(self.sent.split(b"\r\n")[0], b"GET /api/tehingud/hinnad HTTP/1.1")
+        self.assertEqual([made[:2] for made in self.made], [("statistika.kataster.ee", 443)])
+
+    def test_the_query_is_sent_as_it_is(self):
+        for query in ("a=1", "a=%23&b=%2C", "a=1?b=/x//y&c=@example.invalid:1"):
+            self.get(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", url=f"{ENDPOINT}?{query}")
+            self.assertEqual(self.sent.split(b"\r\n")[0].decode(), f"GET /api/tehingud/hinnad?{query} HTTP/1.1")
+
     def test_only_the_official_address(self):
-        for url in ("http://statistika.kataster.ee/api/tehingud/hinnad?a=1", "https://example.invalid/?a=1",
-                    f"{ENDPOINT}.example.invalid?a=1", ENDPOINT):
-            self.refused("NETWORK", url=url)
-            self.assertEqual(self.made, [])
+        host, path = "statistika.kataster.ee", "/api/tehingud/hinnad"
+        addresses = [
+            *(f"{scheme}{host}{path}" for scheme in ("http://", "HTTPS://", "ftp://", "https:", "//", "", " https://")),
+            *(f"https://{user}@{host}{path}" for user in ("", "user", "user:word", "example.invalid")),
+            *(f"https://{host}{port}{path}" for port in (":", ":443", ":80", ":8443")),
+            *(f"https://{other}{path}" for other in (
+                "example.invalid", f"{host}.", f"{host}.example.invalid", f"example.{host}", "kataster.ee", host.upper(),
+                f"{host}@example.invalid", f"example.invalid/{host}", "127.0.0.1", "")),
+            *(f"https://{host}{other}" for other in (
+                "", "/", "/api/tehingud", "/api/tehingud/", f"/{path}", f"/api/..{path}", "/api/tehingud/Hinnad",
+                "/api/tehingud/hinnad2", "/api/tehingud/hinna%64")),
+            *(ENDPOINT + suffix for suffix in (
+                "/", "//", "/x", "/..", "/../hinnad", "x", ".json", ".example.invalid", ";", ";a=1", "%3F", "%23", "&a=1",
+                ":443", "\\", " ", "\t", "\n")),
+        ]
+        addresses += [f"{address}?a=1" for address in addresses]
+        addresses += [f"{ENDPOINT}{end}" for end in ("#", "#x", "#?a=1", "?#", "?a=1#", "?a=1#x", "?a=1&b=#?c=2", "?a=1##")]
+        for url in addresses:
+            with self.subTest(url):
+                self.refused("NETWORK", url=url)
+                self.assertEqual((self.made, self.sent), ([], b""))
 
     def test_a_redirect_is_not_followed_and_its_body_is_not_read(self):
         head = b"HTTP/1.1 302 Found\r\nLocation: https://example.invalid/\r\nContent-Length: 9\r\n\r\n"

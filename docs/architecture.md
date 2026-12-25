@@ -95,9 +95,9 @@ A directory with exactly `manifest.json` and `response-1.json`, made by `fetch -
 | Manifest key | Content |
 |---|---|
 | `schema`, `adapter_version` | The integer 2 and the text `2` |
-| `window_from`, `window_to` | First and last month, `YYYY-MM`, twelve months; the last one is from 2018-12 to 2026-11 |
+| `window_from`, `window_to` | First and last month, `YYYY-MM`, twelve months; the last one is from 2018-12 to 2026-12 |
 | `synthetic`, `source`, `attribution` | As above; `fetch` always writes `false` |
-| `extracted_from_utc`, `extracted_to_utc` | Taken directly before the request and after its answer. For official data the UTC date of the first must be later than the last day of the window |
+| `extracted_from_utc`, `extracted_to_utc` | Taken directly before the request and after its answer. For official data the UTC date of the first must be later than the last day of the window, so 2027-01-01 or later for the window that ends in 2026-12 |
 | `responses` | One entry with `file`, `sha256` and `params`, the exact query |
 
 The query has the same keys and fixed values as the quarterly ones, but an empty `perioodid`. The source then sends one
@@ -105,7 +105,12 @@ row per district and band with a null `periood`. All other checks of the quarter
 counts against the published total. The manifest may have at most 64 KiB and the response at most 1 MiB. The hash is
 checked before the response is read as JSON.
 
-`fetch` sends one GET request over HTTPS with the default certificate checks. It follows no redirect, repeats nothing and
+`fetch` refuses a month in this order: wrong form, before 2018-12, after 2026-12, not over yet in UTC. Then it checks the
+output directory. Nothing is sent before all of these have passed.
+
+`fetch` sends one GET request over HTTPS with the default certificate checks. The function that sends it accepts only
+the official address, alone or followed by `?` and a query. It refuses any other scheme, host, port or path, user
+information and fragments before it opens a connection. It follows no redirect, repeats nothing and
 uses no proxy, cookie or credential. The limit of 30 seconds applies to each socket operation, and the total time is
 checked after the headers and after each part of the body. The files are written into a temporary directory beside the
 target, loaded from there with all checks and then renamed. A failure removes the temporary directory and nothing else.

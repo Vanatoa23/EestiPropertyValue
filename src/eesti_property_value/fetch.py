@@ -41,6 +41,8 @@ def _network_problems():
 def https_get(url, headers, timeout, max_bytes):
     """Send one GET request to the official address and return (status, headers, body).
 
+    The URL is exactly ENDPOINT, alone or followed by a question mark and a query. Everything else is refused before a
+    connection is made. That includes a fragment, even an empty one, which would otherwise be dropped without notice.
     Header names are lowercase. The body stops at max_bytes and stays empty unless the status is 200. There is no
     redirect, retry, proxy, cookie or credential. The timeout limits each socket operation; the total time is
     checked against it after the headers and after every part of the body.
@@ -48,9 +50,10 @@ def https_get(url, headers, timeout, max_bytes):
     import http.client
     import ssl
 
-    if not url.startswith(f"{ENDPOINT}?"):
+    if (url != ENDPOINT and not url.startswith(f"{ENDPOINT}?")) or "#" in url:
         raise DataError("NETWORK: only the official address may be requested.")
     parts = urlsplit(url)
+    target = parts.path if url == ENDPOINT else f"{parts.path}?{parts.query}"
     with _network_problems():
         started = time.monotonic()
 
@@ -60,7 +63,7 @@ def https_get(url, headers, timeout, max_bytes):
 
         connection = http.client.HTTPSConnection(parts.hostname, 443, timeout=timeout, context=ssl.create_default_context())
         try:
-            connection.request("GET", f"{parts.path}?{parts.query}", headers=headers)
+            connection.request("GET", target, headers=headers)
             response = connection.getresponse()
             check_time()
             received = {}

@@ -11,10 +11,12 @@ Recorded in December 2026, before any E2 result was computed.
 - **2018 to 2025 are exposed.** These quarters have been extracted and can be displayed. A test on them, including the
   final test below, is retrospective and is never described as a test on unseen data.
 - **2026 is descriptive only.** It is never used in E2: not for development, calibration, testing or confirmation.
-- **The reserve is 2027 Q1 onward.** It has not been extracted. `fetch` refuses every window that ends after November
-  2026, so this version cannot touch it. The reserve replaces "2026 quarters" in EPV-1.0.
-- **One window was queried.** A single window, December 2025 to November 2026, was queried in December 2026 after a
-  private prospective freeze. No price from it was retained.
+- **The reserve is 2027 Q1 onward.** It has not been extracted. `fetch` refuses every window that ends after December
+  2026, whatever the date, so this version cannot touch it. The reserve replaces "2026 quarters" in EPV-1.0.
+- **One window was queried.** A single rehearsal with the window December 2025 to November 2026 was run in December 2026
+  after a private prospective freeze. No price from it was retained. No window that ends in December 2026 or later has
+  been queried. `fetch` accepts the one that ends in December 2026 from 1 January 2027 (UTC); this has been tested with
+  invented data only.
 - E2 is still not started and E3 is still blocked.
 
 ## E1: descriptive benchmark (release gates)

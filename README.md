@@ -52,8 +52,8 @@ python -m eesti_property_value screen --snapshot data/2026-11 --listings data/li
 
 `fetch` sends one request to the official source for the twelve months that end with `--end` and stores the answer in a
 new directory. The parent directory, here `data`, must exist, and the directory itself must not. Git ignores `data/`, so
-neither the official data nor your listings are committed by accident. The last month can be 2018-12 to 2026-11 and must
-be over in UTC.
+neither the official data nor your listings are committed by accident. The last month can be 2018-12 to 2026-12 and must
+be over in UTC, so 2026-12 is accepted from 1 January 2027. Later months are reserved and always refused.
 
 `screen` reads that directory and your own file, offline:
 
