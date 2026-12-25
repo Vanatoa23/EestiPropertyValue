@@ -1,8 +1,21 @@
 # Evaluation protocol
 
-EPV-1.0. The gates, periods, baselines and display tiers were fixed before any district panel was extracted. The details
+EPV-1.1. The first version, EPV-1.0, was changed as described in the next section. The gates, periods, baselines and display tiers were fixed before any district panel was extracted. The details
 under "Forecast setup" were clarified during review, after the extraction; no forecast had been computed and no price was
 used to choose them. Later changes need a new version, recorded before evaluation.
+
+## Changes in EPV-1.1
+
+Recorded in December 2026, before any E2 result was computed.
+
+- **2018 to 2025 are exposed.** These quarters have been extracted and can be displayed. A test on them, including the
+  final test below, is retrospective and is never described as a test on unseen data.
+- **2026 is descriptive only.** It is never used in E2: not for development, calibration, testing or confirmation.
+- **The reserve is 2027 Q1 onward.** It has not been extracted. `fetch` refuses every window that ends after November
+  2026, so this version cannot touch it. The reserve replaces "2026 quarters" in EPV-1.0.
+- **One window was queried.** A single window, December 2025 to November 2026, was queried in December 2026 after a
+  private prospective freeze. No price from it was retained.
+- E2 is still not started and E3 is still blocked.
 
 ## E1: descriptive benchmark (release gates)
 
@@ -28,7 +41,8 @@ new protocol version before any E2 result is computed.
 | Development | 2018 Q1 to 2022 Q4 | Model development, rolling origin |
 | Calibration | 2023 Q1 to 2023 Q4 | Interval calibration |
 | Final test | 2024 Q1 to 2025 Q4 | One evaluation |
-| Reserve | 2026 quarters | Not extracted; confirms any E2 result |
+| Descriptive only | 2026 | Never used in E2 |
+| Reserve | 2027 Q1 onward | Not extracted; confirms any E2 result |
 | Geographic stress test | Lasnamäe and Pirita | Excluded from cross-district fitting and tuning |
 
 E1 displays 2024 and 2025, so that test period is not strictly unseen by people. The reserve exists for this reason.

@@ -5,8 +5,9 @@ import contextlib
 import json
 import os
 import sys
+from collections import Counter
 
-from . import page, snapshot
+from . import page, screen, snapshot, window
 from .benchmark import benchmark, find_district, require_covered
 from .contracts import DataError, InputError, Quarter, parse_area
 from .quality import quality_report
@@ -18,8 +19,10 @@ NBSP = "\u00a0"
 
 def estonian(value) -> str:
     """Format an exact number with a no-break space for thousands and a decimal comma."""
-    units, _, decimals = str(value).partition(".")
-    grouped = f"{int(units):,}".replace(",", NBSP)
+    text = str(value)
+    sign = "-" if text.startswith("-") else ""
+    units, _, decimals = text.removeprefix("-").partition(".")
+    grouped = sign + f"{int(units):,}".replace(",", NBSP)
     return f"{grouped},{decimals}" if decimals else grouped
 
 
@@ -75,6 +78,54 @@ def _quality_text(report) -> str:
     return "\n".join(lines)
 
 
+def _screen_row(row) -> list[str]:
+    band = row["band"]
+    count = "none, because the source has no row" if row["count"] is None else estonian(row["count"])
+    lines = [
+        "",
+        f"Row {row['row']}: {row['label']}",
+        f"  {row['district']}, {estonian(row['area'])} m², size band {estonian(band['lower'])} to {estonian(band['upper'])} m²",
+        f"  Asking price: {estonian(row['asking_price_eur'])} EUR, {estonian(row['asking_eur_m2'])} EUR/m²",
+        f"  Status: {row['status']}, tier: {row['tier']}. Published number of sales: {count}",
+    ]
+    if row["median"] is not None:
+        lines.append(f"  Published median: {estonian(row['median'])} EUR/m²; standard deviation: {estonian(row['sd'])} EUR/m²")
+    if row["ratio"] is not None:
+        lines.append(f"  Asking price per m² / median: {estonian(row['ratio'])}; difference: {estonian(row['diff_pct'])} %")
+    return [*lines, f"  {row['reason']}"]
+
+
+def _screen_text(result) -> str:
+    lines = [
+        f"Asking prices next to published medians, {result['window']['from']} to {result['window']['to']}",
+        result["note"],
+    ]
+    for row in result["rows"]:
+        lines += _screen_row(row)
+    lines += [
+        "",
+        result["population"],
+        result["limits"],
+        f"Source: {result['attribution']}, {result['source']}",
+        f"Extracted from {result['extracted']['extracted_from_utc']} to {result['extracted']['extracted_to_utc']}",
+        f"SHA-256 of the snapshot: {result['snapshot_sha256']}",
+    ]
+    return "\n".join(lines)
+
+
+def _fetch_text(stored) -> str:
+    manifest = stored.manifest
+    status = Counter(item.status for item in stored.observations)
+    return "\n".join([
+        f"Snapshot stored for the window {manifest['window_from']} to {manifest['window_to']}. No price is shown here.",
+        f"Cells: {len(stored.observations)} expected; {status['available']} with a price, {status['suppressed']} masked, "
+        f"{status['no_transactions']} without sales, {status['missing']} missing.",
+        f"Source: {manifest['attribution']}, {manifest['source']}",
+        f"Extracted from {manifest['extracted_from_utc']} to {manifest['extracted_to_utc']}",
+        f"SHA-256 of the snapshot: {stored.sha256}",
+    ])
+
+
 def _result(result, as_json, render) -> str:
     if as_json:
         return json.dumps(result, ensure_ascii=False, indent=2)
@@ -120,6 +171,16 @@ def _parsers():
     results = commands.add_parser("page", help="print a results page as one HTML document",
                                  add_help=False, allow_abbrev=False)
     results.add_argument("--snapshot", required=True, metavar="DIR", action=_GivenOnce)
+    download = commands.add_parser("fetch", help="store one twelve-month window from the official source",
+                                   add_help=False, allow_abbrev=False)
+    download.add_argument("--end", required=True, metavar="YYYY-MM", action=_GivenOnce, help="last month, for example 2026-11")
+    download.add_argument("--out", required=True, metavar="DIR", action=_GivenOnce, help="new directory for the snapshot")
+    compare = commands.add_parser("screen", help="show your own asking prices next to published medians",
+                                  add_help=False, allow_abbrev=False)
+    compare.add_argument("--snapshot", required=True, metavar="DIR", action=_GivenOnce, help="directory made by fetch")
+    compare.add_argument("--listings", required=True, metavar="FILE", action=_GivenOnce,
+                         help="CSV file with the header label,district,area_m2,price_eur")
+    compare.add_argument("--json", action=_GivenOnce, nargs=0, const=True, default=False)
     return parser, commands.choices
 
 
@@ -131,6 +192,13 @@ def run(argv) -> str:
     if len(argv) == 2 and argv[0] in commands and argv[1] == "--help":
         return commands[argv[0]].format_help().rstrip()
     arguments = parser.parse_args(argv)
+    if arguments.command == "fetch":
+        from . import fetch  # the only command that uses the network, so no other command loads it
+
+        return _fetch_text(fetch.fetch(arguments.end, arguments.out))
+    if arguments.command == "screen":
+        listings = screen.read_listings(arguments.listings)
+        return _result(screen.screen(window.load(arguments.snapshot), listings), arguments.json, _screen_text)
     if arguments.command == "page":
         return page.render(snapshot.load(arguments.snapshot))
     if arguments.command == "validate":
