@@ -73,6 +73,17 @@ sales. What it means and what it leaves out is in the [methodology](docs/methodo
 | 2 | The district, area, quarter, month, output directory, listings file or command is not usable |
 | 3 | The snapshot is missing, damaged or not in the expected form, official data was extracted before the end of its latest quarter with data or of its window, the request failed or its answer was refused, or the snapshot or the output could not be written |
 
+### Local app
+
+```bash
+python -m eesti_property_value.ui --demo
+```
+
+This opens nothing by itself: it prints an address on your own computer to open in a browser. `--demo` shows invented data
+only. With `--snapshot data/2026-11` instead, the app shows the comparison of `screen` for prices that you type in or load
+from a file. It also looks up the assessed land value of one parcel, which sends the identifier to the public land
+cadastre service, and only after you confirm it. Options, privacy and limits are in the [app guide](docs/ui.md).
+
 ## Documents
 
 - [Sources and usage rights](docs/sources.md)
@@ -80,6 +91,7 @@ sales. What it means and what it leaves out is in the [methodology](docs/methodo
 - [Methodology](docs/methodology.md)
 - [Evaluation protocol](docs/evaluation.md)
 - [Limitations](docs/limitations.md)
+- [Local app](docs/ui.md)
 
 ## Attribution
 

@@ -33,6 +33,7 @@ Command line: text or JSON
 | `fetch` | The one request, storing its answer | `contracts`, `source`, `window` |
 | `screen` | Listings file, comparison with the published median | `contracts`, `source`, `benchmark` |
 | `__main__` | Commands `validate`, `benchmark`, `page`, `fetch` and `screen`, text, JSON or page output, exit codes | all of the above |
+| `ui` | Local app: server on 127.0.0.1, web/ui.html, ui.css, ui_logic.js, ui.js, demo snapshot; started with `python -m eesti_property_value.ui` | `contracts`, `source`, `benchmark`, `snapshot`, `page`, `window`, `screen`, `land` |
 
 `__main__` loads `fetch` only for the command `fetch`, and `fetch` loads the network modules only for the request.
 
@@ -156,6 +157,17 @@ one document. A content policy with hashes forbids every network request. The pa
 shows either everything or one error message. Directly before the heading, a static origin line states invented or
 official data as declared in the manifest. In the browser the script only looks up, formats and multiplies for
 the illustration.
+
+## Local app
+
+`python -m eesti_property_value.ui` is a program of its own beside the commands above. It shows what `window.load`,
+`screen.screen`, `page.render` and `land.lookup` return and adds no figure except a count of the 40 cells by what can be
+shown. Typed rows are written as a listings file in memory and read by `screen.parse_listings`, so a file and typed rows
+follow one set of rules. The browser formats and groups the answers but does not sort, round or calculate a published
+figure; it computes only the width of two bars. The one outgoing connection is `land.lookup`, after a confirmation and
+never in demo mode. The server stores and logs nothing. Its addresses and checks are in the [app guide](ui.md).
+
+The demo snapshot in `src/eesti_property_value/demo` holds invented numbers made by the formula in `tests/demo_window.py`.
 
 ## Coordinates
 

@@ -11,4 +11,4 @@ requires-python = ">=3.13"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"eesti_property_value" = ["web/*"]
+"eesti_property_value" = ["web/*", "demo/*"]

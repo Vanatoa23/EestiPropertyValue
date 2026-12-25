@@ -185,7 +185,7 @@ def _rounded(value, places):
     return f"{units}.{decimals:0{places}d}"
 
 
-def _check_input(tunnus, price, includes_buildings):
+def check_input(tunnus, price, includes_buildings):
     """Return the price as a number. Input is never repeated in a message."""
     if not isinstance(tunnus, str) or _TUNNUS_RE.fullmatch(tunnus) is None:
         raise InputError("TUNNUS_FORMAT: the cadastral identifier must be 5, 3 and 4 digits separated by colons.")
@@ -202,7 +202,7 @@ def lookup(tunnus, price, includes_buildings, *, transport=None, now=None):
     The three inputs are texts as on the command line. `transport` replaces `https_get` and `now` replaces the
     clock; it is a function that returns an aware datetime, or such a datetime.
     """
-    asking = _check_input(tunnus, price, includes_buildings)
+    asking = check_input(tunnus, price, includes_buildings)
     query = urllib.parse.urlencode({
         "service": "WFS",
         "version": "2.0.0",
