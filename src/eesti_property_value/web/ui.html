@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estonian property prices</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAACVBMVEUAAAAaX7T///8Jw2/4AAAAA3RSTlMA//9EUNYhAAAAQUlEQVR42mNgAAFGrIABBhhxAkLyEBWMjARUEFLASABQTwETMhiyCugQUKSFJLJLh5QCWgYU5fmCcNYjnHnxZ38ATrQEi48/gr8AAAAASUVORK5CYII=">
+<link rel="stylesheet" href="/ui.css">
+<script src="/ui_logic.js" defer></script>
+<script src="/ui.js" defer></script>
+</head>
+<body>
+<a id="skip" class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar">
+<h1>Estonian property prices</h1>
+<nav aria-label="Main">
+<ul>
+<li><a id="link-apartments" href="#apartments" aria-current="page">Apartments</a></li>
+<li><a id="link-land" href="#land">Land</a></li>
+<li id="quarterly-item" hidden><a href="/quarterly" target="_blank" rel="noopener" aria-describedby="new-tab">Quarterly statistics<span class="away" aria-hidden="true">&#8599;</span></a></li>
+</ul>
+</nav>
+<p id="new-tab" hidden>Opens in a new tab.</p>
+</div>
+</header>
+<p id="banner" class="banner" hidden>Invented data. These are not real prices.</p>
+<main id="main" tabindex="-1">
+<p id="loading" class="notice">Loading. If this text stays, JavaScript is off or the app has been stopped.</p>
+<p id="failure" class="notice problem" role="alert" hidden></p>
+
+<section id="view-apartments" aria-labelledby="apartments-title" hidden>
+<p id="snapshot-banner" class="banner inner" hidden>Invented data. These are not real prices.</p>
+<div class="intro">
+<h2 id="apartments-title" tabindex="-1">Your asking prices next to past sales</h2>
+<p>Put asking prices of Tallinn apartments next to the published median of their group: same district, similar size.</p>
+</div>
+
+<div id="no-snapshot" class="card narrow" hidden>
+<h3>A snapshot of the statistics is needed</h3>
+<p>This app shows stored statistics and downloads none itself. Stop the app, create the directory <code>data</code>, and run these two commands. The first one sends one request to the official source.</p>
+<pre><code>python -m eesti_property_value fetch --end 2026-11 --out data/2026-11</code></pre>
+<pre><code>python -m eesti_property_value.ui <span class="option">--snapshot</span> data/2026-11</code></pre>
+<p>To look around first with invented data, use <code>--demo</code> instead of <code>--snapshot</code>.</p>
+</div>
+
+<div id="apartments-app" class="columns" hidden>
+<form id="screen-form" class="card" novalidate>
+<h3>Your listings</h3>
+<fieldset class="choice">
+<legend>How do you want to enter them?</legend>
+<div class="options">
+<label><input type="radio" name="entry" value="rows" autocomplete="off" checked><span>Typing</span></label>
+<label><input type="radio" name="entry" value="file" autocomplete="off"><span>CSV file</span></label>
+</div>
+</fieldset>
+<div id="rows-panel">
+<div id="rows"></div>
+<button id="add-row" type="button" class="secondary">Add another listing</button>
+</div>
+<div id="file-panel" hidden>
+<div class="field">
+<label for="file">CSV file</label>
+<input id="file" type="file" autocomplete="off" accept=".csv,text/csv" aria-describedby="file-help file-error">
+<p id="file-error" class="error"></p>
+</div>
+<div id="file-help" class="help">
+<p>The first line must be exactly this, or the same with semicolons:</p>
+<p><code>label,district,area_m2,price_eur</code></p>
+<p>Then one listing per line, for example:</p>
+<p><code>Two rooms by the park,Kesklinn,50,90000</code></p>
+</div>
+</div>
+<p id="screen-problem" class="notice problem" role="alert" hidden></p>
+<button id="compare" type="submit" class="primary" aria-describedby="local-only">Compare with past sales</button>
+<p id="local-only" class="help">Your entries stay on this computer and are not stored.</p>
+</form>
+
+<div class="outcome">
+<p id="screen-status" class="visually-hidden" role="status"></p>
+<section id="screen-results" aria-labelledby="results-title" hidden>
+<h3 id="results-title" tabindex="-1">Results</h3>
+<p id="screen-stale" class="notice" hidden>You have changed your entries since these results.</p>
+<p id="screen-note" class="notice"></p>
+<div id="screen-groups"></div>
+</section>
+<section class="card" aria-labelledby="data-title">
+<h3 id="data-title">The statistics behind this</h3>
+<dl id="data-facts" class="facts"></dl>
+<h4>What the 40 groups can show</h4>
+<p class="help">Eight districts, five size bands each.</p>
+<ul id="coverage" class="coverage"></ul>
+<div id="data-more" hidden></div>
+</section>
+</div>
+</div>
+</section>
+
+<section id="view-land" aria-labelledby="land-title" hidden>
+<div class="intro">
+<h2 id="land-title" tabindex="-1">Assessed land value of one parcel</h2>
+<p>Look up the 2026 assessed value of the land of one parcel anywhere in Estonia and put an asking price next to it.</p>
+</div>
+<div class="columns">
+<form id="land-form" class="card" novalidate>
+<h3>The parcel</h3>
+<div class="field">
+<label for="tunnus">Cadastral identifier</label>
+<input id="tunnus" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tunnus-help tunnus-error">
+<p id="tunnus-help" class="help">5, 3 and 4 digits with colons, like 12345:001:0001.</p>
+<p id="tunnus-error" class="error"></p>
+</div>
+<div class="field">
+<label for="price">Asking price, &euro;</label>
+<input id="price" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="price-help price-error">
+<p id="price-help" class="help">Whole euros, digits only, like 75000.</p>
+<p id="price-error" class="error"></p>
+</div>
+<fieldset id="buildings" class="choice" role="radiogroup" aria-describedby="buildings-error">
+<legend>Does the price include buildings?</legend>
+<div class="options">
+<label><input type="radio" name="buildings" value="yes" autocomplete="off" aria-describedby="buildings-error"><span>Yes</span></label>
+<label><input type="radio" name="buildings" value="no" autocomplete="off" aria-describedby="buildings-error"><span>No</span></label>
+</div>
+<p id="buildings-error" class="error"></p>
+</fieldset>
+<p id="land-problem" class="notice problem" role="alert" hidden></p>
+<button id="check" type="submit" class="primary">Check input</button>
+<p id="check-help" class="help">Checking sends nothing. You confirm the request in the next step.</p>
+</form>
+<div class="outcome">
+<p id="land-status" class="visually-hidden" role="status"></p>
+<section id="confirmation" class="card confirm" aria-labelledby="confirm-title" hidden>
+<h3 id="confirm-title" tabindex="-1">Send this identifier?</h3>
+<p id="confirm-tunnus" class="identifier"></p>
+<div id="confirm-text"></div>
+<div class="actions">
+<button id="send" type="button" class="primary">Send identifier</button>
+<button id="cancel" type="button" class="secondary">Cancel</button>
+</div>
+</section>
+<section id="land-result" class="card" aria-labelledby="land-result-title" hidden></section>
+<section id="land-steps" class="card" aria-labelledby="steps-title">
+<h3 id="steps-title">How this works</h3>
+<ol class="steps">
+<li><strong>Check.</strong> The app checks the form of your input on this computer.</li>
+<li><strong>Confirm.</strong> You see what will be sent and where, and decide.</li>
+<li><strong>Result.</strong> One request, one answer. Nothing is repeated or stored.</li>
+</ol>
+<p class="help">The assessed value comes from a mass assessment of the land only. Buildings are not part of it.</p>
+</section>
+</div>
+</div>
+</section>
+</main>
+</body>
+</html>

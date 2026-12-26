@@ -39,12 +39,7 @@ class Listing:
     price: int
 
 
-def _text(path) -> str:
-    try:
-        with open(path, "rb") as file:
-            raw = file.read(FILE_LIMIT + 1)
-    except (OSError, ValueError) as error:  # ValueError: a path that no file can have
-        raise InputError("LISTINGS_FILE: the listings file cannot be read.") from error
+def _text(raw) -> str:
     if len(raw) > FILE_LIMIT:
         raise InputError(f"LISTINGS_FILE: the listings file is larger than {FILE_LIMIT} bytes.")
     try:
@@ -82,8 +77,18 @@ def _listing(number, record) -> Listing:
 
 
 def read_listings(path) -> list[Listing]:
-    """Read the whole listings file, or refuse it. Rows are CSV records; the header is row 1."""
-    text = _text(path)
+    """Read the whole listings file, or refuse it."""
+    try:
+        with open(path, "rb") as file:
+            raw = file.read(FILE_LIMIT + 1)
+    except (OSError, ValueError) as error:  # ValueError: a path that no file can have
+        raise InputError("LISTINGS_FILE: the listings file cannot be read.") from error
+    return parse_listings(raw)
+
+
+def parse_listings(raw: bytes) -> list[Listing]:
+    """Return the rows of a listings file with this content, or refuse it. Rows are CSV records; the header is row 1."""
+    text = _text(raw)
     header = next(io.StringIO(text, newline=""), "").rstrip("\r\n")
     delimiter = next((mark for mark in ",;" if header == mark.join(FIELDS)), None)
     if delimiter is None:

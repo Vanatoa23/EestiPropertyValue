@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "synthetic": true,
+  "source": "https://statistika.kataster.ee/api/tehingud/hinnad",
+  "attribution": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+  "adapter_version": "2",
+  "window_from": "2025-12",
+  "window_to": "2026-11",
+  "extracted_from_utc": "2026-12-02T09:00:00Z",
+  "extracted_to_utc": "2026-12-02T09:00:01Z",
+  "responses": [
+    {
+      "file": "response-1.json",
+      "sha256": "5efdedffe94cd621002a3829689835993cdb53d6129508d29b6c6faeb84730ee",
+      "params": {
+        "statistikaLiik": "korteriomand",
+        "aastast": "2025",
+        "kuust": "12",
+        "aastani": "2026",
+        "kuuni": "11",
+        "perioodid": "",
+        "mkKood": "0037",
+        "ovKood": "0176,0298,0339,0387,0482,0524,0596,0614",
+        "asumKood": "",
+        "piirkondId": "0",
+        "tehinguLiik": "",
+        "loikeAlt": "0",
+        "loikeYlevalt": "0",
+        "grupeeri": "false"
+      }
+    }
+  ]
+}

@@ -37,7 +37,15 @@ jobs:
         run: python tools/check_docs.py
       - name: Compile
         run: python -m compileall -q src
+      # The app tests must have no way out: a network namespace with only loopback, as the normal user. See tests/offline.py.
       - name: Unit tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo unshare --net -- sh -c 'ip link set lo up && exec setpriv --reuid="$1" --regid="$2" --init-groups env PATH="$3" CI="$4" HOME="$5" python -m unittest discover -s tests -t . -v' \
+            sh "$(id -u)" "$(id -g)" "$PATH" "$CI" "$HOME"
+      # Windows has no such namespace. There a guard in each Python process and invented answers are the only protection.
+      - name: Unit tests
+        if: runner.os != 'Linux'
         run: python -m unittest discover -s tests -t . -v
       - name: Tests were discovered
         run: |

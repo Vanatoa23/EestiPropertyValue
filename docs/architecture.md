@@ -2,8 +2,10 @@
 
 A Python package that uses only the standard library. It has three separate paths: one over quarterly snapshots, one over
 a window of twelve months, and one that looks up the assessed land value of one parcel, described in [land](land.md).
-Only the command `fetch` and the separate land command open a network connection, and only `fetch` writes files. Every
-other command reads files from disk, opens no connection and creates, changes or deletes no file.
+Three programs connect to an official source: the command `fetch`, the separate land command and, for a land lookup that
+the user has confirmed, the local app outside demo mode. Only `fetch` writes files. The app also listens on 127.0.0.1 for
+the browser on the same computer. Every other command reads files from disk, opens no connection and creates, changes or
+deletes no file.
 
 ```text
 Quarterly snapshot directory: three raw responses + manifest
@@ -35,6 +37,7 @@ Command line: text or JSON
 | `screen` | Listings file, comparison with the published median | `contracts`, `source`, `benchmark` |
 | `__main__` | Commands `validate`, `benchmark`, `page`, `fetch` and `screen`, text, JSON or page output, exit codes | all of the above |
 | `land` | The separate land command: one request for one parcel, comparison with its assessed land value, text or JSON output, exit codes | `contracts` |
+| `ui` | Local app: server on 127.0.0.1, web/ui.html, ui.css, ui_logic.js, ui.js, demo snapshot; started with `python -m eesti_property_value.ui` | `contracts`, `source`, `benchmark`, `snapshot`, `page`, `window`, `screen`, `land` |
 
 `__main__` loads `fetch` only for the command `fetch`, and `fetch` loads the network modules only for the request.
 
@@ -158,6 +161,17 @@ one document. A content policy with hashes forbids every network request. The pa
 shows either everything or one error message. Directly before the heading, a static origin line states invented or
 official data as declared in the manifest. In the browser the script only looks up, formats and multiplies for
 the illustration.
+
+## Local app
+
+`python -m eesti_property_value.ui` is a program of its own beside the commands above. It shows what `window.load`,
+`screen.screen`, `page.render` and `land.lookup` return and adds no figure except a count of the 40 cells by what can be
+shown. Typed rows are written as a listings file in memory and read by `screen.parse_listings`, so a file and typed rows
+follow one set of rules. The browser formats and groups the answers but does not sort, round or calculate a published
+figure; it computes only the width of two bars. The one outgoing connection is `land.lookup`, after a confirmation and
+never in demo mode. The server stores and logs nothing. Its addresses and checks are in the [app guide](ui.md).
+
+The demo snapshot in `src/eesti_property_value/demo` holds invented numbers made by the formula in `tests/demo_window.py`.
 
 ## Coordinates
 

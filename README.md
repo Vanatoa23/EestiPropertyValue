@@ -22,8 +22,10 @@ median. It does not say what an apartment is worth or whether it is underpriced.
 ## Try it
 
 Needs Python 3.13 and nothing else. `validate`, `benchmark`, `page` and `screen` work offline and only read: they
-download, write and delete nothing. `fetch` uses the network and writes, see [below](#your-own-asking-prices). Besides
-`fetch`, only the separate [land command](docs/land.md) uses the network; it writes no file. From the repository root:
+download, write and delete nothing. `fetch` uses the network and writes, see [below](#your-own-asking-prices). Two
+other programs use the network and write no file: the separate [land command](docs/land.md) and the
+[local app](docs/ui.md), which sends a cadastral identifier only after you confirm it, and never with `--demo`. From the
+repository root:
 
 ```bash
 export PYTHONPATH=src        # PowerShell: $env:PYTHONPATH = "src"
@@ -73,6 +75,17 @@ sales. What it means and what it leaves out is in the [methodology](docs/methodo
 | 2 | The district, area, quarter, month, output directory, listings file or command is not usable |
 | 3 | The snapshot is missing, damaged or not in the expected form, official data was extracted before the end of its latest quarter with data or of its window, the request failed or its answer was refused, or the snapshot or the output could not be written |
 
+### Local app
+
+```bash
+python -m eesti_property_value.ui --demo
+```
+
+This opens nothing by itself: it prints an address on your own computer to open in a browser. `--demo` shows invented data
+only. With `--snapshot data/2026-11` instead, the app shows the comparison of `screen` for prices that you type in or load
+from a file. It also looks up the assessed land value of one parcel, which sends the identifier to the public land
+cadastre service, and only after you confirm it. Options, privacy and limits are in the [app guide](docs/ui.md).
+
 ## Documents
 
 - [Sources and usage rights](docs/sources.md)
@@ -81,6 +94,7 @@ sales. What it means and what it leaves out is in the [methodology](docs/methodo
 - [Evaluation protocol](docs/evaluation.md)
 - [Limitations](docs/limitations.md)
 - [Assessed land value of one parcel](docs/land.md)
+- [Local app](docs/ui.md)
 
 ## Attribution
 
