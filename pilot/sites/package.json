@@ -1,0 +1,22 @@
+{
+  "name": "tallinn-synthetic-sites",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pilot tools with invented data for a Worker",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:core": "node --test-reporter=tap core.test.mjs",
+    "test:worker": "node --test-reporter=tap --disallow-code-generation-from-strings --max-old-space-size=64 worker.test.mjs",
+    "test": "npm run test:core && npm run test:worker"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "esbuild": "0.28.2"
+  }
+}

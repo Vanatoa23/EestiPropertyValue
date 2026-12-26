@@ -1,0 +1,551 @@
+{
+ "status": {
+  "individual_estimate": null,
+  "reason": "INSUFFICIENT_EVIDENCE",
+  "synthetic": true,
+  "origin": "Declared in the manifest, not checked: invented data.",
+  "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+  "window_from": "2025-12",
+  "window_to": "2026-11",
+  "extracted_from_utc": "2026-12-02T09:00:00Z",
+  "extracted_to_utc": "2026-12-02T09:00:01Z",
+  "days_from_window_end_to_extraction": 2,
+  "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales."
+ },
+ "rows": [
+  {
+   "district": "0176",
+   "band": "10-29,99",
+   "status": "suppressed",
+   "count": 3,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0176",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 140,
+   "median": "1800.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0176",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 5,
+   "median": "1900.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0176",
+   "band": "55-69,99",
+   "status": "no_transactions",
+   "count": 0,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0176",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 19,
+   "median": "2100.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0298",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 12,
+   "median": "1800.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0298",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 50,
+   "median": "1900.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0298",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 35,
+   "median": "2000.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0298",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 49,
+   "median": "2100.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0298",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 80,
+   "median": "2200.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0339",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 20,
+   "median": "1900.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0339",
+   "band": "30-40,99",
+   "status": "suppressed",
+   "count": 3,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0339",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 140,
+   "median": "2100.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0339",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 5,
+   "median": "2200.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0339",
+   "band": "70-249,99",
+   "status": "no_transactions",
+   "count": 0,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0387",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 19,
+   "median": "2000.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0387",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 12,
+   "median": "2100.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0387",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 50,
+   "median": "2200.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0387",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 35,
+   "median": "2300.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0387",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 49,
+   "median": "2400.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0482",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 80,
+   "median": "2100.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0482",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 20,
+   "median": "2200.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0482",
+   "band": "41-54,99",
+   "status": "suppressed",
+   "count": 3,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0482",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 140,
+   "median": "2400.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0482",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 5,
+   "median": "2500.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0524",
+   "band": "10-29,99",
+   "status": "no_transactions",
+   "count": 0,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0524",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 19,
+   "median": "2300.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0524",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 12,
+   "median": "2400.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0524",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 50,
+   "median": "2500.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0524",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 35,
+   "median": "2600.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0596",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 49,
+   "median": "2300.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0596",
+   "band": "30-40,99",
+   "status": "available",
+   "count": 80,
+   "median": "2400.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0596",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 20,
+   "median": "2500.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0596",
+   "band": "55-69,99",
+   "status": "suppressed",
+   "count": 3,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0596",
+   "band": "70-249,99",
+   "status": "missing",
+   "count": null,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0614",
+   "band": "10-29,99",
+   "status": "available",
+   "count": 5,
+   "median": "2400.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0614",
+   "band": "30-40,99",
+   "status": "no_transactions",
+   "count": 0,
+   "median": null,
+   "sd": null
+  },
+  {
+   "district": "0614",
+   "band": "41-54,99",
+   "status": "available",
+   "count": 19,
+   "median": "2600.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0614",
+   "band": "55-69,99",
+   "status": "available",
+   "count": 12,
+   "median": "2700.00",
+   "sd": "222.00"
+  },
+  {
+   "district": "0614",
+   "band": "70-249,99",
+   "status": "available",
+   "count": 50,
+   "median": "2800.00",
+   "sd": "222.00"
+  }
+ ],
+ "tools": [
+  {
+   "name": "pilot_status",
+   "description": "Show synthetic source, dates and limits.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "assess_listing",
+   "description": "Compare one confirmed asking price with its synthetic group.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "district",
+     "area_m2",
+     "price_eur"
+    ],
+    "properties": {
+     "district": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+     },
+     "area_m2": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 249
+       },
+       {
+        "type": "string",
+        "maxLength": 6,
+        "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+       }
+      ],
+      "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+     },
+     "price_eur": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 100000000
+     },
+     "label": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{1,3}$"
+     },
+     "condition": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "needs_work",
+       "standard",
+       "renovated"
+      ]
+     },
+     "floor": {
+      "type": "integer",
+      "minimum": -5,
+      "maximum": 100
+     },
+     "year": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 2026
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "rank_listings",
+   "description": "Order confirmed synthetic rows by asking price against the group.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "listings"
+    ],
+    "properties": {
+     "listings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "district",
+        "area_m2",
+        "price_eur"
+       ],
+       "properties": {
+        "district": {
+         "type": "string",
+         "maxLength": 32,
+         "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+        },
+        "area_m2": {
+         "oneOf": [
+          {
+           "type": "integer",
+           "minimum": 10,
+           "maximum": 249
+          },
+          {
+           "type": "string",
+           "maxLength": 6,
+           "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+          }
+         ],
+         "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+        },
+        "price_eur": {
+         "type": "integer",
+         "minimum": 1000,
+         "maximum": 100000000
+        },
+        "label": {
+         "type": "string",
+         "pattern": "^[A-Z][0-9]{1,3}$"
+        },
+        "condition": {
+         "type": "string",
+         "enum": [
+          "unknown",
+          "needs_work",
+          "standard",
+          "renovated"
+         ]
+        },
+        "floor": {
+         "type": "integer",
+         "minimum": -5,
+         "maximum": 100
+        },
+        "year": {
+         "type": "integer",
+         "minimum": 1000,
+         "maximum": 2026
+        }
+       }
+      },
+      "minItems": 1,
+      "maxItems": 50
+     },
+     "max_price_eur": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 100000000
+     },
+     "min_area_m2": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 249
+       },
+       {
+        "type": "string",
+        "maxLength": 6,
+        "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+       }
+      ],
+      "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+     },
+     "max_area_m2": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 249
+       },
+       {
+        "type": "string",
+        "maxLength": 6,
+        "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+       }
+      ],
+      "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+     },
+     "districts": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 32,
+       "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+      },
+      "minItems": 1,
+      "maxItems": 8
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}
