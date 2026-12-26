@@ -37,3 +37,20 @@ python tests/offline.py python -m unittest pilot.test_server -v
 ```
 
 The first suite includes the dependency-free comparisons in tests/test_assist.py. The separate SDK test launches a guarded stdio child and checks a simulated confirmed screenshot and six supplied rows. [Parity cases](parity_cases.json) use the demo manifest. Each optional group replaces the exact matching cell for the case only. The first assessment uses invented SD €300/m², producing **€85,000–€115,000 group dispersion band (median ± one published standard deviation; unknown coverage), not individual value** and −0.67 SD. Refusals encode the fixed MCP error text under error. The [amendment 2 cases](parity_cases_a2.json) replace every size band in each named district for that case. Keep these full expected results unchanged when testing another adapter.
+
+## Sites adapter
+
+[pilot/sites](sites) answers the same three tools with the same results over HTTP, in the form that a Cloudflare-type Worker runs: `POST /mcp`, MCP 2026-07-28 only, stateless, one JSON answer per request. It holds only the invented window, copied into `data.json`, and does not start with data that is not declared synthetic. It is code only. Nothing here configures or deploys it.
+
+**The adapter has no protection of its own: no sign-in, no access list, no rate limit.** Sites checks access before it passes a request on. Do not run the adapter anywhere else. It never reads the identity headers that Sites adds.
+
+It accepts slightly different input than the local server. `90000.0` counts as `90000`, a district name that matches only through rare letters such as ſ is refused, and a field named `__proto__` may be dropped.
+
+With Node 22, install once in pilot/sites (only this needs registry access), then test:
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+`pilot.test_server` above also checks that `data.json` is exactly what `PYTHONPATH=src python -m pilot.sites.make_data` writes. Change the demo window or the tool list only together with that file.

@@ -1,7 +1,9 @@
 """Run separately with the pinned SDK and the repository's offline guard."""
 
+import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
 from decimal import Decimal
@@ -15,6 +17,7 @@ from tests import offline
 from tests.demo_window import DEMO
 from eesti_property_value import screen, window
 from pilot import server
+from pilot.sites import make_data
 
 ROOT = Path(__file__).resolve().parents[1]
 # Invented screenshot transcribed and checked against the supplied example.
@@ -32,6 +35,27 @@ class StartupTest(unittest.TestCase):
                 constructor.assert_not_called()
         self.assertIs(snapshot.manifest["synthetic"], True)
         self.assertIsInstance(server.make_server(snapshot), server.Server)
+
+    def test_refuses_missing_entry_and_zero(self):
+        snapshot = window.load(DEMO)
+        missing = {key: value for key, value in snapshot.manifest.items() if key != "synthetic"}
+        for name, manifest in (("missing", missing), ("zero", snapshot.manifest | {"synthetic": 0})):
+            with self.subTest(synthetic=name), patch.object(server, "Server") as constructor:
+                with self.assertRaises((KeyError, ValueError)):
+                    server.make_server(replace(snapshot, manifest=manifest))
+                constructor.assert_not_called()
+
+
+class SitesDataTest(unittest.TestCase):
+    def test_make_data_writes_the_committed_bytes(self):
+        committed = (ROOT / "pilot/sites/data.json").read_bytes()
+        self.assertEqual(hashlib.sha256(committed).hexdigest(),
+                         "453e64bce1f397ef9751eb5147e6abff47d37dfb0c41fa5ac74c2e935921470f")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "data.json"
+            make_data.main(target)
+            self.assertEqual(target.read_bytes(), committed)
+        self.assertEqual(make_data.TARGET, ROOT / "pilot/sites/data.json")
 
 
 class StdioTest(unittest.IsolatedAsyncioTestCase):
