@@ -91,7 +91,7 @@ Two rooms by the river,Alder vald,50,90000
 "Label, with a comma",9002,"48,5",80000
 ```
 
-These names and codes are invented. Use the code or the complete name as `fetch-area` shows it, with its "vald" or "linn".
+These names and codes are invented. Use the code or the complete name exactly as `fetch-area` shows it.
 If the published median were 2000 EUR/m², an invented figure, the first row would give 1 800,00 EUR/m², ratio 0,900 and
 difference -10,0 %. One group covers a whole municipality, so its towns and villages are mixed. This is not a valuation.
 Add `--json` for machine-readable output.

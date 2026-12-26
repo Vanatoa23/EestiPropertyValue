@@ -45,7 +45,7 @@ Volume: one run of `fetch-area` sends at most two requests, one run of `fetch` a
 The code list (`filter/omavalitsused`) gives `mkNimi`, `ovKood`, `ovNimi`, `ovTyyp` and `parentOvKood` for one county. Seen once,
 for county 0037, by the project manager: 24 rows, 16 of them without a parent and 8 with the parent 0784, Tallinn.
 Not known when this was written: whether the price answer uses the municipal code in `geoKood`, and whether `ovNimi` contains `vald` or
-`linn`. `fetch-area` refuses an answer with other codes, and `screen-area` accepts only the complete name from the list.
+`linn`. `fetch-area` refuses an answer with other codes, and `screen-area` accepts the code or the complete name from the list.
 
 ### Fields observed
 

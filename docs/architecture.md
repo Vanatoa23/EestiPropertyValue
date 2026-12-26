@@ -191,7 +191,7 @@ Row numbers count CSV records, the header is row 1, and blank lines count but ar
 For `screen-area` the second column is `municipality` and everything else is the same. It takes the code or the complete name of
 an eligible municipality. Outer blanks, case and diacritics do not matter; everything else does. What counts is the number
 of different municipalities that an entry fits, by code or by name; the code has no precedence. An entry that fits several is
-refused as ambiguous, also when it is the code of one and the name of another. A name without its "vald" or "linn" fits none. Tallinn, its districts, their codes and their
+refused as ambiguous, also when it is the code of one and the name of another. A part of a name fits none. Tallinn, its districts, their codes and their
 names in the stored list are looked for first and refused with `TALLINN_USE_DISTRICTS`. `screen-area` checks the snapshot
 before the listings, `screen` the listings before the snapshot.
 

@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import ssl
+import subprocess
 import sys
 import types
 import unittest
@@ -22,8 +23,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-from tests import offline
-from tests import test_municipal_public as public  # loads no part of the program before its setUpModule
+ROOT = Path(__file__).resolve().parents[1]
+for _path in (str(ROOT), str(ROOT / "src")):  # for a direct start of this file, from any folder
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from tests import offline  # noqa: E402
+from tests import test_municipal_public as public  # noqa: E402  (loads no part of the program before its setUpModule)
 
 ADDRESS = f"{public.CODES}?mkKood=0999"
 OK = b"HTTP/1.1 200 OK\r\n"
@@ -122,6 +128,14 @@ class Case(public.Base):
         """Run fetch_area of the module under test, which Faults replaces."""
         self.wire = public.Wire() if wire is None else wire
         return fetch.fetch_area("0037", "2026-11", str(out or self.out), transport=self.wire, now=now or self.wire.clock)
+
+
+class DirectStart(Case):
+    def test_this_file_starts_from_another_folder(self):
+        environment = {name: value for name, value in os.environ.items() if name.upper() != "PYTHONPATH"}
+        ran = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "-h"], cwd=self.root, env=environment,
+                             capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertEqual(ran.returncode, 0, ran.stderr)  # -h ends after the imports and before setUpModule
 
 
 class Systems(Case):
@@ -343,6 +357,19 @@ class Snapshots(Case):
         city = [item for item in public.CODE_LIST if "0784" in (item["ovKood"], item["parentOvKood"])]
         self.assertIn("fewer than 2", self.invalid(self.changed(codes=public.encode([*city, public.muni("9001", "Only vald")]))))
 
+    def test_the_stored_code_list_has_at_most_256_kib(self):
+        raw = public.encode(public.CODE_LIST)
+        municipal.load(self.changed(codes=raw + b" " * (256 * 1024 - len(raw))))
+        shutil.rmtree(self.out)
+        self.assertIn("larger than", self.invalid(self.changed(codes=raw + b" " * (256 * 1024 + 1 - len(raw)))))
+
+    def test_tallinn_is_refused_in_another_county_also_as_a_child(self):
+        wire = public.Wire(codes=public.encode([
+            public.muni("8001", "First vald"), public.muni("8002", "Second vald"), public.muni("0784", "Metropol linn", "8001")]))
+        self.refused(self.cli_fetch(wire, county="0999"), 3, "CODES_INVALID")
+        self.assertEqual(len(wire.calls), 1)
+        self.empty()
+
     def test_the_directory_holds_exactly_three_files(self):
         self.area()
         for name in ("response-3.json", "desktop.ini", ".hidden", "listings.csv", "folder"):
@@ -435,7 +462,7 @@ class Meaning(Case):
         lines = self.cli_fetch(public.Wire(), end="2026-11")[1].splitlines()
         first = lines.index("Municipalities, each with its code:") + 1
         self.assertEqual(lines[first:first + 8], [f"  {public.NAMES[code]} ({code})" for code in public.ELIGIBLE])
-        self.assertIn("Municipalities without any row in a size band: Empty vald (9004)", lines)
+        self.assertIn("Municipalities without a row in any size band: Empty vald (9004)", lines)
         for number in (1, 2):
             digest = hashlib.sha256((self.out / f"response-{number}.json").read_bytes()).hexdigest()
             self.assertIn(f"SHA-256 of response-{number}.json: {digest}", lines)

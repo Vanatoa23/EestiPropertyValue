@@ -146,7 +146,7 @@ def _fetch_area_text(stored) -> str:
         *(f"  {place}" for place in places.values()),
         f"Groups: {len(stored.observations)} expected; {status['available']} with a price, {status['suppressed']} masked, "
         f"{status['no_transactions']} without sales, {status['missing']} missing.",
-        "Municipalities without any row in a size band: "
+        "Municipalities without a row in any size band: "
         + (", ".join(places[code] for code in municipal.without_rows(stored)) or "none"),
         *(["Tallinn is not included. Use fetch and screen for its districts."] if stored.codes.tallinn else []),
         f"Source: {manifest['attribution']}, {' and '.join(entry['source'] for entry in manifest['responses'])}",
