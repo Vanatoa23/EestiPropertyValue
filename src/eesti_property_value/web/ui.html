@@ -50,8 +50,8 @@
 <fieldset class="choice">
 <legend>How do you want to enter them?</legend>
 <div class="options">
-<label><input type="radio" name="entry" value="rows" checked><span>Typing</span></label>
-<label><input type="radio" name="entry" value="file"><span>CSV file</span></label>
+<label><input type="radio" name="entry" value="rows" autocomplete="off" checked><span>Typing</span></label>
+<label><input type="radio" name="entry" value="file" autocomplete="off"><span>CSV file</span></label>
 </div>
 </fieldset>
 <div id="rows-panel">
@@ -61,7 +61,7 @@
 <div id="file-panel" hidden>
 <div class="field">
 <label for="file">CSV file</label>
-<input id="file" type="file" accept=".csv,text/csv" aria-describedby="file-help file-error">
+<input id="file" type="file" autocomplete="off" accept=".csv,text/csv" aria-describedby="file-help file-error">
 <p id="file-error" class="error"></p>
 </div>
 <div id="file-help" class="help">
@@ -119,8 +119,8 @@
 <fieldset id="buildings" class="choice" role="radiogroup" aria-describedby="buildings-error">
 <legend>Does the price include buildings?</legend>
 <div class="options">
-<label><input type="radio" name="buildings" value="yes" aria-describedby="buildings-error"><span>Yes</span></label>
-<label><input type="radio" name="buildings" value="no" aria-describedby="buildings-error"><span>No</span></label>
+<label><input type="radio" name="buildings" value="yes" autocomplete="off" aria-describedby="buildings-error"><span>Yes</span></label>
+<label><input type="radio" name="buildings" value="no" autocomplete="off" aria-describedby="buildings-error"><span>No</span></label>
 </div>
 <p id="buildings-error" class="error"></p>
 </fieldset>

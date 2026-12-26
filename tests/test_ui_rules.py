@@ -107,6 +107,24 @@ class OfflineGuard(Case):
         GUARD.blocked.clear()
         RECORD.write_text("", encoding="ascii")
 
+    def test_every_test_here_ends_with_an_empty_record(self):
+        def failures(action):
+            class Probe(Case):
+                def runTest(self):
+                    action()
+
+            result = unittest.TestResult()
+            try:
+                Probe().run(result)
+            finally:
+                GUARD.blocked.clear()
+                RECORD.write_text("", encoding="ascii")
+            return len(result.failures), len(result.errors)
+
+        self.assertEqual(failures(lambda: None), (0, 0))
+        self.assertEqual(failures(lambda: RECORD.write_text("socket.connect\n", encoding="ascii")), (1, 0))
+        self.assertEqual(failures(lambda: GUARD.blocked.append("socket.connect")), (1, 0))
+
     @unittest.skipUnless(sys.platform == "linux", "only Linux has the namespace")
     def test_without_isolation_nothing_starts(self):
         reachable = mock.patch.object(offline, "_unreachable", return_value=False)
@@ -119,7 +137,7 @@ class OfflineGuard(Case):
             test_ui.setUpModule()
 
 
-class FrozenTests(unittest.TestCase):
+class FrozenTests(Case):
     def test_the_wrapper_refuses_a_direct_start_and_a_changed_file(self):
         with tempfile.TemporaryDirectory() as name:
             shutil.copytree(ROOT / "tests", Path(name) / "tests", ignore=shutil.ignore_patterns("__pycache__"))
@@ -131,6 +149,48 @@ class FrozenTests(unittest.TestCase):
                                             env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(reason, result.stderr)
+
+    @unittest.skipUnless(sys.platform == "linux", "only Linux has the namespace")
+    def test_without_isolation_the_import_fails_and_loads_no_frozen_test(self):
+        code = """if True:
+            import sys
+            sys.path[:0] = sys.argv[1:]
+            from tests import offline
+            offline._unreachable = lambda *address: False
+            try:
+                import tests.test_ui
+            except offline.NotIsolated:
+                print("refused", hasattr(sys, "_epv9_guard"), "eesti_property_value" in sys.modules)
+        """
+        result = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(ROOT), str(ROOT / "src")], capture_output=True, timeout=30)
+        self.assertEqual((result.stdout, result.stderr), (b"refused False False\n", b""))
+
+    def test_a_child_of_the_frozen_tests_notes_a_way_out(self):
+        """The frozen guard ends the child with the same code, but only `offline.protect` writes to the record file."""
+        with tempfile.TemporaryDirectory() as name:
+            package = Path(name) / "eesti_property_value"
+            package.mkdir()
+            (package / "__init__.py").touch()
+            (package / "ui.py").write_text("""import socket
+def main(arguments):
+    socket.socket(socket.AF_INET, socket.SOCK_DGRAM).connect(("192.0.2.1", 9))
+""", encoding="ascii")
+            record = Path(name) / "record"
+            result = subprocess.run([sys.executable, "-I", "-B", "-c", test_ui.CHILD, name], capture_output=True, timeout=30,
+                                    env={**os.environ, offline.RECORD: str(record)})
+            self.assertEqual((result.returncode, result.stdout, result.stderr), (offline.VIOLATION, b"", b""))
+            self.assertTrue(record.exists(), "nothing was noted")
+            self.assertEqual(record.read_text(encoding="ascii"), "socket.connect\n")
+
+    def test_the_frozen_tests_end_with_an_empty_record(self):
+        # The isolation is proven already, and here the guard of this module would refuse the proof.
+        with mock.patch.dict(os.environ), mock.patch.object(offline, "require_isolation"):
+            test_ui.setUpModule()
+            test_ui.tearDownModule()
+            test_ui.setUpModule()
+            Path(os.environ[offline.RECORD]).write_text("socket.connect\n", encoding="ascii")
+            with self.assertRaisesRegex(AssertionError, "socket.connect"):
+                test_ui.tearDownModule()
 
 
 class Requests(Case):
@@ -399,6 +459,18 @@ class StaticFiles(unittest.TestCase):
         self.assertIsNone(re.search(r"<style|\sstyle=|\son[a-z]+=|<script(?! src=)|javascript:", text))
         loaded = re.findall(r'(?:src|href)="([^"#]+)"', text)
         self.assertEqual({item.partition(",")[0] for item in loaded}, {"data:image/png;base64", "/ui.css", "/ui_logic.js", "/ui.js", "/quarterly"})
+
+    def test_the_browser_restores_no_input(self):
+        """After Back a browser puts old answers into a new page, where they do not fit what is shown."""
+        fields = re.findall(r"<(?:input|select|textarea)[^>]*>", (WEB / "ui.html").read_text(encoding="utf-8"))
+        self.assertEqual((len(fields), [field for field in fields if 'autocomplete="off"' not in field]), (7, []))
+
+    def test_no_focus_is_hidden(self):
+        text = (WEB / "ui.css").read_text(encoding="utf-8")
+        self.assertIn(":focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }", text)
+        hidden = re.findall(r"^(.+?) \{[^}]*outline(?:-style|-width|-color)?: *(?:none|0|transparent)", text, re.M)
+        self.assertEqual(hidden, [".options input"])  # its label shows the ring instead
+        self.assertIn(".options label:has(:focus-visible) { outline: 3px solid var(--accent);", text)
 
     def test_colours_are_those_of_the_quarterly_page(self):
         def variables(name):

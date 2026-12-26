@@ -120,6 +120,11 @@
 
   const typing = () => $("screen-form").elements.entry.value === "rows";
 
+  function showPanel() {
+    $("rows-panel").hidden = !typing();
+    $("file-panel").hidden = typing();
+  }
+
   function inputChanged() {
     screenVersion += 1;
     $("screen-problem").hidden = true;
@@ -311,6 +316,7 @@
     $("coverage").replaceChildren(...UI.coverage(state.snapshot.coverage).map((line) =>
       el("li", {}, el("span", { class: "count", text: line.count }), " ", el("span", { text: line.words }))));
     addEntry();
+    showPanel();
     $("add-row").addEventListener("click", () => {
       const entry = addEntry();
       inputChanged();
@@ -318,8 +324,7 @@
     });
     for (const option of $("screen-form").elements.entry) {
       option.addEventListener("change", () => {
-        $("rows-panel").hidden = !typing();
-        $("file-panel").hidden = typing();
+        showPanel();
         inputChanged();
       });
     }
