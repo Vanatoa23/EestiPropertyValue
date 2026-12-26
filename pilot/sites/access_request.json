@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"p-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"case","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}
