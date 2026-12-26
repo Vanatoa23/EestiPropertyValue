@@ -1,0 +1,51 @@
+name: EPV-012 Windows 3.13.9
+on:
+  push:
+    branches: [ci-temp/epv-012-windows]
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reviewed head
+            commit: 511b78fa905787c02d6b8bf9b49fa58b75c7c765
+            tree: e009385e9ed61ea9963fe97b5194abed129255bf
+          - name: base control
+            commit: ee421560a2c54b9e84782e1c75c75609779d872b
+            tree: 31f10732b87dbec4ec03ffbe9e0aaec84b5fcfd5
+    name: ${{ matrix.name }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.commit }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.9"
+      - name: Exact source and Python
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ matrix.commit }}"
+          test "$(git rev-parse 'HEAD^{tree}')" = "${{ matrix.tree }}"
+          test "$(python -c 'import platform; print(platform.python_version())')" = "3.13.9"
+      - name: Full suite
+        if: matrix.name == 'reviewed head'
+        run: |
+          python -m compileall -q src
+          python -m unittest discover -s tests -t . -v
+      - name: The defect shows at the base
+        if: matrix.name == 'base control'
+        run: |
+          if python -m unittest tests.test_ui_rules > "$RUNNER_TEMP/log.txt" 2>&1; then exit 1; fi
+          grep -E '^(ERROR|FAIL|Ran|FAILED)' "$RUNNER_TEMP/log.txt"
+          tr -d '\r' < "$RUNNER_TEMP/log.txt" | grep -qx 'FAILED (errors=10)'
+      - name: Source unchanged
+        run: test -z "$(git status --porcelain)"
