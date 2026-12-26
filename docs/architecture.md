@@ -143,8 +143,10 @@ power failure, or about someone who changes the temporary directory itself.
 ## Municipal snapshot
 
 A directory with exactly `manifest.json`, `response-1.json` (the code list) and `response-2.json` (the prices), made by
-`fetch-area --county CODE --end YYYY-MM --out DIR`. Any other file in it makes it invalid. The other commands and the local
-app refuse it, and `screen-area` refuses the other two kinds of snapshot.
+`fetch-area --county CODE --end YYYY-MM --out DIR`. Any other entry, also a hidden file or a subdirectory, makes it
+`SNAPSHOT_INVALID`. That includes a file added by the operating system, such as `desktop.ini`, or by the user, such as a
+listings file. The other commands and the local app refuse this directory, and `screen-area` refuses the other two kinds
+of snapshot.
 
 | Manifest key | Content |
 |---|---|
@@ -187,8 +189,9 @@ Row numbers count CSV records, the header is row 1, and blank lines count but ar
 | `price_eur` | Whole euros from 1000 to 100000000, digits only |
 
 For `screen-area` the second column is `municipality` and everything else is the same. It takes the code or the complete name of
-an eligible municipality. Outer blanks, case and diacritics do not matter; everything else does. A name that fits several
-municipalities is refused, and so is a name without its "vald" or "linn". Tallinn, its districts, their codes and their
+an eligible municipality. Outer blanks, case and diacritics do not matter; everything else does. What counts is the number
+of different municipalities that an entry fits, by code or by name; the code has no precedence. An entry that fits several is
+refused as ambiguous, also when it is the code of one and the name of another. A name without its "vald" or "linn" fits none. Tallinn, its districts, their codes and their
 names in the stored list are looked for first and refused with `TALLINN_USE_DISTRICTS`. `screen-area` checks the snapshot
 before the listings, `screen` the listings before the snapshot.
 

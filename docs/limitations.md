@@ -28,6 +28,9 @@
   different prices are mixed. The source does not state which municipal boundaries it applies to older sales.
 - **Counties.** County codes other than 0037 are accepted but were not tried against the source. A county with fewer than two
   municipalities is refused, because the source omits the code in a query for one area. One run covers one county.
+- **Nothing else in a municipal snapshot directory.** `screen-area` refuses a directory that holds anything besides its three
+  files, such as a `desktop.ini` added by the operating system or the user's own listings file. Keep listings elsewhere. Snapshots
+  of `fetch` and quarterly snapshots do not have this limit.
 - **No municipal view in the local app.** The app refuses a municipal snapshot. The comparison exists as commands only.
 - **Invented answers in the tests.** The tests do not show that the source answers a query for municipalities in the expected
   form. Another form is refused, not guessed at.

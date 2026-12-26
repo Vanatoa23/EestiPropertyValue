@@ -13,6 +13,7 @@ import importlib
 import io
 import json
 import os
+import shutil
 import ssl
 import sys
 import types
@@ -344,8 +345,16 @@ class Snapshots(Case):
 
     def test_the_directory_holds_exactly_three_files(self):
         self.area()
-        (self.out / "response-3.json").write_bytes(b"[]")
-        self.invalid(self.out)
+        for name in ("response-3.json", "desktop.ini", ".hidden", "listings.csv", "folder"):
+            extra = self.out / name
+            extra.mkdir() if name == "folder" else extra.touch()
+            with self.subTest(name):
+                problem = self.invalid(self.out)
+                for expected in FILES:
+                    self.assertIn(expected, problem)
+                self.assertNotIn(name, problem)
+            extra.rmdir() if name == "folder" else extra.unlink()
+        municipal.load(self.out)
 
     def test_both_hashes_are_compared_before_anything_is_decoded(self):
         self.area()
@@ -432,11 +441,29 @@ class Meaning(Case):
             self.assertIn(f"SHA-256 of response-{number}.json: {digest}", lines)
 
     def test_a_name_that_is_the_code_of_another_municipality_is_ambiguous(self):
-        codes = copy.deepcopy(public.CODE_LIST)
-        codes[0]["ovNimi"] = "9001"
-        self.area(public.Wire(codes=public.encode(codes)))
-        self.assertIn("ambiguous", self.refused(self.screen("a,9001,50,90000\n"), 2, "LISTINGS_ROW"))
+        self.renamed("9001")
+        problem = self.refused(self.screen("a,9001,50,90000\n"), 2, "LISTINGS_ROW")
+        self.assertIn("row 2: municipality is ambiguous; use a code or full name that fits only one.", problem)
+        for entry, code in (("9007", "9007"), ("Quiet vald", "9001")):  # each still has an entry that fits it alone
+            self.assertEqual(self.rows(f"a,{entry},50,90000\n")["rows"][0]["municipality"]["code"], code)
+
+    def test_a_municipality_that_fits_by_code_and_name_is_one_match(self):
+        self.renamed("9007")
         self.assertEqual(self.rows("a,9007,50,90000\n")["rows"][0]["median"], "2000.00")
+
+    def test_tallinn_comes_before_every_other_match(self):
+        for name in ("0784", "0298", "Kesklinn"):
+            with self.subTest(name):
+                self.renamed(name)
+                self.refused(self.screen(f"a,{name},50,90000\n"), 2, "TALLINN_USE_DISTRICTS")
+                self.assertEqual(self.rows("a,9007,50,90000\n")["rows"][0]["municipality"]["name"], name)
+                shutil.rmtree(self.out)
+
+    def renamed(self, name):
+        """Store a snapshot in which municipality 9007 has this name."""
+        codes = copy.deepcopy(public.CODE_LIST)
+        codes[0]["ovNimi"] = name
+        self.area(public.Wire(codes=public.encode(codes)))
 
     def test_an_unknown_command_adds_only_the_two_names(self):
         problem = public.cli("nonsense")[2]

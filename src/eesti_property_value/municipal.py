@@ -239,7 +239,7 @@ def _finder(codes: CodeList):
         if not found:
             raise screen.row_refusal(number, "municipality is not known; use the code or full name shown by fetch-area.")
         if len(found) > 1:
-            raise screen.row_refusal(number, "municipality is ambiguous; use the code shown by fetch-area.")
+            raise screen.row_refusal(number, "municipality is ambiguous; use a code or full name that fits only one.")
         return found[0]
 
     return find
