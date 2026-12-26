@@ -3,8 +3,10 @@
 import json
 import sys
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -12,10 +14,24 @@ from mcp.client.stdio import stdio_client
 from tests import offline
 from tests.demo_window import DEMO
 from eesti_property_value import screen, window
+from pilot import server
 
 ROOT = Path(__file__).resolve().parents[1]
 # Invented screenshot transcribed and checked against the supplied example.
 CONFIRMED = dict(label="A1", district="Kesklinn", area_m2=50, price_eur=90000)
+
+
+class StartupTest(unittest.TestCase):
+    def test_requires_literal_synthetic_true(self):
+        snapshot = window.load(DEMO)
+        for value in (False, None, 1, "true"):
+            with self.subTest(synthetic=value), patch.object(server, "Server") as constructor:
+                candidate = replace(snapshot, manifest=snapshot.manifest | {"synthetic": value})
+                with self.assertRaises(ValueError):
+                    server.make_server(candidate)
+                constructor.assert_not_called()
+        self.assertIs(snapshot.manifest["synthetic"], True)
+        self.assertIsInstance(server.make_server(snapshot), server.Server)
 
 
 class StdioTest(unittest.IsolatedAsyncioTestCase):

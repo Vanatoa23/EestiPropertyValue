@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from eesti_property_value import assist, screen, window
-from eesti_property_value.contracts import InputError
+from eesti_property_value.contracts import DISTRICTS, InputError
 from tests.demo_window import DEMO
 
 CASES = Path(__file__).resolve().parents[1] / "pilot" / "parity_cases.json"
@@ -33,6 +33,28 @@ class AssistantTests(unittest.TestCase):
                             group[name] = Decimal(group[name])
                     observation = SimpleNamespace(**group)
                     snapshot = SimpleNamespace(manifest=snapshot.manifest, get=lambda *_: observation)
+                try:
+                    actual = getattr(assist, case["tool"])(snapshot, **case["arguments"])
+                except InputError as error:
+                    actual = {"error": str(error)}
+                self.assertEqual(actual, case["expected"])
+
+    def test_amendment_2_parity(self):
+        cases = json.loads(CASES.with_name("parity_cases_a2.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cases), 30)
+        for case in cases:
+            with self.subTest(case=case["name"]):
+                # The loader normally prevents a published price for four sales.
+                # Substitute the frozen statistics for every band in each named district.
+                observations = []
+                for cell in self.snapshot.observations:
+                    group = case["groups"].get(DISTRICTS[cell.district])
+                    if group is not None:
+                        cell = SimpleNamespace(district=cell.district, band=cell.band,
+                                               status=group["status"], count=group["count"],
+                                               median=Decimal(group["median"]), sd=Decimal(group["sd"]))
+                    observations.append(cell)
+                snapshot = replace(self.snapshot, observations=tuple(observations))
                 try:
                     actual = getattr(assist, case["tool"])(snapshot, **case["arguments"])
                 except InputError as error:
