@@ -111,8 +111,11 @@ def _check_values(row) -> None:
             raise DataError("median and mean must be positive")
 
 
-def _check_totals(segments, districts, periods) -> None:
-    """Check that the band counts of every district and period add up to the published total."""
+def _check_totals(segments, districts, periods, unnamed=None) -> None:
+    """Check that the band counts of every district and period add up to the published total.
+
+    A refusal names the district and period, or says only `unnamed` where the codes themselves come from the source.
+    """
     for district in districts:
         for period in periods:
             band_rows = [
@@ -121,9 +124,9 @@ def _check_totals(segments, districts, periods) -> None:
             ]
             kokku = segments.get((district, "KOKKU", period))
             if band_rows and kokku is None:
-                raise DataError(f"district {district} period {period} has band rows but no KOKKU row")
+                raise DataError(f"{unnamed or f'district {district} period {period}'} has band rows but no KOKKU row")
             if kokku is not None and sum(row["arv"] for row in band_rows) != kokku["arv"]:
-                raise DataError(f"band counts do not add up to the KOKKU count for {district} {period}")
+                raise DataError(f"band counts do not add up to the KOKKU count for {unnamed or f'{district} {period}'}")
 
 
 def _statistics(row) -> tuple:
@@ -176,8 +179,11 @@ def parse_response(raw: bytes, params: dict) -> list[Observation]:
     ]
 
 
-def parse_window_response(raw: bytes) -> list[tuple]:
-    """Adapt the response to one query without periods into (district, band, status, count, median, mean, sd)."""
+def parse_window_response(raw: bytes, codes=DISTRICTS, area=None) -> list[tuple]:
+    """Adapt the response to one query without periods into (code, band, status, count, median, mean, sd).
+
+    Only the requested codes are accepted: the districts, or others together with the word for such an area.
+    """
     band_labels = {band.label for band in BANDS}
     period = "window"  # stands for the one period in keys and messages; the source sends null
     segments = {}
@@ -188,18 +194,18 @@ def parse_window_response(raw: bytes) -> list[tuple]:
             raise DataError("periood must be null in the response to a query without periods")
         if not isinstance(district, str) or not isinstance(label, str):
             raise DataError("geoKood and nimi must be strings")
-        if district not in DISTRICTS:
-            raise DataError("a row has an unknown district code")
+        if district not in codes:
+            raise DataError(f"a row has an unknown {area or 'district'} code")
         if label != "KOKKU" and label not in band_labels:
             raise DataError("a row has an unknown size band")
         if (district, label, period) in segments:
             raise DataError("two rows describe the same segment")
         segments[district, label, period] = row
         _check_values(row)
-    _check_totals(segments, DISTRICTS, (period,))
+    _check_totals(segments, codes, (period,), area and f"a {area}")
     return [
         (district, band, *_statistics(segments.get((district, band.label, period))))
-        for district in DISTRICTS for band in BANDS
+        for district in codes for band in BANDS
     ]
 
 

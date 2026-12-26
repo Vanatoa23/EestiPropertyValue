@@ -9,12 +9,20 @@ read from the manifest; the program cannot check it.
 A window snapshot has the same population for twelve consecutive months, published by the source as one figure per
 district and size band. It is not computed from quarters.
 
+A municipal snapshot has the same population and window for the municipalities of one county:
+
+- **Tallinn is excluded.** Its districts have their own commands, `fetch` and `screen`.
+- **No overlap.** Only areas without a parent in the source's code list are requested. A part of a municipality is never
+  requested beside the whole, so no sale is counted twice.
+- **Whole municipalities.** One group covers all towns and villages of a municipality, whatever their prices.
+- **No total.** There is no figure for the county or the country.
+
 The source states that its separate price *index* excludes transactions between related parties and similar non-market
 sales. It makes no such statement for this report, so such sales may be included.
 
 ## Statistic
 
-The benchmark is the **published median EUR/m²** of one segment: district, size band, and quarter or window. We do not
+The benchmark is the **published median EUR/m²** of one segment: district or municipality, size band, and quarter or window. We do not
 compute it.
 
 - A mean never stands in for a median.
@@ -49,6 +57,10 @@ and nothing is derived by subtraction.
 
 `screen` divides each asking price by its area and compares the result with the published median of the same district and
 size band over the window. No other district, band or period is used when that group has too few sales.
+
+`screen-area` does the same with the municipality in place of the district. A group that is masked, has no sales or has no row
+stays that way: it is not replaced by another size band, another municipality or the county, and the published total of the
+municipality is neither shown nor used in its place.
 
 | Group | Shown |
 |---|---|
