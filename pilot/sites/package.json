@@ -8,15 +8,19 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "node build.mjs",
     "test:core": "node --test-reporter=tap core.test.mjs",
     "test:worker": "node --test-reporter=tap --disallow-code-generation-from-strings --max-old-space-size=64 worker.test.mjs",
-    "test": "npm run test:core && npm run test:worker"
+    "test:supplement": "node --test-reporter=tap --disallow-code-generation-from-strings --max-old-space-size=64 supplement.test.mjs",
+    "test:bundle": "node --test-reporter=tap bundle.test.mjs",
+    "test": "npm run build && npm run test:core && npm run test:worker && npm run test:supplement && npm run test:bundle"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.6.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "workerd": "1.20261217.1"
   }
 }

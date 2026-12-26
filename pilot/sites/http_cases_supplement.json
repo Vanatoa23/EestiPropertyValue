@@ -1,0 +1,1599 @@
+[
+ {
+  "name": "origin https://pilot.invalid.other.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invalid.other.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://pilot.invalid:8443",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invalid:8443"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://pilot.invalid\u0040other.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invalid\u0040other.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://pilot.invalid/",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invalid/"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://other-pilot.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://other-pilot.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://sub.pilot.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://sub.pilot.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin http://pilot.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "http://pilot.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "assess, unknown field address",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"address\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field address",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"address\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field url",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"url\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field url",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"url\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field owner",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"owner\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field owner",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"owner\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field seller",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"seller\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field seller",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"seller\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field phone",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"phone\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field phone",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"phone\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field email",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field email",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field notes",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"notes\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field notes",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"notes\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field image",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"image\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field image",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"image\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field lat",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"lat\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field lat",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"lat\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field cadastral",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"cadastral\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field cadastral",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"cadastral\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field District",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"District\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field District",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"District\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, unknown field price",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"price\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, unknown field price",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"price\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "tie, order of input",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"price_eur\":293902,\"label\":\"A1\"},{\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"price_eur\":43491,\"label\":\"B2\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"order\":\"asking price against the group\",\"matches\":[{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":1,\"label\":\"A1\",\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"area_band_m2\":\"70-249,99\",\"price_eur\":293902,\"asking_eur_m2\":\"1960.00\",\"median_eur_m2\":\"2800.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-3.78\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":419860,\"group_dispersion_band\":{\"low_eur\":386571,\"high_eur\":453149,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":2,\"label\":\"B2\",\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43491,\"asking_eur_m2\":\"1330.00\",\"median_eur_m2\":\"1900.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-2.57\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":62130,\"group_dispersion_band\":{\"low_eur\":54871,\"high_eur\":69389,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}],\"excluded\":[],\"insufficient_evidence\":[]}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 1,
+        "label": "A1",
+        "district": "P\u00f5hja-Tallinn",
+        "area_m2": "149.95",
+        "area_band_m2": "70-249,99",
+        "price_eur": 293902,
+        "asking_eur_m2": "1960.00",
+        "median_eur_m2": "2800.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-3.78",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 419860,
+        "group_dispersion_band": {
+         "low_eur": 386571,
+         "high_eur": 453149,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 2,
+        "label": "B2",
+        "district": "Kesklinn",
+        "area_m2": "32.70",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43491,
+        "asking_eur_m2": "1330.00",
+        "median_eur_m2": "1900.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-2.57",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 62130,
+        "group_dispersion_band": {
+         "low_eur": 54871,
+         "high_eur": 69389,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "tie, input reversed",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"price_eur\":43491,\"label\":\"B2\"},{\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"price_eur\":293902,\"label\":\"A1\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"order\":\"asking price against the group\",\"matches\":[{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":1,\"label\":\"B2\",\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43491,\"asking_eur_m2\":\"1330.00\",\"median_eur_m2\":\"1900.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-2.57\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":62130,\"group_dispersion_band\":{\"low_eur\":54871,\"high_eur\":69389,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":2,\"label\":\"A1\",\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"area_band_m2\":\"70-249,99\",\"price_eur\":293902,\"asking_eur_m2\":\"1960.00\",\"median_eur_m2\":\"2800.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-3.78\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":419860,\"group_dispersion_band\":{\"low_eur\":386571,\"high_eur\":453149,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}],\"excluded\":[],\"insufficient_evidence\":[]}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 1,
+        "label": "B2",
+        "district": "Kesklinn",
+        "area_m2": "32.70",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43491,
+        "asking_eur_m2": "1330.00",
+        "median_eur_m2": "1900.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-2.57",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 62130,
+        "group_dispersion_band": {
+         "low_eur": 54871,
+         "high_eur": 69389,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 2,
+        "label": "A1",
+        "district": "P\u00f5hja-Tallinn",
+        "area_m2": "149.95",
+        "area_band_m2": "70-249,99",
+        "price_eur": 293902,
+        "asking_eur_m2": "1960.00",
+        "median_eur_m2": "2800.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-3.78",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 419860,
+        "group_dispersion_band": {
+         "low_eur": 386571,
+         "high_eur": 453149,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "second tie, order of input",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"price_eur\":97800,\"label\":\"A1\"},{\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"price_eur\":43659,\"label\":\"B2\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"order\":\"asking price against the group\",\"matches\":[{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":1,\"label\":\"A1\",\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"area_band_m2\":\"41-54,99\",\"price_eur\":97800,\"asking_eur_m2\":\"1875.00\",\"median_eur_m2\":\"2500.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.82\",\"count\":20,\"status\":\"available\",\"tier\":\"limited\",\"unpriced\":[],\"area_reference\":130400,\"group_dispersion_band\":{\"low_eur\":118820,\"high_eur\":141980,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":2,\"label\":\"B2\",\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43659,\"asking_eur_m2\":\"1350.00\",\"median_eur_m2\":\"1800.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.03\",\"count\":140,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":58212,\"group_dispersion_band\":{\"low_eur\":51033,\"high_eur\":65391,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}],\"excluded\":[],\"insufficient_evidence\":[]}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 1,
+        "label": "A1",
+        "district": "Pirita",
+        "area_m2": "52.16",
+        "area_band_m2": "41-54,99",
+        "price_eur": 97800,
+        "asking_eur_m2": "1875.00",
+        "median_eur_m2": "2500.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.82",
+        "count": 20,
+        "status": "available",
+        "tier": "limited",
+        "unpriced": [],
+        "area_reference": 130400,
+        "group_dispersion_band": {
+         "low_eur": 118820,
+         "high_eur": 141980,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 2,
+        "label": "B2",
+        "district": "Haabersti",
+        "area_m2": "32.34",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43659,
+        "asking_eur_m2": "1350.00",
+        "median_eur_m2": "1800.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.03",
+        "count": 140,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 58212,
+        "group_dispersion_band": {
+         "low_eur": 51033,
+         "high_eur": 65391,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "second tie, input reversed",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"price_eur\":43659,\"label\":\"B2\"},{\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"price_eur\":97800,\"label\":\"A1\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"order\":\"asking price against the group\",\"matches\":[{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":1,\"label\":\"B2\",\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43659,\"asking_eur_m2\":\"1350.00\",\"median_eur_m2\":\"1800.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.03\",\"count\":140,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":58212,\"group_dispersion_band\":{\"low_eur\":51033,\"high_eur\":65391,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":2,\"label\":\"A1\",\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"area_band_m2\":\"41-54,99\",\"price_eur\":97800,\"asking_eur_m2\":\"1875.00\",\"median_eur_m2\":\"2500.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.82\",\"count\":20,\"status\":\"available\",\"tier\":\"limited\",\"unpriced\":[],\"area_reference\":130400,\"group_dispersion_band\":{\"low_eur\":118820,\"high_eur\":141980,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}],\"excluded\":[],\"insufficient_evidence\":[]}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 1,
+        "label": "B2",
+        "district": "Haabersti",
+        "area_m2": "32.34",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43659,
+        "asking_eur_m2": "1350.00",
+        "median_eur_m2": "1800.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.03",
+        "count": 140,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 58212,
+        "group_dispersion_band": {
+         "low_eur": 51033,
+         "high_eur": 65391,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 2,
+        "label": "A1",
+        "district": "Pirita",
+        "area_m2": "52.16",
+        "area_band_m2": "41-54,99",
+        "price_eur": 97800,
+        "asking_eur_m2": "1875.00",
+        "median_eur_m2": "2500.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.82",
+        "count": 20,
+        "status": "available",
+        "tier": "limited",
+        "unpriced": [],
+        "area_reference": 130400,
+        "group_dispersion_band": {
+         "low_eur": 118820,
+         "high_eur": 141980,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "tie between other ratios",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":130000},{\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"price_eur\":293902,\"label\":\"A1\"},{\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"price_eur\":97800,\"label\":\"A1\"},{\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"price_eur\":43491,\"label\":\"B2\"},{\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"price_eur\":43659,\"label\":\"B2\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"order\":\"asking price against the group\",\"matches\":[{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":2,\"label\":\"A1\",\"district\":\"P\u00f5hja-Tallinn\",\"area_m2\":\"149.95\",\"area_band_m2\":\"70-249,99\",\"price_eur\":293902,\"asking_eur_m2\":\"1960.00\",\"median_eur_m2\":\"2800.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-3.78\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":419860,\"group_dispersion_band\":{\"low_eur\":386571,\"high_eur\":453149,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":4,\"label\":\"B2\",\"district\":\"Kesklinn\",\"area_m2\":\"32.70\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43491,\"asking_eur_m2\":\"1330.00\",\"median_eur_m2\":\"1900.00\",\"diff_pct\":\"-30.0\",\"distance_sd\":\"-2.57\",\"count\":50,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":62130,\"group_dispersion_band\":{\"low_eur\":54871,\"high_eur\":69389,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":3,\"label\":\"A1\",\"district\":\"Pirita\",\"area_m2\":\"52.16\",\"area_band_m2\":\"41-54,99\",\"price_eur\":97800,\"asking_eur_m2\":\"1875.00\",\"median_eur_m2\":\"2500.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.82\",\"count\":20,\"status\":\"available\",\"tier\":\"limited\",\"unpriced\":[],\"area_reference\":130400,\"group_dispersion_band\":{\"low_eur\":118820,\"high_eur\":141980,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":5,\"label\":\"B2\",\"district\":\"Haabersti\",\"area_m2\":\"32.34\",\"area_band_m2\":\"30-40,99\",\"price_eur\":43659,\"asking_eur_m2\":\"1350.00\",\"median_eur_m2\":\"1800.00\",\"diff_pct\":\"-25.0\",\"distance_sd\":\"-2.03\",\"count\":140,\"status\":\"available\",\"tier\":\"descriptive\",\"unpriced\":[],\"area_reference\":58212,\"group_dispersion_band\":{\"low_eur\":51033,\"high_eur\":65391,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null},{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"row\":1,\"label\":null,\"district\":\"Kesklinn\",\"area_m2\":\"50.00\",\"area_band_m2\":\"41-54,99\",\"price_eur\":130000,\"asking_eur_m2\":\"2600.00\",\"median_eur_m2\":\"2000.00\",\"diff_pct\":\"30.0\",\"distance_sd\":\"2.70\",\"count\":35,\"status\":\"available\",\"tier\":\"limited\",\"unpriced\":[],\"area_reference\":100000,\"group_dispersion_band\":{\"low_eur\":88900,\"high_eur\":111100,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}],\"excluded\":[],\"insufficient_evidence\":[]}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 2,
+        "label": "A1",
+        "district": "P\u00f5hja-Tallinn",
+        "area_m2": "149.95",
+        "area_band_m2": "70-249,99",
+        "price_eur": 293902,
+        "asking_eur_m2": "1960.00",
+        "median_eur_m2": "2800.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-3.78",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 419860,
+        "group_dispersion_band": {
+         "low_eur": 386571,
+         "high_eur": 453149,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 4,
+        "label": "B2",
+        "district": "Kesklinn",
+        "area_m2": "32.70",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43491,
+        "asking_eur_m2": "1330.00",
+        "median_eur_m2": "1900.00",
+        "diff_pct": "-30.0",
+        "distance_sd": "-2.57",
+        "count": 50,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 62130,
+        "group_dispersion_band": {
+         "low_eur": 54871,
+         "high_eur": 69389,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 3,
+        "label": "A1",
+        "district": "Pirita",
+        "area_m2": "52.16",
+        "area_band_m2": "41-54,99",
+        "price_eur": 97800,
+        "asking_eur_m2": "1875.00",
+        "median_eur_m2": "2500.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.82",
+        "count": 20,
+        "status": "available",
+        "tier": "limited",
+        "unpriced": [],
+        "area_reference": 130400,
+        "group_dispersion_band": {
+         "low_eur": 118820,
+         "high_eur": 141980,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 5,
+        "label": "B2",
+        "district": "Haabersti",
+        "area_m2": "32.34",
+        "area_band_m2": "30-40,99",
+        "price_eur": 43659,
+        "asking_eur_m2": "1350.00",
+        "median_eur_m2": "1800.00",
+        "diff_pct": "-25.0",
+        "distance_sd": "-2.03",
+        "count": 140,
+        "status": "available",
+        "tier": "descriptive",
+        "unpriced": [],
+        "area_reference": 58212,
+        "group_dispersion_band": {
+         "low_eur": 51033,
+         "high_eur": 65391,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       },
+       {
+        "individual_estimate": null,
+        "reason": "INSUFFICIENT_EVIDENCE",
+        "row": 1,
+        "label": null,
+        "district": "Kesklinn",
+        "area_m2": "50.00",
+        "area_band_m2": "41-54,99",
+        "price_eur": 130000,
+        "asking_eur_m2": "2600.00",
+        "median_eur_m2": "2000.00",
+        "diff_pct": "30.0",
+        "distance_sd": "2.70",
+        "count": 35,
+        "status": "available",
+        "tier": "limited",
+        "unpriced": [],
+        "area_reference": 100000,
+        "group_dispersion_band": {
+         "low_eur": 88900,
+         "high_eur": 111100,
+         "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+        },
+        "band_reason": null
+       }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "arguments null",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "pilot_status"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"s-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"pilot_status\",\"arguments\":null,\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "s-1",
+    "error": {
+     "code": -32602,
+     "message": "Invalid params"
+    }
+   }
+  }
+ }
+]

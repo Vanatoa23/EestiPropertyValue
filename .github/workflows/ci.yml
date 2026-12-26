@@ -104,16 +104,22 @@ jobs:
         run: |
           python -m pip install -r pilot/requirements.txt
           npm ci --ignore-scripts --prefix pilot/sites
-      # As in the job above: no way out, as the normal user. A test file without any test fails.
-      - name: Pilot and adapter tests without network
+      # As in the job above: no way out, as the normal user. A test file without any test, or with a skipped one, fails.
+      - name: Build, then pilot and adapter tests, without network
         run: |
           offline() {
             sudo unshare --net -- sh -c 'ip link set lo up && user="$1" group="$2" path="$3" ci="$4" home="$5" && shift 5 && exec setpriv --reuid="$user" --regid="$group" --init-groups env PATH="$path" CI="$ci" HOME="$home" "$@"' \
               sh "$(id -u)" "$(id -g)" "$PATH" "$CI" "$HOME" "$@"
           }
+          offline npm run --silent build --prefix pilot/sites
           offline python -m unittest pilot.test_server -v 2>&1 | tee "$RUNNER_TEMP/server.txt"
           grep -Eq '^Ran [1-9][0-9]* tests? in' "$RUNNER_TEMP/server.txt"
-          for name in core worker; do
+          for name in core worker supplement bundle; do
             offline npm run --silent "test:$name" --prefix pilot/sites | tee "$RUNNER_TEMP/$name.txt"
             grep -Eq '^# tests [1-9][0-9]*$' "$RUNNER_TEMP/$name.txt"
+            grep -Eq '^# skipped 0$' "$RUNNER_TEMP/$name.txt"
           done
+      - name: Size and hash of the bundle
+        run: |
+          wc -c pilot/sites/dist/server/index.js
+          sha256sum pilot/sites/dist/server/index.js
