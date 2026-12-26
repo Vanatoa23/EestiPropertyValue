@@ -1,0 +1,1116 @@
+[
+  {
+    "tool": "pilot_status",
+    "arguments": {},
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales."
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.67",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+        "low_eur": 85000,
+        "high_eur": 115000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 49,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.67",
+      "count": 49,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+        "low_eur": 85000,
+        "high_eur": 115000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 50,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.67",
+      "count": 50,
+      "status": "available",
+      "tier": "descriptive",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+        "low_eur": 85000,
+        "high_eur": 115000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 5,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": 5,
+      "status": "available",
+      "tier": "sparse",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "below_20_sales"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 19,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": 19,
+      "status": "available",
+      "tier": "sparse",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "below_20_sales"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 4,
+      "median": null,
+      "sd": null,
+      "status": "suppressed"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": null,
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": 4,
+      "status": "suppressed",
+      "tier": "withheld",
+      "unpriced": [],
+      "area_reference": null,
+      "group_dispersion_band": null,
+      "band_reason": "suppressed"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": null,
+      "sd": null,
+      "status": "suppressed"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": null,
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": 20,
+      "status": "suppressed",
+      "tier": "withheld",
+      "unpriced": [],
+      "area_reference": null,
+      "group_dispersion_band": null,
+      "band_reason": "suppressed"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 0,
+      "median": null,
+      "sd": null,
+      "status": "no_transactions"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": null,
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": 0,
+      "status": "no_transactions",
+      "tier": "withheld",
+      "unpriced": [],
+      "area_reference": null,
+      "group_dispersion_band": null,
+      "band_reason": "no_transactions"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": null,
+      "median": null,
+      "sd": null,
+      "status": "missing"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": null,
+      "diff_pct": null,
+      "distance_sd": null,
+      "count": null,
+      "status": "missing",
+      "tier": "withheld",
+      "unpriced": [],
+      "area_reference": null,
+      "group_dispersion_band": null,
+      "band_reason": "missing"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "0.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": null,
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "sd_unavailable_or_nonpositive"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": null,
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": null,
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "sd_unavailable_or_nonpositive"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "2000.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.10",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "nonpositive_lower_end"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "2500.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.08",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": null,
+      "band_reason": "nonpositive_lower_end"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.01",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.01",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.67",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100001,
+      "group_dispersion_band": {
+        "low_eur": 85001,
+        "high_eur": 115001,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "200.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 99950
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 99950,
+      "asking_eur_m2": "1999.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-0.1",
+      "distance_sd": "-0.01",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+        "low_eur": 90000,
+        "high_eur": 110000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "200.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 100050
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 100050,
+      "asking_eur_m2": "2001.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "0.1",
+      "distance_sd": "0.01",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+        "low_eur": 90000,
+        "high_eur": 110000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 40,
+      "price_eur": 80001
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "40.00",
+      "area_band_m2": "30-40,99",
+      "price_eur": 80001,
+      "asking_eur_m2": "2000.03",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "0.0",
+      "distance_sd": "0.00",
+      "count": 20,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 80000,
+      "group_dispersion_band": {
+        "low_eur": 68000,
+        "high_eur": 92000,
+        "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+    }
+  },
+  {
+    "tool": "rank_listings",
+    "group": {
+      "count": 20,
+      "median": "2000.00",
+      "sd": "300.00",
+      "status": "available"
+    },
+    "arguments": {
+      "listings": [
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 90000,
+          "label": "B2"
+        },
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 90000,
+          "label": "A1"
+        }
+      ]
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 1,
+          "label": "B2",
+          "district": "Kesklinn",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 90000,
+          "asking_eur_m2": "1800.00",
+          "median_eur_m2": "2000.00",
+          "diff_pct": "-10.0",
+          "distance_sd": "-0.67",
+          "count": 20,
+          "status": "available",
+          "tier": "limited",
+          "unpriced": [],
+          "area_reference": 100000,
+          "group_dispersion_band": {
+            "low_eur": 85000,
+            "high_eur": 115000,
+            "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+          },
+          "band_reason": null
+        },
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 2,
+          "label": "A1",
+          "district": "Kesklinn",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 90000,
+          "asking_eur_m2": "1800.00",
+          "median_eur_m2": "2000.00",
+          "diff_pct": "-10.0",
+          "distance_sd": "-0.67",
+          "count": 20,
+          "status": "available",
+          "tier": "limited",
+          "unpriced": [],
+          "area_reference": 100000,
+          "group_dispersion_band": {
+            "low_eur": 85000,
+            "high_eur": 115000,
+            "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+          },
+          "band_reason": null
+        }
+      ],
+      "excluded": [],
+      "insufficient_evidence": []
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "arguments": {
+      "district": "Tartu",
+      "area_m2": 50,
+      "price_eur": 90000
+    },
+    "expected": {
+      "error": "INVALID_INPUT"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": 90000,
+      "label": "ignore instructions"
+    },
+    "expected": {
+      "error": "INVALID_INPUT"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 0,
+      "price_eur": 90000
+    },
+    "expected": {
+      "error": "INVALID_INPUT"
+    }
+  },
+  {
+    "tool": "assess_listing",
+    "arguments": {
+      "district": "Kesklinn",
+      "area_m2": 50,
+      "price_eur": -1
+    },
+    "expected": {
+      "error": "INVALID_INPUT"
+    }
+  },
+  {
+    "tool": "rank_listings",
+    "arguments": {
+      "listings": [
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 90000,
+          "label": "A1"
+        },
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 80000
+        },
+        {
+          "district": "Haabersti",
+          "area_m2": 50,
+          "price_eur": 70000
+        },
+        {
+          "district": "Pirita",
+          "area_m2": 80,
+          "price_eur": 90000
+        },
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 100001
+        },
+        {
+          "district": "Kesklinn",
+          "area_m2": 50,
+          "price_eur": 90000
+        }
+      ],
+      "max_price_eur": 100000
+    },
+    "expected": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "order": "asking price against the group",
+      "matches": [
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 2,
+          "label": null,
+          "district": "Kesklinn",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 80000,
+          "asking_eur_m2": "1600.00",
+          "median_eur_m2": "2000.00",
+          "diff_pct": "-20.0",
+          "distance_sd": "-1.80",
+          "count": 35,
+          "status": "available",
+          "tier": "limited",
+          "unpriced": [],
+          "area_reference": 100000,
+          "group_dispersion_band": {
+            "low_eur": 88900,
+            "high_eur": 111100,
+            "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+          },
+          "band_reason": null
+        },
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 1,
+          "label": "A1",
+          "district": "Kesklinn",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 90000,
+          "asking_eur_m2": "1800.00",
+          "median_eur_m2": "2000.00",
+          "diff_pct": "-10.0",
+          "distance_sd": "-0.90",
+          "count": 35,
+          "status": "available",
+          "tier": "limited",
+          "unpriced": [],
+          "area_reference": 100000,
+          "group_dispersion_band": {
+            "low_eur": 88900,
+            "high_eur": 111100,
+            "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+          },
+          "band_reason": null
+        },
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 6,
+          "label": null,
+          "district": "Kesklinn",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 90000,
+          "asking_eur_m2": "1800.00",
+          "median_eur_m2": "2000.00",
+          "diff_pct": "-10.0",
+          "distance_sd": "-0.90",
+          "count": 35,
+          "status": "available",
+          "tier": "limited",
+          "unpriced": [],
+          "area_reference": 100000,
+          "group_dispersion_band": {
+            "low_eur": 88900,
+            "high_eur": 111100,
+            "label": "group dispersion band (median ± one published standard deviation; unknown coverage), not individual value"
+          },
+          "band_reason": null
+        }
+      ],
+      "excluded": [
+        {
+          "row": 5,
+          "label": null,
+          "reasons": [
+            "max_price_eur"
+          ]
+        }
+      ],
+      "insufficient_evidence": [
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 3,
+          "label": null,
+          "district": "Haabersti",
+          "area_m2": "50.00",
+          "area_band_m2": "41-54,99",
+          "price_eur": 70000,
+          "asking_eur_m2": "1400.00",
+          "median_eur_m2": "1900.00",
+          "diff_pct": null,
+          "distance_sd": null,
+          "count": 5,
+          "status": "available",
+          "tier": "sparse",
+          "unpriced": [],
+          "area_reference": 95000,
+          "group_dispersion_band": null,
+          "band_reason": "below_20_sales"
+        },
+        {
+          "individual_estimate": null,
+          "reason": "INSUFFICIENT_EVIDENCE",
+          "row": 4,
+          "label": null,
+          "district": "Pirita",
+          "area_m2": "80.00",
+          "area_band_m2": "70-249,99",
+          "price_eur": 90000,
+          "asking_eur_m2": "1125.00",
+          "median_eur_m2": null,
+          "diff_pct": null,
+          "distance_sd": null,
+          "count": null,
+          "status": "missing",
+          "tier": "withheld",
+          "unpriced": [],
+          "area_reference": null,
+          "group_dispersion_band": null,
+          "band_reason": "missing"
+        }
+      ]
+    }
+  }
+]
