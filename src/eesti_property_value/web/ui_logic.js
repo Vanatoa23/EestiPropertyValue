@@ -104,6 +104,12 @@ const UI = {
     return values.map((value) => (largest > 0 ? (value / largest) * 100 : 0));
   },
 
+  // The view for the fragment of the address. An unknown one keeps the current view, or shows the first one on loading.
+  view(hash, current = "apartments") {
+    if (hash === "#land") return "land";
+    return hash === "" || hash === "#apartments" ? "apartments" : current;
+  },
+
   // The header is record 1, so record 2 is the first typed entry.
   place(row, typed) {
     return typed ? "Entry " + (row - 1) : "Row " + row;

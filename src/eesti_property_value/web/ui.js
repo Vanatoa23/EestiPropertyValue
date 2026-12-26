@@ -87,10 +87,11 @@
 
   const VIEWS = { apartments: "Apartments", land: "Land" };
 
-  function showView(moveFocus) {
-    const asked = location.hash.slice(1);
-    const name = asked in VIEWS ? asked : asked === "" ? "apartments" : null;
-    if (name === null) return; // the link that skips to the content
+  let view; // the one on the page, once the app has started
+
+  function showView() {
+    const moveFocus = view !== undefined;
+    const name = view = UI.view(location.hash, view);
     for (const key of Object.keys(VIEWS)) {
       $("view-" + key).hidden = key !== name;
       if (key === name) $("link-" + key).setAttribute("aria-current", "page");
@@ -102,6 +103,13 @@
       window.scrollTo(0, 0);
     }
   }
+
+  // Skip without changing the address, which names the view.
+  $("skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    $("main").scrollIntoView();
+    $("main").focus({ preventScroll: true });
+  });
 
   // --- Apartments: input ---------------------------------------------------------------------------------------------
 
@@ -490,8 +498,8 @@
     startApartments();
     startLand();
     $("loading").hidden = true;
-    showView(false);
-    window.addEventListener("hashchange", () => showView(true));
+    showView();
+    window.addEventListener("hashchange", showView);
   }
 
   start();

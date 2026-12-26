@@ -80,6 +80,10 @@ def _request_format():
     return _Refusal(422, "REQUEST_FORMAT", "the request does not have the expected form.")
 
 
+def _forbidden_host():
+    return _Refusal(403, "FORBIDDEN_HOST", "the request does not name the address of this app.")
+
+
 def _coverage(window):
     """Count the 40 groups by what the app can show for them."""
     def kind(item):
@@ -212,10 +216,12 @@ class _Handler(BaseHTTPRequestHandler):
 
     def handle(self):
         with contextlib.suppress(OSError):  # the browser has gone or is too slow
+            self.command = None
             self.raw_requestline = self.rfile.readline(65537)
             if len(self.raw_requestline) > 65536:
-                self.command = None
                 self.send_error(414)
+            elif self.raw_requestline and not self.raw_requestline.decode("latin-1").split():
+                self.send_error(400)  # the base class would close a blank line without an answer
             elif self.raw_requestline and self.parse_request():  # parse_request answers through send_error itself
                 self._answer()
             self._drain()
@@ -245,8 +251,10 @@ class _Handler(BaseHTTPRequestHandler):
     def _accepted(self):
         """Check the request in the order of the contract and return content type, body and policy."""
         app, origin = self.server.app, self.server.origin
+        if self.request_version == "HTTP/0.9":  # has no headers, so it cannot name the address
+            raise _forbidden_host()
         if self.headers.get_all("Host") != [origin.removeprefix("http://")]:
-            raise _Refusal(403, "FORBIDDEN_HOST", "the request does not name the address of this app.")
+            raise _forbidden_host()
         path = self._target()
         if path not in app.files and path not in app.posts:
             raise _Refusal(404, "NOT_FOUND", "there is nothing at this address.")
@@ -302,7 +310,7 @@ class _Handler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         """Answer a request that the base class cannot parse. Its own message would repeat the request."""
         error = {"code": "BAD_REQUEST", "row": None, "text": "the request is not usable."}
-        self._send(int(code), JSON, _json({"error": error}), POLICY)
+        self._send(int(code) if code < 500 else 400, JSON, _json({"error": error}), POLICY)
 
     def log_message(self, *arguments):
         pass

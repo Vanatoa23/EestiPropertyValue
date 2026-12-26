@@ -105,6 +105,7 @@ contrast, overflow, size of the targets, names and roles in the accessibility tr
 
 - **Screen reader: not tested, pending.** No person has used the app with Narrator or another screen reader.
 - A physical phone and other browsers are untested.
+- Ending the app with Ctrl+C is tested on Linux only. On Windows it was not tested automatically.
 - No test contacts an official service, so the tests do not show that the live services still answer in this form.
 
 ## Run the tests
@@ -117,7 +118,8 @@ python tests/offline.py python -m unittest discover -s tests -t . -v
 ```
 
 `tests/offline.py` creates the namespace. Where a normal user may not do that, use `sudo unshare --net` as in
-`.github/workflows/ci.yml`. Always start `tests/test_ui.py` this way too: run alone, it does not check the namespace itself.
+`.github/workflows/ci.yml`. The acceptance tests are in `tests/frozen/epv009_public.py.txt` and run only through
+`tests/test_ui.py`, which first checks the namespace and that the file is unchanged.
 
 For work in a browser, `tests/ui_harness.py` serves each mode with invented data and an invented land answer:
 

@@ -2,8 +2,10 @@
 
 A Python package that uses only the standard library. It has three separate paths: one over quarterly snapshots, one over
 a window of twelve months, and one that looks up the assessed land value of one parcel, described in [land](land.md).
-Only the command `fetch` and the separate land command open a network connection, and only `fetch` writes files. Every
-other command reads files from disk, opens no connection and creates, changes or deletes no file.
+Three programs connect to an official source: the command `fetch`, the separate land command and, for a land lookup that
+the user has confirmed, the local app outside demo mode. Only `fetch` writes files. The app also listens on 127.0.0.1 for
+the browser on the same computer. Every other command reads files from disk, opens no connection and creates, changes or
+deletes no file.
 
 ```text
 Quarterly snapshot directory: three raw responses + manifest

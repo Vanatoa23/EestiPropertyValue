@@ -31,20 +31,6 @@ GUARD = None
 RECORD = None
 
 
-def _isolated_first(module):
-    """Make the frozen test module prove the isolation as well, before its own guard is on and before it serves."""
-    original = module.setUpModule
-
-    def checked():
-        offline.require_isolation()
-        original()
-
-    module.setUpModule = checked
-
-
-_isolated_first(test_ui)
-
-
 def setUpModule():
     global GUARD, RECORD
     offline.require_isolation()
@@ -133,6 +119,20 @@ class OfflineGuard(Case):
             test_ui.setUpModule()
 
 
+class FrozenTests(unittest.TestCase):
+    def test_the_wrapper_refuses_a_direct_start_and_a_changed_file(self):
+        with tempfile.TemporaryDirectory() as name:
+            shutil.copytree(ROOT / "tests", Path(name) / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+            with open(Path(name) / "tests" / "frozen" / "epv009_public.py.txt", "ab") as file:
+                file.write(b"\n")
+            for arguments, reason in ((["tests/test_ui.py"], b"not started."), (["-m", "unittest", "tests.test_ui"], b"is not the frozen file")):
+                with self.subTest(arguments=arguments):
+                    result = subprocess.run([sys.executable, "-B", *arguments], cwd=name, capture_output=True, timeout=30,
+                                            env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(reason, result.stderr)
+
+
 class Requests(Case):
     def test_each_header_must_be_given_exactly_once(self):
         server = self.serve()
@@ -179,14 +179,35 @@ class Requests(Case):
 
     def test_unusable_requests_get_a_fixed_answer(self):
         server = self.serve()
-        for data in (b"PRIVATE\r\n\r\n", b"GET / PRIVATE\r\n\r\n", b"GET / HTTP/9.9\r\n\r\n", b"GET /" + b"P" * 70000,
+        for data in (b"\r\n\r\n", b" \n", b"PRIVATE\r\n\r\n", b"GET / HTTP/2.0\r\n\r\n", b"GET / PRIVATE\r\n\r\n", b"GET / HTTP/9.9\r\n\r\n", b"GET /" + b"P" * 70000,
                      b"GET / HTTP/1.1\r\n" + b"P: P\r\n" * 200 + b"\r\n"):
             with self.subTest(data=data[:20]):
                 status, headers, body = self.raw(server, data)
-                self.assertIn(status, (400, 414, 431, 505))
+                self.assertIn(status, (400, 414, 431))
                 self.assertEqual(json.loads(body)["error"]["text"], "the request is not usable.")
                 self.assertEqual(dict(headers)["Content-Security-Policy"], ui.POLICY)
                 self.assertEqual(dict(headers)["Cache-Control"], "no-store")
+
+    def test_a_request_without_a_usable_host_is_refused(self):
+        server = self.serve(demo=True)
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output), contextlib.redirect_stdout(output):
+            for line in ("GET /", "GET /api/state", "GET /PRIVATE", "GET //PRIVATE", "GET  /PRIVATE ", "GET /PRIVATE HTTP/0.9"):
+                for end in ("\r\n", "\n", "\r\n\r\n", f"\r\nHost: {server.origin[7:]}\r\nX-Private: PRIVATE\r\n\r\n"):
+                    with self.subTest(line=line, end=end):
+                        if line.endswith("0.9") and end in ("\r\n", "\n"):
+                            end += "\r\n"  # with a version the base class waits for the end of the headers
+                        status, headers, body = self.raw(server, (line + end).encode())
+                        self.assertEqual((status, json.loads(body)), (403, {"error": {
+                            "code": "FORBIDDEN_HOST", "row": None, "text": "the request does not name the address of this app."}}))
+                        self.assertEqual(dict(headers), {"Content-Type": ui.JSON, "Content-Length": str(len(body)), **ui.HEADERS,
+                                                         "Content-Security-Policy": ui.POLICY})
+            for version in ("1.0", "1.1"):
+                for lines in ("", "Host:\r\n", "Host: PRIVATE\r\n", "Host : 127.0.0.1\r\n", f"Host: {server.origin[7:]}\r\n" * 2):
+                    with self.subTest(version=version, lines=lines):
+                        self.assert_error(self.raw(server, f"GET / HTTP/{version}\r\n{lines}\r\n".encode()), 403, "FORBIDDEN_HOST")
+            self.assertEqual(self.raw(server, b"POST /PRIVATE\r\n")[0], 400)
+        self.assertEqual(output.getvalue(), "")
 
     def test_incomplete_body(self):
         server = self.serve()

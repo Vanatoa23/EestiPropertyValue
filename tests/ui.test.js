@@ -1,6 +1,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const UI = require("../src/eesti_property_value/web/ui_logic.js");
 
 const N = "\u00a0";
@@ -79,4 +82,26 @@ test("bars share one scale from zero", () => {
 test("intended uses, with and without a share", () => {
   assert.equal(UI.uses([]), "not given");
   assert.equal(UI.uses([{ use: "A", share: 70 }, { use: "B", share: null }, { use: "C", share: 0 }]), `A (70${N}%); B (share not given); C (0${N}%)`);
+});
+
+test("an unknown fragment keeps the view and shows Apartments on loading", () => {
+  const unknown = ["#", "#main", "#unknown", "#toString", "#constructor", "#__proto__", "#LAND", "#land/", "#%zz"];
+  for (const current of [undefined, "apartments", "land"]) {
+    assert.equal(UI.view("#land", current), "land");
+    assert.equal(UI.view("#apartments", current), "apartments");
+    assert.equal(UI.view("", current), "apartments");
+    for (const hash of unknown) assert.equal(UI.view(hash, current), current ?? "apartments", hash);
+  }
+});
+
+test("the skip link moves the focus and leaves the address alone", () => {
+  const nodes = {};
+  const node = (id) => (nodes[id] ??= { calls: [], on: {}, addEventListener(type, act) { this.on[type] = act; },
+    scrollIntoView() { this.calls.push("scroll"); }, focus() { this.calls.push("focus"); } });
+  const source = fs.readFileSync(path.join(__dirname, "../src/eesti_property_value/web/ui.js"), "utf-8");
+  const location = Object.freeze({ hash: "#land" });
+  vm.runInNewContext(source, { UI, location, document: { getElementById: node }, fetch: () => new Promise(() => {}) });
+  let prevented = 0;
+  nodes.skip.on.click({ preventDefault: () => (prevented += 1) }); // works before the data has arrived
+  assert.deepEqual([prevented, nodes.main.calls], [1, ["scroll", "focus"]]);
 });
