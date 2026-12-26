@@ -46,11 +46,13 @@ The first suite includes the dependency-free comparisons in tests/test_assist.py
 
 It accepts slightly different input than the local server. `90000.0` counts as `90000`, a district name that matches only through rare letters such as ſ is refused, and a field named `__proto__` may be dropped.
 
-With Node 22, install once in pilot/sites (only this needs registry access), then test:
+With Node 22, install once in pilot/sites (only this needs registry access), then build and test on Linux:
 
 ```sh
 npm ci --ignore-scripts
-npm test
+python3 ../../tests/offline.py npm test
 ```
+
+`npm run build` writes the two files of a later private Site to `dist/`, which stays out of Git, and fails if one differs from the expected bytes. [HANDOFF.md](sites/HANDOFF.md) says what is tested, what is not known and what must happen before and after a deployment. Nothing is deployed.
 
 `pilot.test_server` above also checks that `data.json` is exactly what `PYTHONPATH=src python -m pilot.sites.make_data` writes. Change the demo window or the tool list only together with that file.

@@ -8,6 +8,9 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+# Packages for Node, and the project ID that Sites adds at a deployment
+node_modules/
+.openai/
 # Secrets and logs
 .env
 .env.*
