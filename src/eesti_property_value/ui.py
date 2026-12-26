@@ -220,8 +220,12 @@ class _Handler(BaseHTTPRequestHandler):
             self.raw_requestline = self.rfile.readline(65537)
             if len(self.raw_requestline) > 65536:
                 self.send_error(414)
-            elif self.raw_requestline and not self.raw_requestline.decode("latin-1").split():
+            elif self.raw_requestline and not (words := self.raw_requestline.decode("latin-1").split()):
                 self.send_error(400)  # the base class would close a blank line without an answer
+            elif self.raw_requestline and len(words) == 2 and words[0] == "GET":
+                # Older Python versions wait for headers on a versionless GET.
+                self.command, self.request_version = "GET", "HTTP/0.9"
+                self._answer()
             elif self.raw_requestline and self.parse_request():  # parse_request answers through send_error itself
                 self._answer()
             self._drain()
