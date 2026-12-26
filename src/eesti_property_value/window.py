@@ -127,7 +127,8 @@ def _read(path: Path, limit: int) -> bytes:
     return raw
 
 
-def _parse_manifest(raw: bytes) -> dict:
+def _json_object(raw: bytes) -> dict:
+    """Return the one JSON object of a manifest."""
     try:
         manifest = json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicate_keys)
     except DataError:
@@ -136,6 +137,11 @@ def _parse_manifest(raw: bytes) -> dict:
         raise DataError(f"{MANIFEST_FILE} is not valid UTF-8 JSON") from None
     if not isinstance(manifest, dict):
         raise DataError(f"{MANIFEST_FILE} must hold one JSON object")
+    return manifest
+
+
+def _parse_manifest(raw: bytes) -> dict:
+    manifest = _json_object(raw)
     if type(manifest.get("schema")) is not int or manifest["schema"] != SCHEMA:
         raise DataError(f"schema must be the integer {SCHEMA}, a snapshot of one window")
     if set(manifest) != _WINDOW_KEYS:

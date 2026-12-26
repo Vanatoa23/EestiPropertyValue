@@ -1,9 +1,10 @@
 # Architecture and data contract
 
-A Python package that uses only the standard library. It has three separate paths: one over quarterly snapshots, one over
-a window of twelve months, and one that looks up the assessed land value of one parcel, described in [land](land.md).
-Three programs connect to an official source: the command `fetch`, the separate land command and, for a land lookup that
-the user has confirmed, the local app outside demo mode. Only `fetch` writes files. The app also listens on 127.0.0.1 for
+A Python package that uses only the standard library. It has four separate paths: one over quarterly snapshots, one over
+a window of twelve months for the districts of Tallinn, one over such a window for the municipalities of one county, and
+one that looks up the assessed land value of one parcel, described in [land](land.md). Four programs connect to an official
+source: the commands `fetch` and `fetch-area`, the separate land command and, for a land lookup that the user has
+confirmed, the local app outside demo mode. Only `fetch` and `fetch-area` write files. The app also listens on 127.0.0.1 for
 the browser on the same computer. Every other command reads files from disk, opens no connection and creates, changes or
 deletes no file.
 
@@ -22,6 +23,13 @@ Window snapshot directory: one raw response + manifest
       |  window: manifest, SHA-256 and adapter checks (40 cells)
       |  screen: the user's own listings file next to the published medians
 Command line: text or JSON
+
+Official source
+      |  fetch: two requests, code list and prices, checks, new directory
+Municipal snapshot directory: two raw responses + manifest
+      |  municipal: manifest, SHA-256, code list and adapter checks (5 cells for each municipality)
+      |  municipal with screen: the user's own listings file next to the published medians
+Command line: text or JSON
 ```
 
 | Module | Responsibility | May depend on |
@@ -33,25 +41,28 @@ Command line: text or JSON
 | `quality` | Coverage and provenance report | `contracts`, `benchmark` |
 | `page` | Page: page.html, page.css, logic.js, app.js | `contracts`, `benchmark`, `source`, `snapshot` error types |
 | `window` | Window snapshot: allowed months, query, manifest, loading | `contracts`, `source`, `snapshot` constants |
-| `fetch` | The one request, storing its answer | `contracts`, `source`, `window` |
+| `municipal` | Municipal snapshot: code list, queries, manifest, loading; its listings and comparison | `contracts`, `source`, `snapshot` constants, `benchmark`, `window`, `screen` |
+| `fetch` | The one request of `fetch` and the two of `fetch-area`, storing the answers | `contracts`, `source`, `window`, `municipal` |
 | `screen` | Listings file, comparison with the published median | `contracts`, `source`, `benchmark` |
-| `__main__` | Commands `validate`, `benchmark`, `page`, `fetch` and `screen`, text, JSON or page output, exit codes | all of the above |
+| `__main__` | Commands `validate`, `benchmark`, `page`, `fetch`, `screen`, `fetch-area` and `screen-area`, text, JSON or page output, exit codes | all of the above |
 | `land` | The separate land command: one request for one parcel, comparison with its assessed land value, text or JSON output, exit codes | `contracts` |
 | `ui` | Local app: server on 127.0.0.1, web/ui.html, ui.css, ui_logic.js, ui.js, demo snapshot; started with `python -m eesti_property_value.ui` | `contracts`, `source`, `benchmark`, `snapshot`, `page`, `window`, `screen`, `land` |
 
-`__main__` loads `fetch` only for the command `fetch`, and `fetch` loads the network modules only for the request.
+`__main__` loads `fetch` only for the commands `fetch` and `fetch-area`, and `fetch` loads the network modules only for a
+request.
 
 Not part of this version: creating a quarterly snapshot from the official source.
 
 ## Canonical aggregate observation
 
 One row per district, size band and calendar quarter. A window observation has the same measures for twelve months and no
-quarter; it is a type of its own and never stands in for a quarter. Aggregate statistics, individual sales and asking prices are
+quarter; it is a type of its own and never stands in for a quarter. A municipal observation is like a window observation,
+with a municipality in place of the district, and is again a type of its own. Aggregate statistics, individual sales and asking prices are
 different things; each would get its own schema, and none is ever converted into another.
 
 | Group | Fields |
 |---|---|
-| Geography | District code and name. Tallinn has eight districts |
+| Geography | District code and name; Tallinn has eight districts. In a municipal snapshot the code and name of a municipality |
 | Time | Quarter, first day, last day |
 | Property | Apartment ownership sold as a dwelling; size band as published, lower and upper bound in m² |
 | Population | Purchase-sale transactions; trimming 0 % at both ends |
@@ -129,6 +140,39 @@ ordinary rename, Linux with `renameat2` and `RENAME_NOREPLACE`. Every other syst
 If only the receipt cannot be printed, the exit code is 3 and the complete snapshot stays. Nothing is promised about a
 power failure, or about someone who changes the temporary directory itself.
 
+## Municipal snapshot
+
+A directory with exactly `manifest.json`, `response-1.json` (the code list) and `response-2.json` (the prices), made by
+`fetch-area --county CODE --end YYYY-MM --out DIR`. Any other file in it makes it invalid. The other commands and the local
+app refuse it, and `screen-area` refuses the other two kinds of snapshot.
+
+| Manifest key | Content |
+|---|---|
+| `schema`, `adapter_version` | The integer 3 and the text `3` |
+| `county` | The four digits of `--county` |
+| `window_from`, `window_to`, `synthetic`, `attribution` | As in a window snapshot |
+| `extracted_from_utc`, `extracted_to_utc` | Taken directly before the first request and after the second answer, with the rule of a window snapshot |
+| `responses` | Two entries in request order with `file`, `source` (the address without the query), `sha256` and `params` |
+
+**Requests.** `fetch-area` first checks the county (`COUNTY_FORMAT`), then the month, the output directory and the system as
+`fetch` does. It then sends at most two GET requests, each at most once and with the rules and limits of `fetch`. The first
+asks for the code list of the county and may bring at most 256 KiB. The second is sent only when that list is accepted. It has the keys and
+values of the window query, except that `mkKood` is the county and `ovKood` holds the eligible codes in ascending order.
+Each request has its own function, which accepts only its own address; both use one inner function with a fixed host.
+
+**Code list.** A JSON list of objects with exactly `mkNimi`, `ovKood`, `ovNimi`, `ovTyyp` and `parentOvKood`. The texts are
+printable, not blank and at most 100 characters; codes are four digits. No code occurs twice, all rows name the same
+county, and a parent is in the list and has no parent itself. The code 0784, Tallinn, must be there without a parent for county 0037
+and must be absent for every other. Anything else is `CODES_INVALID`. Eligible are the rows without a parent, except 0784.
+More than 250 are `CODES_INVALID`. Fewer than two are `COUNTY_UNSUPPORTED`, because the source omits the code in a query for one area.
+
+**Prices.** The checks of the window adapter apply, with the eligible codes as the only accepted `geoKood`. There is one
+observation for each eligible municipality and size band. An answer in which no size band reports a sale is refused; one in
+which every price is masked is accepted.
+
+Loading repeats all of this from the stored files. Both hashes are compared before either response is decoded, and the
+stored price query must be the one that follows from the stored code list.
+
 ## Listings file
 
 UTF-8 text of at most 1 MiB, with or without a byte order mark. The first line is exactly
@@ -142,7 +186,13 @@ Row numbers count CSV records, the header is row 1, and blank lines count but ar
 | `area_m2` | 10 to 249,99 with at most two decimals. A decimal comma needs double quotes in a file with commas |
 | `price_eur` | Whole euros from 1000 to 100000000, digits only |
 
-## Refusals of `fetch` and `screen`
+For `screen-area` the second column is `municipality` and everything else is the same. It takes the code or the complete name of
+an eligible municipality. Outer blanks, case and diacritics do not matter; everything else does. A name that fits several
+municipalities is refused, and so is a name without its "vald" or "linn". Tallinn, its districts, their codes and their
+names in the stored list are looked for first and refused with `TALLINN_USE_DISTRICTS`. `screen-area` checks the snapshot
+before the listings, `screen` the listings before the snapshot.
+
+## Refusals of `fetch`, `screen`, `fetch-area` and `screen-area`
 
 One line on standard error, nothing on standard output: `Input problem: CODE: text` with exit code 2 or
 `Data problem: CODE: text` with exit code 3. The codes are part of the contract and the text is not. No text repeats
@@ -150,8 +200,8 @@ content of the source or of the listings file. Missing or unknown options have n
 
 | Exit code | Codes |
 |---|---|
-| 2 | `END_FORMAT`, `END_RANGE`, `END_RESERVED`, `END_UNFINISHED`, `OUT_EXISTS`, `OUT_PARENT`, `LISTINGS_FILE`, `LISTINGS_HEADER`, `LISTINGS_COUNT`, `LISTINGS_ROW` |
-| 3 | `NETWORK`, `TIMEOUT`, `HTTP_STATUS`, `ENCODING`, `TOO_LARGE`, `RESPONSE_INVALID`, `WRITE_FAILED`, `SNAPSHOT_INVALID` |
+| 2 | `END_FORMAT`, `END_RANGE`, `END_RESERVED`, `END_UNFINISHED`, `OUT_EXISTS`, `OUT_PARENT`, `LISTINGS_FILE`, `LISTINGS_HEADER`, `LISTINGS_COUNT`, `LISTINGS_ROW`; only `fetch-area`: `COUNTY_FORMAT`, `COUNTY_UNSUPPORTED`; only `screen-area`: `TALLINN_USE_DISTRICTS` |
+| 3 | `NETWORK`, `TIMEOUT`, `HTTP_STATUS`, `ENCODING`, `TOO_LARGE`, `RESPONSE_INVALID`, `WRITE_FAILED`, `SNAPSHOT_INVALID`; only `fetch-area`: `CODES_INVALID` |
 
 ## Results page
 
@@ -175,5 +225,5 @@ The demo snapshot in `src/eesti_property_value/demo` holds invented numbers made
 
 ## Coordinates
 
-E1 uses district codes only. Later spatial work will compute in L-EST97 (EPSG:3301) after axis-order, round-trip and
+E1 uses district codes only, and a municipal snapshot uses municipality codes only. Later spatial work will compute in L-EST97 (EPSG:3301) after axis-order, round-trip and
 known-distance tests exist.

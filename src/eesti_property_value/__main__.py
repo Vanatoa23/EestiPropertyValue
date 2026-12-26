@@ -7,7 +7,7 @@ import os
 import sys
 from collections import Counter
 
-from . import page, screen, snapshot, window
+from . import municipal, page, screen, snapshot, window
 from .benchmark import benchmark, find_district, require_covered
 from .contracts import DataError, InputError, Quarter, parse_area
 from .quality import quality_report
@@ -78,13 +78,19 @@ def _quality_text(report) -> str:
     return "\n".join(lines)
 
 
+def _place(place) -> str:
+    """Return the name of a district, or the name of a municipality or county with its code."""
+    return place if isinstance(place, str) else f"{place['name']} ({place['code']})"
+
+
 def _screen_row(row) -> list[str]:
     band = row["band"]
     count = "none, because the source has no row" if row["count"] is None else estonian(row["count"])
     lines = [
         "",
         f"Row {row['row']}: {row['label']}",
-        f"  {row['district']}, {estonian(row['area'])} m², size band {estonian(band['lower'])} to {estonian(band['upper'])} m²",
+        f"  {_place(row.get('district') or row['municipality'])}, {estonian(row['area'])} m², "
+        f"size band {estonian(band['lower'])} to {estonian(band['upper'])} m²",
         f"  Asking price: {estonian(row['asking_price_eur'])} EUR, {estonian(row['asking_eur_m2'])} EUR/m²",
         f"  Status: {row['status']}, tier: {row['tier']}. Published number of sales: {count}",
     ]
@@ -96,8 +102,10 @@ def _screen_row(row) -> list[str]:
 
 
 def _screen_text(result) -> str:
+    county = f", {_place(result['county'])}" if "county" in result else ""
+    sources = result["sources"] if "sources" in result else [result["source"]]
     lines = [
-        f"Asking prices next to published medians, {result['window']['from']} to {result['window']['to']}",
+        f"Asking prices next to published medians, {result['window']['from']} to {result['window']['to']}{county}",
         result["note"],
     ]
     for row in result["rows"]:
@@ -106,7 +114,7 @@ def _screen_text(result) -> str:
         "",
         result["population"],
         result["limits"],
-        f"Source: {result['attribution']}, {result['source']}",
+        f"Source: {result['attribution']}, {' and '.join(sources)}",
         f"Extracted from {result['extracted']['extracted_from_utc']} to {result['extracted']['extracted_to_utc']}",
         f"SHA-256 of the snapshot: {result['snapshot_sha256']}",
     ]
@@ -123,6 +131,28 @@ def _fetch_text(stored) -> str:
         f"Source: {manifest['attribution']}, {manifest['source']}",
         f"Extracted from {manifest['extracted_from_utc']} to {manifest['extracted_to_utc']}",
         f"SHA-256 of the snapshot: {stored.sha256}",
+    ])
+
+
+def _fetch_area_text(stored) -> str:
+    manifest = stored.manifest
+    status = Counter(item.status for item in stored.observations)
+    places = {code: _place({"code": code, "name": name}) for code, name in stored.municipalities.items()}
+    county = _place({"code": manifest["county"], "name": stored.codes.county})
+    return "\n".join([
+        f"Snapshot stored for the window {manifest['window_from']} to {manifest['window_to']}, {county}.",
+        "No price and no number of sales is shown here.",
+        "Municipalities, each with its code:",
+        *(f"  {place}" for place in places.values()),
+        f"Groups: {len(stored.observations)} expected; {status['available']} with a price, {status['suppressed']} masked, "
+        f"{status['no_transactions']} without sales, {status['missing']} missing.",
+        "Municipalities without any row in a size band: "
+        + (", ".join(places[code] for code in municipal.without_rows(stored)) or "none"),
+        *(["Tallinn is not included. Use fetch and screen for its districts."] if stored.codes.tallinn else []),
+        f"Source: {manifest['attribution']}, {' and '.join(entry['source'] for entry in manifest['responses'])}",
+        f"Extracted from {manifest['extracted_from_utc']} to {manifest['extracted_to_utc']}",
+        f"SHA-256 of the snapshot: {stored.sha256}",
+        *(f"SHA-256 of {entry['file']}: {entry['sha256']}" for entry in manifest["responses"]),
     ])
 
 
@@ -155,7 +185,8 @@ def _one_line(error) -> str:
 
 def _parsers():
     """Return the main parser and the parser of each command."""
-    parser = _Parser(prog="eesti_property_value", description="Official Tallinn apartment sale statistics.",
+    parser = _Parser(prog="eesti_property_value",
+                     description="Official apartment sale statistics of Tallinn and of the municipalities of a county.",
                      epilog="COMMAND --help shows the options of a command.", add_help=False, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
     validate = commands.add_parser("validate", help="verify a snapshot and report its coverage",
@@ -181,6 +212,18 @@ def _parsers():
     compare.add_argument("--listings", required=True, metavar="FILE", action=_GivenOnce,
                          help="CSV file with the header label,district,area_m2,price_eur")
     compare.add_argument("--json", action=_GivenOnce, nargs=0, const=True, default=False)
+    download_area = commands.add_parser("fetch-area", help="store one window for the municipalities of one county",
+                                        add_help=False, allow_abbrev=False)
+    download_area.add_argument("--county", required=True, metavar="CODE", action=_GivenOnce, help="four digits, for example 0037")
+    download_area.add_argument("--end", required=True, metavar="YYYY-MM", action=_GivenOnce,
+                               help="last month, for example 2026-11")
+    download_area.add_argument("--out", required=True, metavar="DIR", action=_GivenOnce, help="new directory for the snapshot")
+    compare_area = commands.add_parser("screen-area", help="show your own asking prices next to municipal medians",
+                                       add_help=False, allow_abbrev=False)
+    compare_area.add_argument("--snapshot", required=True, metavar="DIR", action=_GivenOnce, help="directory made by fetch-area")
+    compare_area.add_argument("--listings", required=True, metavar="FILE", action=_GivenOnce,
+                              help="CSV file with the header label,municipality,area_m2,price_eur")
+    compare_area.add_argument("--json", action=_GivenOnce, nargs=0, const=True, default=False)
     return parser, commands.choices
 
 
@@ -192,13 +235,19 @@ def run(argv) -> str:
     if len(argv) == 2 and argv[0] in commands and argv[1] == "--help":
         return commands[argv[0]].format_help().rstrip()
     arguments = parser.parse_args(argv)
-    if arguments.command == "fetch":
-        from . import fetch  # the only command that uses the network, so no other command loads it
+    if arguments.command in ("fetch", "fetch-area"):
+        from . import fetch  # only these two commands use the network, so no other command loads it
 
-        return _fetch_text(fetch.fetch(arguments.end, arguments.out))
+        if arguments.command == "fetch":
+            return _fetch_text(fetch.fetch(arguments.end, arguments.out))
+        return _fetch_area_text(fetch.fetch_area(arguments.county, arguments.end, arguments.out))
     if arguments.command == "screen":
         listings = screen.read_listings(arguments.listings)
         return _result(screen.screen(window.load(arguments.snapshot), listings), arguments.json, _screen_text)
+    if arguments.command == "screen-area":
+        stored = municipal.load(arguments.snapshot)
+        listings = municipal.read_listings(arguments.listings, stored)
+        return _result(municipal.compare(stored, listings), arguments.json, _screen_text)
     if arguments.command == "page":
         return page.render(snapshot.load(arguments.snapshot))
     if arguments.command == "validate":
