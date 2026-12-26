@@ -1,0 +1,1761 @@
+[
+ {
+  "name": "proof: discover",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "supportedVersions": [
+      "2026-07-28"
+     ],
+     "capabilities": {
+      "tools": {}
+     },
+     "ttlMs": 0,
+     "cacheScope": "private",
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "proof: three tools",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/list"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "tools": [
+      {
+       "name": "pilot_status",
+       "description": "Show synthetic source, dates and limits.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       }
+      },
+      {
+       "name": "assess_listing",
+       "description": "Compare one confirmed asking price with its synthetic group.",
+       "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "district",
+         "area_m2",
+         "price_eur"
+        ],
+        "properties": {
+         "district": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+         },
+         "area_m2": {
+          "oneOf": [
+           {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 249
+           },
+           {
+            "type": "string",
+            "maxLength": 6,
+            "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+           }
+          ],
+          "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+         },
+         "price_eur": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 100000000
+         },
+         "label": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{1,3}$"
+         },
+         "condition": {
+          "type": "string",
+          "enum": [
+           "unknown",
+           "needs_work",
+           "standard",
+           "renovated"
+          ]
+         },
+         "floor": {
+          "type": "integer",
+          "minimum": -5,
+          "maximum": 100
+         },
+         "year": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 2026
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       }
+      },
+      {
+       "name": "rank_listings",
+       "description": "Order confirmed synthetic rows by asking price against the group.",
+       "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "listings"
+        ],
+        "properties": {
+         "listings": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "district",
+            "area_m2",
+            "price_eur"
+           ],
+           "properties": {
+            "district": {
+             "type": "string",
+             "maxLength": 32,
+             "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+            },
+            "area_m2": {
+             "oneOf": [
+              {
+               "type": "integer",
+               "minimum": 10,
+               "maximum": 249
+              },
+              {
+               "type": "string",
+               "maxLength": 6,
+               "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+              }
+             ],
+             "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+            },
+            "price_eur": {
+             "type": "integer",
+             "minimum": 1000,
+             "maximum": 100000000
+            },
+            "label": {
+             "type": "string",
+             "pattern": "^[A-Z][0-9]{1,3}$"
+            },
+            "condition": {
+             "type": "string",
+             "enum": [
+              "unknown",
+              "needs_work",
+              "standard",
+              "renovated"
+             ]
+            },
+            "floor": {
+             "type": "integer",
+             "minimum": -5,
+             "maximum": 100
+            },
+            "year": {
+             "type": "integer",
+             "minimum": 1000,
+             "maximum": 2026
+            }
+           }
+          },
+          "minItems": 1,
+          "maxItems": 50
+         },
+         "max_price_eur": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 100000000
+         },
+         "min_area_m2": {
+          "oneOf": [
+           {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 249
+           },
+           {
+            "type": "string",
+            "maxLength": 6,
+            "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+           }
+          ],
+          "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+         },
+         "max_area_m2": {
+          "oneOf": [
+           {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 249
+           },
+           {
+            "type": "string",
+            "maxLength": 6,
+            "pattern": "^[0-9]{2,3}([.,][0-9]{1,2})?$"
+           }
+          ],
+          "description": "10\u2013249.99 m\u00b2. Use a string for fractional areas."
+         },
+         "districts": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 32,
+           "description": "Haabersti, Kesklinn, Kristiine, Lasnam\u00e4e, Mustam\u00e4e, N\u00f5mme, Pirita, P\u00f5hja-Tallinn"
+          },
+          "minItems": 1,
+          "maxItems": 8
+         }
+        }
+       },
+       "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+       }
+      }
+     ],
+     "ttlMs": 0,
+     "cacheScope": "private",
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "proof: one assessment",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"individual_estimate\":null,\"reason\":\"INSUFFICIENT_EVIDENCE\",\"synthetic\":true,\"origin\":\"Declared in the manifest, not checked: invented data.\",\"source\":\"Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database\",\"window_from\":\"2025-12\",\"window_to\":\"2026-11\",\"extracted_from_utc\":\"2026-12-02T09:00:00Z\",\"extracted_to_utc\":\"2026-12-02T09:00:01Z\",\"days_from_window_end_to_extraction\":2,\"limits\":\"Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.\",\"row\":1,\"label\":null,\"district\":\"Kesklinn\",\"area_m2\":\"50.00\",\"area_band_m2\":\"41-54,99\",\"price_eur\":90000,\"asking_eur_m2\":\"1800.00\",\"median_eur_m2\":\"2000.00\",\"diff_pct\":\"-10.0\",\"distance_sd\":\"-0.90\",\"count\":35,\"status\":\"available\",\"tier\":\"limited\",\"unpriced\":[],\"area_reference\":100000,\"group_dispersion_band\":{\"low_eur\":88900,\"high_eur\":111100,\"label\":\"group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value\"},\"band_reason\":null}"
+      }
+     ],
+     "structuredContent": {
+      "individual_estimate": null,
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "synthetic": true,
+      "origin": "Declared in the manifest, not checked: invented data.",
+      "source": "Land and Spatial Development Board (Maa- ja Ruumiamet), transaction database",
+      "window_from": "2025-12",
+      "window_to": "2026-11",
+      "extracted_from_utc": "2026-12-02T09:00:00Z",
+      "extracted_to_utc": "2026-12-02T09:00:01Z",
+      "days_from_window_end_to_extraction": 2,
+      "limits": "Tallinn dwelling sales include new builds. No time or property adjustments. Late registrations may be missing. Reference from 5 published sales, comparison from 20. The source corrects past data, so these figures are as of the extraction time. The source does not state which district boundaries it applies to older sales.",
+      "row": 1,
+      "label": null,
+      "district": "Kesklinn",
+      "area_m2": "50.00",
+      "area_band_m2": "41-54,99",
+      "price_eur": 90000,
+      "asking_eur_m2": "1800.00",
+      "median_eur_m2": "2000.00",
+      "diff_pct": "-10.0",
+      "distance_sd": "-0.90",
+      "count": 35,
+      "status": "available",
+      "tier": "limited",
+      "unpriced": [],
+      "area_reference": 100000,
+      "group_dispersion_band": {
+       "low_eur": 88900,
+       "high_eur": 111100,
+       "label": "group dispersion band (median \u00b1 one published standard deviation; unknown coverage), not individual value"
+      },
+      "band_reason": null
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "leak: GET /",
+  "method": "GET",
+  "path": "/",
+  "headers": {},
+  "expected": {
+   "status": 404,
+   "json": null
+  }
+ },
+ {
+  "name": "leak: GET /data.json",
+  "method": "GET",
+  "path": "/data.json",
+  "headers": {},
+  "expected": {
+   "status": 404,
+   "json": null
+  }
+ },
+ {
+  "name": "leak: GET /mcp",
+  "method": "GET",
+  "path": "/mcp",
+  "headers": {},
+  "expected": {
+   "status": 405,
+   "json": null
+  }
+ },
+ {
+  "name": "leak: POST /mcp with {}",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": "{}",
+  "expected": {
+   "status": 400,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": null,
+    "error": {
+     "code": -32600,
+     "message": "Invalid Request"
+    }
+   }
+  }
+ },
+ {
+  "name": "origin https://pilot.invalid:443",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invalid:443"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin HTTPS://PILOT.INVALID",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "HTTPS://PILOT.INVALID"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://PILOT.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://PILOT.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://pilot.invali",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot.invali"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://pilot",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://pilot"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin https://",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "https://"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin pilot.invalid",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "pilot.invalid"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "origin *",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "server/discover",
+   "origin": "*"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 403,
+   "json": null
+  }
+ },
+ {
+  "name": "assess, field \"email\" with null",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":null},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"email\" with null",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":null}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"email\" with 0",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":0},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"email\" with 0",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"email\":0}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"fax\" with 5",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":5},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"fax\" with 5",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":5}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"fax\" with false",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":false},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"fax\" with false",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":false}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"fax\" with []",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":[]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"fax\" with []",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":[]}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"fax\" with {}",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":{}},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"fax\" with {}",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":{}}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"fax\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"fax\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"fax\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"_\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"_\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"_\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"_\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \" area_m2\" with 50",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\" area_m2\":50},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \" area_m2\" with 50",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\" area_m2\":50}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"area_m2 \" with 50",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"area_m2 \":50},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"area_m2 \" with 50",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"area_m2 \":50}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"district \" with \"Kesklinn\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"district \":\"Kesklinn\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"district \" with \"Kesklinn\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"district \":\"Kesklinn\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \" label\" with \"A1\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\" label\":\"A1\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \" label\" with \"A1\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\" label\":\"A1\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"floor\\t\" with 2",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"floor\\t\":2},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"floor\\t\" with 2",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"floor\\t\":2}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "assess, field \"xxx...\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "assess_listing"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"assess_listing\",\"arguments\":{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, field \"xxx...\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000},{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000,\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\":\"PRIVATE\"}]},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, filter \"email\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000}],\"email\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, filter \"email\" with null",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000}],\"email\":null},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, filter \"max_price_eur \" with 90000",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000}],\"max_price_eur \":90000},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "rank, filter \"sort\" with \"PRIVATE\"",
+  "method": "POST",
+  "path": "/mcp",
+  "headers": {
+   "content-type": "application/json",
+   "accept": "application/json, text/event-stream",
+   "mcp-protocol-version": "2026-07-28",
+   "mcp-method": "tools/call",
+   "mcp-name": "rank_listings"
+  },
+  "body": "{\"jsonrpc\":\"2.0\",\"id\":\"p-1\",\"method\":\"tools/call\",\"params\":{\"name\":\"rank_listings\",\"arguments\":{\"listings\":[{\"district\":\"Kesklinn\",\"area_m2\":50,\"price_eur\":90000}],\"sort\":\"PRIVATE\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"case\",\"version\":\"1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+  "expected": {
+   "status": 200,
+   "json": {
+    "jsonrpc": "2.0",
+    "id": "p-1",
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "INVALID_INPUT"
+      }
+     ],
+     "isError": true,
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tallinn-synthetic",
+       "version": "0.1.0"
+      }
+     }
+    }
+   }
+  }
+ }
+]

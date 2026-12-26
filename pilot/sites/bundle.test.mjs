@@ -27,13 +27,28 @@ const BUILT = {
   "dist/.openai/hosting.json": [58, "8aeb7068a0f24efc07fd7c95006ce71b6d9d2abc137fc41682d27faac09c4c27"],
   "dist/server/index.js": [354396, "909cdbc0286d48b7631848d156f7ef2d8fee4480b7f69a88c75b925f1df96986"],
 };
+// The new frozen files of EPV-016.
+const FROZEN = {
+  "http_cases_prehosting.json": "15accf8277a283d3917af381d978af07918db84a0bfc572bcd110749ccc81815",
+  "access_request.json": "5c64dcd6ce00950ce0c8aff401de897149924e1d677609f59ddde00906a4572a",
+};
+// The commands of the handoff for the proof of access, written here a second time.
+const COMMANDS = `curl -q -sS -i --max-time 20 "https://SITE/"
+curl -q -sS -i --max-time 20 "https://SITE/data.json"
+curl -q -sS -i --max-time 20 "https://SITE/mcp"
+curl -q -sS -i --max-time 20 -X POST -H "content-type: application/json" -d "{}" "https://SITE/mcp"
+curl -q -sS -i --max-time 20 -X POST -H "content-type: application/json" -H "accept: application/json, text/event-stream" -H "mcp-protocol-version: 2026-07-28" -H "mcp-method: server/discover" -d "@access_request.json" "https://SITE/mcp"
+`;
+// The fields that the owner compares in the handoff.
+const SHOWN = ["synthetic", "individual_estimate", "reason", "district", "area_m2", "price_eur", "asking_eur_m2", "median_eur_m2",
+  "diff_pct", "distance_sd", "count", "area_reference", "group_dispersion_band"];
 const SOURCES = ["build.mjs", "worker.mjs", "core.mjs", "data.json", "hosting.template.json", "package.json"];
 const VERSION = "2026-07-28";
 const HEAP_64 = ["--max-old-space-size=64"];
 
 const load = (name) => JSON.parse(readFileSync(join(FOLDER, name)));
 const DATA = load("data.json");
-const CASES = [["http_cases.json", 57], ["http_cases_supplement.json", 37]];
+const CASES = [["http_cases.json", 57], ["http_cases_supplement.json", 37], ["http_cases_prehosting.json", 49]];
 
 // Elsewhere the file is skipped, but never in CI.
 const options = { timeout: 60_000, skip: process.platform === "linux" || process.env.CI ? false : "only on Linux" };
@@ -276,7 +291,7 @@ async function compareAll(t, server) {
 }
 
 let output; // of workerd during T6
-test("T6: all 57 and 37 cases over HTTP", options, async (t) => {
+test("T6: all 57, 37 and 49 cases over HTTP", options, async (t) => {
   const server = await serve(SERVED);
   try {
     await compareAll(t, server);
@@ -419,4 +434,33 @@ export default { async fetch(request, env) {
     await server.stop();
     assert.match(server.output, /TRAP/);
   });
+});
+
+/** Return the one case of EPV-016 with this name. */
+function prehosting(name) {
+  const found = load("http_cases_prehosting.json").filter((item) => item.name === name);
+  assert.equal(found.length, 1, name);
+  return found[0];
+}
+
+// T10 and T11 are T2 and T3 of the EPV-016 contract. Its T1 is the third file in T6 and T9.
+test("T10: the handoff has the exact commands, arguments and fields", () => {
+  const handoff = readFileSync(join(FOLDER, "HANDOFF.md"), "utf8");
+  const blocks = [...handoff.matchAll(/^```(.*)\n([^]*?)^```$/gm)].map(([, language, text]) => ({ language, text }));
+  const { body, expected } = prehosting("proof: one assessment");
+  const result = expected.json.result.structuredContent;
+  // As text, so that a second value for the same name does not go unnoticed.
+  const json = (value) => ({ language: "json", text: `${JSON.stringify(value, null, 2)}\n` });
+  assert.deepEqual(blocks, [
+    { language: "sh", text: COMMANDS },
+    json(JSON.parse(body).params.arguments),
+    json(Object.fromEntries(SHOWN.map((name) => [name, result[name]]))),
+  ]);
+});
+
+test("T11: the new frozen files are unchanged, and the request of command 5 is the one of the cases", () => {
+  for (const [name, digest] of Object.entries(FROZEN)) {
+    assert.equal(createHash("sha256").update(readFileSync(join(FOLDER, name))).digest("hex"), digest, name);
+  }
+  assert.equal(readFileSync(join(FOLDER, "access_request.json"), "utf8"), `${prehosting("proof: discover").body}\n`);
 });
