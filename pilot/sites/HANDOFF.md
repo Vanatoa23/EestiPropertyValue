@@ -62,7 +62,7 @@ All of this is settled before anything is deployed:
 3. The owner's account has no workspace with another admin, because admins can open a new Site. Otherwise no deployment.
 4. A second ordinary ChatGPT account, in no common workspace with the owner, is ready, and its holder agrees. Otherwise no deployment.
 5. The way to unpublish is known from the official page or the settings. Otherwise no deployment.
-6. The day is before 29 January 2027, and the owner has set a reminder for 29 January 2027. Otherwise no deployment.
+6. The day is before 29 January 2027; from that day on, this document allows no deployment. The owner has set reminders for the day after the deployment, for 2 January 2027 if that day is still ahead, and for 29 January 2027. Otherwise no deployment.
 
 The Site is made from a separate private copy. Sites adds a project ID to `.openai/hosting.json`. It never gets into this public repository.
 
@@ -153,6 +153,6 @@ The band is a statistic of the group, not a value of the flat. `server/discover`
 
 1. The proof covers only that moment. Repeat it after every new version and every change of a setting.
 2. Still not known after it: what Sites logs and for how long, and how much memory is used. Therefore enter only invented listings. An error about memory or limits: unpublish.
-3. On 2 January 2027 the owner looks at the usage display. Any charge, or use that may exceed the allowance: unpublish.
+3. The owner looks at the usage display directly after the proof of access, on the next day, and on 2 January 2027 if the Site was deployed before that day. Any charge, or use that may exceed the allowance: unpublish. Before 1 January 2027 a missing display is expected: note "not shown yet". From 1 January 2027 on, a missing or unclear display means unpublish. A check that was missed also means unpublish, not a later check instead.
 4. **On 29 January 2027 the Site is unpublished,** unless the owner has approved its continuation in writing after a new check of the price. No paid plan, credit purchase or other service as a substitute.
 5. After unpublishing, run the five commands again and open both addresses in the owner's own browser. None may give an answer of the adapter. Otherwise ask OpenAI's support and enter nothing more.
